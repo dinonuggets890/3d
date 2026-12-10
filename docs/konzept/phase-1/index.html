@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zirbelwerk Konzept Phase 1</title>
+<meta name="claude:search" content="Konzeptdokument für die Website eines 3D-Druck- und Konstruktionsservices: Sitemap mit Keywords, Wireframes von Startseite und Leistungsseite für Handy und Desktop, drei Farb- und Schriftrichtungen mit geprüften Kontrasten und Entwürfe eines Zirbelnuss-Signets. Zum Durchsehen und Entscheiden vor dem Bau. Ähnlich einem Design-Briefing oder Styleguide-Entwurf.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE Arbeitsdokument zur Abnahme: ruhig, präzise, dicht, Entscheidungen zuerst
+   IDEA ein technisches Datenblatt aus der Werkstatt: Typenschild oben, Zeichnungsraster, Maßlinien
+   PICTURE die Zirbelnuss in drei Stufen Scan, CAD, Druck; die Druckstufe baut sich Schicht für Schicht auf
+   COLOUR Anthrazit-Band, warmes Off-White, Signalrot für Wichtiges, Tannengrün für Flächen, Gold nur als Linie
+   TYPE Archivo breit für Titel, Archivo normal für Text, Martian Mono nur für URLs
+   LAYOUT Titel über der Stufenreihe, darunter Abschnitte in voller Breite; ab 600 px abwärts gestapelt */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:400 800;font-stretch:100% 125%;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(fonts/source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(fonts/martian-mono.woff2) format("woff2");font-weight:400 800;font-stretch:87.5% 112.5%;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url(fonts/atkinson-hyperlegible-next.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EB,#151719);--sf:light-dark(#FBFAF7,#1F2225);--ink:light-dark(#1B1D1F,#ECE8E1);--mut:light-dark(#54595D,#A3A8AC);--ln:light-dark(#DAD5CC,#30353A);--ln2:light-dark(#7D8181,#6B7075);--red:light-dark(#C93A1C,#FF5D3D);--on-red:light-dark(#FFFFFF,#151719);--red-t:light-dark(#B2331A,#FF7A5E);--grn:light-dark(#1F4A3A,#1E4436);--on-grn:light-dark(#F4F1EB,#ECE8E1);--grn-t:light-dark(#1F5A44,#73C6A0);--gold:light-dark(#9A7A3E,#C2A262);--band:light-dark(#1B1D1F,#0E0F10);--on-band:#F2EEE7;--band-mut:#A9AEB2;--wf-bg:light-dark(#FFFFFF,#1A1D20);--wf-ink:light-dark(#2A2D30,#D9D6D0);--wf-mut:light-dark(#5E6367,#A0A5A9);--wf-fill:light-dark(#E4E1DB,#33383D);--wf-ln:light-dark(#C9C5BD,#41464B);--wf-hatch:light-dark(#D6D2CA,#3A3F44);--wf-band:light-dark(#2A2D30,#0F1112)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--red-t);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3{font-stretch:122%;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0;hyphens:auto;overflow-wrap:break-word}
+h1{font-size:clamp(30px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(25px,3vw,34px);font-weight:780;margin-bottom:12px}
+h3{font-size:19px;font-weight:720;font-stretch:112%;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+code,.url{font-family:"Martian Mono",ui-monospace,monospace;font-size:.82em;font-stretch:92%;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.small{font-size:14px;color:var(--mut)}
+.top{background:var(--band);color:var(--on-band);position:relative;overflow:hidden}
+.top a{color:#FF8A6E}
+.top .pat{position:absolute;inset:0;width:100%;height:100%;color:#F2EEE7;opacity:.07;pointer-events:none}
+.top .wrap{position:relative}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
+.lock{display:flex;align-items:center;gap:12px;font-weight:800;font-stretch:125%;font-size:22px;letter-spacing:-.01em;margin-bottom:28px}
+.lock svg{width:38px;height:38px}
+.sum{font-size:18px;color:#DCD8D1;max-width:62ch;margin-top:14px}
+.stamp{border:1px solid #5B6166;padding:10px 14px;font-size:14px;color:var(--band-mut);line-height:1.4;white-space:nowrap}
+.stamp b{display:block;color:var(--on-band);font-weight:700}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:34px;border-top:1px solid #3A3F44}
+.stage{padding:22px 10px 6px;display:grid;justify-items:center;gap:10px;position:relative}
+.stage+.stage{border-left:1px solid #3A3F44}
+.stage svg{width:min(100%,210px);height:auto;aspect-ratio:1;color:#E9E5DE;--sig-top:#FF5D3D;--sig-bed:#C2A262}
+.stage .lb{font-weight:700;font-stretch:115%}
+.stage .lb span{display:block;font-weight:400;font-stretch:100%;color:var(--band-mut);font-size:14px;text-align:center}
+.stage .nx{position:absolute;right:-12px;top:42%;width:24px;height:24px;background:var(--band);border:1px solid #5B6166;border-radius:50%;display:grid;place-items:center;z-index:1}
+.stage .nx svg{width:12px;height:12px;color:#FF8A6E}
+.ly{transform-box:fill-box;transform-origin:0 50%;animation:ly .34s cubic-bezier(.25,.8,.3,1) both;animation-delay:calc(var(--i) * 120ms + var(--j) * 30ms + 300ms)}
+@keyframes ly{from{transform:scaleX(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ly{animation:none}}
+.toc{position:relative;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln)}
+.toc .scroll{display:flex;gap:6px 22px;overflow-x:auto;padding:12px max(5vw,16px);max-width:1340px;margin-inline:auto}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:6px 0;border-bottom:2px solid transparent}
+.toc a:hover{border-color:var(--red)}
+@media (min-width:900px){.toc{position:sticky;top:0}}
+.sec{border-bottom:1px solid var(--ln)}
+.lead{font-size:18px;max-width:68ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--ln)}
+th{font-weight:700;font-stretch:108%;border-bottom:2px solid var(--ink)}
+#kw .url{white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--grn-t);font-weight:700;white-space:nowrap}
+.bad{color:var(--red-t);font-weight:700;white-space:nowrap}
+.rec{display:inline-block;background:var(--grn);color:var(--on-grn);font-size:13px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.new{display:inline-block;border:1px solid var(--red);color:var(--red-t);font-size:13px;padding:1px 7px;border-radius:3px;white-space:nowrap}
+.dec td:first-child{font-weight:700;width:22%}
+.tree{display:grid;gap:14px;margin:22px 0 28px}
+.root{justify-self:start;background:var(--band);color:var(--on-band);padding:12px 18px;border-radius:4px}
+.root b{display:block;font-stretch:118%}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;border-top:2px solid var(--ink);padding-top:14px}
+.grp h3{font-size:16px;margin-bottom:8px}
+.node{display:block;background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--grn);padding:8px 10px;margin-bottom:6px;font-size:14px;line-height:1.35}
+.node .url{display:block;font-size:12.5px;color:var(--mut)}
+.node.hid{border-left-color:var(--ln2);opacity:.75;border-style:dashed}
+.node.add{border-left-color:var(--red)}
+.wfgrid{display:grid;gap:28px;margin-top:20px;grid-template-areas:"m" "l" "d"}
+.wf-d{grid-area:d}.wf-m{grid-area:m;max-width:360px;width:100%}.wfgrid .legend{grid-area:l;margin:0}
+@media (min-width:700px){.wfgrid{grid-template-columns:360px minmax(0,1fr);grid-template-areas:"d d" "m l";align-items:start}.wfgrid .legend{position:sticky;top:76px}}
+.wfcap{font-weight:700;font-stretch:110%;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.wfcap span{font-weight:400;font-stretch:100%;color:var(--mut);font-size:14px}
+.wfwrap{position:relative;overflow:hidden;outline:1px solid var(--ln2);background:var(--wf-bg)}
+.wfwrap>.wf{transform-origin:0 0}
+.legend{columns:2 320px;column-gap:32px;margin:24px 0 0;padding-left:0;list-style:none}
+.legend li{break-inside:avoid;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin-bottom:12px;font-size:15px}
+.legend b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--on-red);font-size:13px}
+.wf{container-type:inline-size;background:var(--wf-bg);color:var(--wf-ink);font:15px/1.45 Archivo,Arial,sans-serif}
+.wf *{box-sizing:border-box}
+.wf h3{hyphens:manual}
+.w-s{position:relative;padding:28px 18px;border-top:1px dashed var(--wf-ln)}
+.w-s>.tag{position:absolute;top:6px;right:8px;font-size:11px;color:var(--wf-mut)}
+.w-hd{display:flex;align-items:center;gap:12px;padding:12px 18px;position:relative}
+.w-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-stretch:122%;font-size:17px;margin-right:auto;color:var(--wf-ink)}
+.w-logo svg{width:28px;height:28px;color:var(--wf-ink);--sig-top:#C93A1C;--sig-bed:#9A7A3E}
+.w-nav{display:none;gap:22px;font-size:15px;color:var(--wf-mut)}
+.w-menu{border:1px solid var(--wf-ln);padding:7px 10px;font-size:13px;border-radius:4px}
+.w-btn{display:inline-block;background:#C93A1C;color:#fff;font-weight:700;padding:11px 18px;border-radius:4px;font-size:15px;white-space:nowrap}
+.w-btn.sm{padding:7px 12px;font-size:13px}
+.w-btn.ghost{background:none;color:var(--wf-ink);border:1px solid var(--wf-ink)}
+.w-link{color:var(--wf-ink);text-decoration:underline;font-size:15px}
+.w-h1{font-weight:800;font-stretch:122%;font-size:31px;line-height:1.08;letter-spacing:-.015em;margin:0 0 12px}
+.w-h2{font-weight:780;font-stretch:118%;font-size:22px;line-height:1.12;margin:0 0 14px}
+.w-h3{font-weight:700;font-size:16px;margin:0 0 6px}
+.w-p{color:var(--wf-mut);margin:0 0 12px}
+.w-lines{height:calc(var(--n,3) * 1.45em);background:repeating-linear-gradient(to bottom,var(--wf-fill) 0 .62em,transparent .62em 1.45em);margin-bottom:12px;max-width:62ch}
+.w-img{background:repeating-linear-gradient(45deg,transparent 0 9px,var(--wf-hatch) 9px 10px);border:1px solid var(--wf-ln);display:grid;place-items:center;color:var(--wf-mut);font-size:12.5px;text-align:center;padding:8px;aspect-ratio:var(--ar,4/3)}
+.w-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.w-grid{display:grid;gap:12px}
+.w-card{border:1px solid var(--wf-ln);padding:14px;border-radius:4px;background:var(--wf-bg)}
+.w-chip{display:inline-block;border:1px solid var(--wf-ln);padding:2px 8px;border-radius:20px;font-size:12px;color:var(--wf-mut);margin:2px 4px 2px 0}
+.w-facts{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:6px;font-size:14px}
+.w-facts li::before{content:"";display:inline-block;width:10px;height:2px;background:#C93A1C;vertical-align:middle;margin-right:8px}
+.w-hero{background:var(--wf-bg);overflow:hidden}
+.w-hero .pat{position:absolute;inset:0;width:100%;height:100%;color:var(--wf-ink);opacity:.08}
+.w-hero>*{position:relative}
+.w-vis{display:grid;place-items:center;padding:14px 0 0}
+.w-vis svg{width:150px;height:150px;color:#1F4A3A;--sig-top:#C93A1C;--sig-bed:#9A7A3E}
+.w-claim{font-size:13px;color:var(--wf-mut);text-align:center;margin-top:6px}
+.w-steps{display:grid;gap:12px;counter-reset:st}
+.w-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.w-step>i{font-style:normal;width:30px;height:30px;border:2px solid var(--wf-ink);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
+.w-seq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.w-seq svg{width:100%;height:auto;aspect-ratio:1;color:var(--wf-ink);--sig-top:#C93A1C;--sig-bed:#9A7A3E;border:1px solid var(--wf-ln)}
+.w-seq .w-img{aspect-ratio:1;font-size:11px}
+.w-mat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.w-mat .w-img{--ar:3/2}
+.w-faq details{border-bottom:1px solid var(--wf-ln);padding:10px 0}
+.w-faq summary{font-weight:700;list-style:none}
+.w-faq summary::after{content:"+";float:right}
+.w-cta{background:var(--wf-band);color:#F2EEE7}
+.w-cta .w-h2{color:#F2EEE7}
+.w-cta .w-p{color:#B9BDC0}
+.w-ft{background:var(--wf-band);color:#C8CBCD;font-size:13px;border-top:1px solid #3A3F44}
+.w-ft .w-h3{color:#F2EEE7}
+.w-sky{height:44px;border-bottom:1px solid #6B7075;margin-bottom:16px;display:grid;place-items:center;color:#9EA3A7;font-size:12px;background:repeating-linear-gradient(90deg,transparent 0 22px,#3A3F44 22px 23px)}
+.w-bc{font-size:13px;color:var(--wf-mut);padding:10px 18px 0}
+.w-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.w-kv div{border-top:2px solid var(--wf-ink);padding-top:6px;font-size:13px;font-weight:700}
+.w-check{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.w-check li::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--wf-ink);margin-right:10px;vertical-align:-1px}
+.w-scn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border-bottom:1px solid var(--wf-ln);padding:9px 0;font-size:14px}
+.w-scn b{white-space:nowrap}
+.w-price{border:2px solid var(--wf-ink);padding:16px;border-radius:4px}
+.w-price .big{font-weight:800;font-stretch:120%;font-size:24px}
+.mk{position:absolute;z-index:3;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#C93A1C;color:#fff;font:700 12px/1 Archivo,Arial,sans-serif;top:6px;left:6px;box-shadow:0 0 0 2px var(--wf-bg)}
+.wf.big .mk{width:40px;height:40px;font-size:21px;top:10px;left:10px;box-shadow:0 0 0 3px var(--wf-bg)}
+@container (min-width:900px){
+.w-s{padding:56px 120px}
+.w-hd{padding:20px 120px}
+.w-bc{padding:16px 120px 0}
+.w-nav{display:flex}
+.w-menu{display:none}
+.w-logo{font-size:22px}
+.w-logo svg{width:36px;height:36px}
+.w-h1{font-size:58px}
+.w-h2{font-size:36px}
+.w-h3{font-size:19px}
+.wf{font-size:17px}
+.w-hero{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:center;padding-block:80px}
+.w-vis svg{width:360px;height:360px}
+.w-p.lg{font-size:20px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
+.split.r{grid-template-columns:7fr 5fr}
+.w-seq{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:sticky;top:0}
+.w-mat{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.w-faq{max-width:900px}
+.w-cta{display:flex;justify-content:space-between;align-items:center;gap:40px}
+.w-ft .cols4{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:40px}
+.w-sky{height:90px}
+.w-kv{grid-template-columns:repeat(4,minmax(0,1fr))}
+.w-steps.h{grid-template-columns:repeat(5,minmax(0,1fr))}
+.w-steps.h .w-step{grid-template-columns:1fr}
+}
+.dirs{display:grid;gap:34px;margin-top:22px}
+.dir{border:1px solid var(--ln);background:var(--sf);padding:clamp(16px,2.4vw,28px);border-radius:6px}
+.dir.pick{border:2px solid var(--grn-t)}
+.dirhd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;margin-bottom:6px}
+.dirhd h3{font-size:24px;margin:0}
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:16px 0}
+.mock{border-radius:6px;overflow:hidden;border:1px solid rgba(127,127,127,.35);background:var(--m-bg);color:var(--m-ink);font-family:var(--fb);position:relative}
+.m-mode{position:absolute;right:10px;top:10px;font:600 12px/1 Archivo,sans-serif;color:var(--m-mut);z-index:2}
+.m-band{background:var(--m-band);color:var(--m-onband);padding:16px 18px 20px;position:relative;overflow:hidden}
+.m-band .pat{position:absolute;inset:0;width:100%;height:100%;color:var(--m-onband);opacity:.09}
+.m-band>*{position:relative}
+.m-lock{display:flex;align-items:center;gap:8px;font:var(--fhw) 18px/1 var(--fh);font-stretch:var(--fhs);letter-spacing:var(--fhl);margin-bottom:18px}
+.m-lock svg{width:30px;height:30px;color:var(--m-onband)}
+.m-h1{font:var(--fhw) 28px/1.06 var(--fh);font-stretch:var(--fhs);letter-spacing:var(--fhl);margin:0 0 10px;text-wrap:balance}
+.m-lead{font-size:15.5px;line-height:1.5;margin:0 0 14px;opacity:.92}
+.m-cta{display:inline-block;background:var(--m-ctab);color:var(--m-onctab);font:700 15px/1 var(--fb);padding:12px 16px;border-radius:4px}
+.m-body{padding:16px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.m-card,.m-txt,.m-lead{hyphens:auto;overflow-wrap:break-word}
+.m-card{background:var(--m-green);color:var(--m-ongreen);border-radius:4px;padding:12px;font-size:14px}
+.m-card b{display:block;font:var(--fhw) 17px/1.1 var(--fh);font-stretch:var(--fhs);margin-bottom:4px}
+.m-txt{font-size:14px;line-height:1.5}
+.m-txt a{color:var(--m-redt);font-weight:700}
+.m-txt .mut{color:var(--m-mut);display:block;margin-top:4px}
+.m-gold{grid-column:1/-1;height:0;border-top:1px solid var(--m-gold);position:relative}
+.m-gold::after{content:"";position:absolute;left:0;top:-4px;width:1px;height:7px;background:var(--m-gold);box-shadow:60px 0 var(--m-gold),120px 0 var(--m-gold),180px 0 var(--m-gold),240px 0 var(--m-gold)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin:8px 0 14px}
+.swi{border:1px solid var(--ln);border-radius:4px;overflow:hidden;font-size:12.5px;line-height:1.3;background:var(--bg)}
+.swi i{display:block;height:34px}
+.swi span{display:block;padding:6px 8px}
+.swi code{font-size:11.5px;color:var(--mut)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:6px}
+.spec .s1{font-size:30px;line-height:1.05;margin-bottom:6px}
+.spec p{font-size:15.5px}
+details.ct{margin-top:6px}
+details.ct summary{cursor:pointer;font-weight:700;padding:8px 0}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:20px}
+.sigc{border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:18px}
+.sigc svg.hero{width:150px;height:150px;display:block;margin:0 auto 10px;color:var(--grn-t);--sig-top:var(--red);--sig-bed:var(--gold)}
+.ramp{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;padding:18px;border-radius:6px;margin-top:14px}
+.ramp svg{color:currentColor}
+.ramp figure{margin:0;display:grid;justify-items:center;gap:6px;font-size:12px}
+.lt{background:#F4F1EB;color:#1F4A3A;--sig-top:#C93A1C;--sig-bed:#9A7A3E}
+.dk{background:#151719;color:#ECE8E1;--sig-top:#FF5D3D;--sig-bed:#C2A262}
+.mono{background:#FFFFFF;color:#111111;--sig-top:#111111;--sig-bed:#111111}
+.locks{display:grid;gap:12px;margin-top:14px}
+.lk{display:flex;flex-wrap:wrap;align-items:center;gap:14px 40px;padding:20px 22px;border-radius:6px}
+.lk .wm{display:flex;align-items:center;gap:12px;font:800 36px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.01em}
+.lk .wm svg{width:52px;height:52px}
+.lk .wm.s{font-size:21px;gap:8px}
+.lk .wm.s svg{width:28px;height:28px}
+.lk .ink{color:inherit}
+.claims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
+.cl{border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:14px 16px}
+.cl q{display:block;font-weight:780;font-stretch:118%;font-size:21px;line-height:1.15;quotes:"„" "“";margin-bottom:6px}
+.cl .small{display:block}
+.qs{counter-reset:q;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.qs li{counter-increment:q;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:12px 14px}
+.qs li::before{content:counter(q);font-weight:800;font-stretch:120%;color:var(--red-t);font-size:18px}
+.qs b{display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.foot{background:var(--band);color:var(--band-mut);font-size:14px}
+.foot a{color:#FF8A6E}
+@media (max-width:600px){h1,h2{font-stretch:106%}.lock{margin-bottom:18px}.hd{grid-template-columns:1fr}.stamp{justify-self:start}.stage{padding-inline:4px}.stage .lb span{font-size:12.5px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;white-space:normal}.stack td:empty{display:none}.dec td:first-child{width:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sig" viewBox="0 0 64 64"><rect x="20.70" y="51.95" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="28.70" y="51.95" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="36.70" y="51.95" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="16.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="24.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="32.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="40.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="12.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="20.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="28.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="36.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="44.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="16.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="24.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="32.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="40.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="20.70" y="28.17" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="28.70" y="28.17" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="36.70" y="28.17" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="16.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="24.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="32.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="40.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="20.70" y="16.28" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="28.70" y="16.28" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="36.70" y="16.28" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="24.70" y="10.34" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="32.70" y="10.34" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect x="28.70" y="4.39" width="6.60" height="4.16" rx="2.08" fill="var(--sig-top,currentColor)"/><rect x="14" y="60" width="36" height="1.6" rx=".8" fill="var(--sig-bed,currentColor)"/></symbol><symbol id="fav" viewBox="0 0 16 16"><rect x="6.5" y="1" width="3" height="2" rx="1" fill="var(--sig-top,currentColor)"/><rect x="4" y="4" width="8" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="7" width="11" height="2" rx="1" fill="currentColor"/><rect x="3" y="10" width="10" height="2" rx="1" fill="currentColor"/><rect x="5" y="13" width="6" height="2" rx="1" fill="currentColor"/></symbol><symbol id="wire" viewBox="0 0 64 64"><path d="M32 57 L37.98 56.33 L39.91 55.66 L41.28 54.99 L42.35 54.33 L43.24 53.66 L44 52.99 L44.66 52.32 L45.23 51.65 L45.74 50.98 L46.19 50.31 L46.59 49.64 L46.94 48.98 L47.26 48.31 L47.54 47.64 L47.79 46.97 L48.02 46.3 L48.21 45.63 L48.38 44.96 L48.53 44.29 L48.65 43.62 L48.75 42.96 L48.84 42.29 L48.9 41.62 L48.95 40.95 L48.98 40.28 L49 39.61 L49 38.94 L48.98 38.28 L48.95 37.61 L48.91 36.94 L48.85 36.27 L48.78 35.6 L48.7 34.93 L48.6 34.26 L48.49 33.59 L48.37 32.92 L48.24 32.26 L48.1 31.59 L47.95 30.92 L47.78 30.25 L47.61 29.58 L47.42 28.91 L47.23 28.24 L47.02 27.57 L46.8 26.91 L46.58 26.24 L46.34 25.57 L46.1 24.9 L45.84 24.23 L45.57 23.56 L45.3 22.89 L45.01 22.23 L44.72 21.56 L44.41 20.89 L44.1 20.22 L43.78 19.55 L43.44 18.88 L43.1 18.21 L42.75 17.54 L42.38 16.88 L42.01 16.21 L41.62 15.54 L41.23 14.87 L40.82 14.2 L40.41 13.53 L39.98 12.86 L39.54 12.19 L39.09 11.52 L38.62 10.86 L38.15 10.19 L37.65 9.52 L37.14 8.85 L36.62 8.18 L36.07 7.51 L35.51 6.84 L34.92 6.18 L34.3 5.51 L33.64 4.84 L32.91 4.17 L32 3.5 L32 3.5 L31.09 4.17 L30.36 4.84 L29.7 5.51 L29.08 6.18 L28.49 6.84 L27.93 7.51 L27.38 8.18 L26.86 8.85 L26.35 9.52 L25.85 10.19 L25.38 10.86 L24.91 11.52 L24.46 12.19 L24.02 12.86 L23.59 13.53 L23.18 14.2 L22.77 14.87 L22.38 15.54 L21.99 16.21 L21.62 16.88 L21.25 17.54 L20.9 18.21 L20.56 18.88 L20.22 19.55 L19.9 20.22 L19.59 20.89 L19.28 21.56 L18.99 22.23 L18.7 22.89 L18.43 23.56 L18.16 24.23 L17.9 24.9 L17.66 25.57 L17.42 26.24 L17.2 26.91 L16.98 27.57 L16.77 28.24 L16.58 28.91 L16.39 29.58 L16.22 30.25 L16.05 30.92 L15.9 31.59 L15.76 32.26 L15.63 32.92 L15.51 33.59 L15.4 34.26 L15.3 34.93 L15.22 35.6 L15.15 36.27 L15.09 36.94 L15.05 37.61 L15.02 38.28 L15 38.94 L15 39.61 L15.02 40.28 L15.05 40.95 L15.1 41.62 L15.16 42.29 L15.25 42.96 L15.35 43.62 L15.47 44.29 L15.62 44.96 L15.79 45.63 L15.98 46.3 L16.21 46.97 L16.46 47.64 L16.74 48.31 L17.06 48.98 L17.41 49.64 L17.81 50.31 L18.26 50.98 L18.77 51.65 L19.34 52.32 L20 52.99 L20.76 53.66 L21.65 54.33 L22.72 54.99 L24.09 55.66 L26.02 56.33 L32 57Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M32.66 55.93 L33.21 55.36 L33.82 54.79 L34.49 54.22 L35.2 53.65 L35.94 53.08 L36.7 52.51 L37.48 51.94 L38.27 51.36 L39.05 50.79 L39.84 50.22 L40.61 49.65 L41.37 49.08 L42.11 48.51 L42.83 47.94 L43.53 47.37 L44.19 46.8 L44.82 46.23 L45.41 45.66 L45.97 45.09 L46.48 44.52 L46.95 43.95 L47.38 43.38 L47.76 42.8 L48.09 42.23 L48.37 41.66 L48.6 41.09 L48.77 40.52 L48.9 39.95 L48.97 39.38 L49 38.81" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M37.56 55.93 L38.86 55.36 L39.98 54.79 L40.98 54.22 L41.89 53.65 L42.73 53.08 L43.5 52.51 L44.21 51.94 L44.85 51.36 L45.43 50.79 L45.95 50.22 L46.41 49.65 L46.81 49.08 L47.14 48.51 L47.42 47.94" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M25.39 10.85 L25.82 10.28 L26.26 9.71 L26.73 9.14 L27.22 8.56 L27.71 7.99 L28.22 7.42 L28.74 6.85 L29.26 6.28 L29.79 5.71 L30.33 5.14 L30.87 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M20.03 19.98 L20.34 19.41 L20.69 18.84 L21.07 18.27 L21.48 17.7 L21.91 17.12 L22.37 16.55 L22.84 15.98 L23.33 15.41 L23.84 14.84 L24.36 14.27 L24.88 13.7 L25.41 13.13 L25.95 12.56 L26.48 11.99 L27 11.42 L27.52 10.85 L28.02 10.28 L28.51 9.71 L28.99 9.14 L29.44 8.56 L29.86 7.99 L30.26 7.42 L30.63 6.85 L30.96 6.28 L31.26 5.71 L31.51 5.14 L31.72 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M16.54 29.11 L16.75 28.54 L17.01 27.97 L17.3 27.4 L17.64 26.83 L18.01 26.26 L18.42 25.68 L18.86 25.11 L19.34 24.54 L19.84 23.97 L20.36 23.4 L20.91 22.83 L21.48 22.26 L22.06 21.69 L22.66 21.12 L23.27 20.55 L23.89 19.98 L24.51 19.41 L25.13 18.84 L25.75 18.27 L26.36 17.7 L26.97 17.12 L27.57 16.55 L28.15 15.98 L28.71 15.41 L29.26 14.84 L29.78 14.27 L30.27 13.7 L30.74 13.13 L31.18 12.56 L31.58 11.99 L31.95 11.42 L32.27 10.85 L32.56 10.28 L32.8 9.71 L33 9.14 L33.16 8.56 L33.26 7.99 L33.32 7.42 L33.32 6.85 L33.27 6.28 L33.16 5.71 L32.99 5.14 L32.75 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M15.03 38.24 L15.12 37.67 L15.25 37.1 L15.43 36.53 L15.66 35.96 L15.93 35.39 L16.25 34.82 L16.62 34.24 L17.03 33.67 L17.48 33.1 L17.96 32.53 L18.48 31.96 L19.04 31.39 L19.62 30.82 L20.23 30.25 L20.87 29.68 L21.52 29.11 L22.2 28.54 L22.89 27.97 L23.6 27.4 L24.31 26.83 L25.03 26.26 L25.76 25.68 L26.48 25.11 L27.2 24.54 L27.92 23.97 L28.62 23.4 L29.31 22.83 L29.99 22.26 L30.65 21.69 L31.29 21.12 L31.91 20.55 L32.5 19.98 L33.06 19.41 L33.59 18.84 L34.09 18.27 L34.55 17.7 L34.98 17.12 L35.36 16.55 L35.71 15.98 L36.02 15.41 L36.28 14.84 L36.5 14.27 L36.68 13.7 L36.81 13.13 L36.89 12.56 L36.93 11.99 L36.92 11.42 L36.87 10.85 L36.77 10.28 L36.62 9.71 L36.44 9.14 L36.2 8.56 L35.92 7.99 L35.6 7.42 L35.24 6.85 L34.83 6.28 L34.38 5.71 L33.88 5.14 L33.33 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M16.37 47.37 L16.21 46.8 L16.12 46.23 L16.09 45.66 L16.11 45.09 L16.2 44.52 L16.34 43.95 L16.54 43.38 L16.79 42.8 L17.09 42.23 L17.45 41.66 L17.85 41.09 L18.3 40.52 L18.79 39.95 L19.33 39.38 L19.9 38.81 L20.51 38.24 L21.15 37.67 L21.83 37.1 L22.53 36.53 L23.25 35.96 L24 35.39 L24.76 34.82 L25.54 34.24 L26.33 33.67 L27.13 33.1 L27.93 32.53 L28.73 31.96 L29.53 31.39 L30.33 30.82 L31.11 30.25 L31.89 29.68 L32.65 29.11 L33.39 28.54 L34.11 27.97 L34.81 27.4 L35.49 26.83 L36.13 26.26 L36.75 25.68 L37.33 25.11 L37.88 24.54 L38.39 23.97 L38.86 23.4 L39.29 22.83 L39.68 22.26 L40.03 21.69 L40.34 21.12 L40.6 20.55 L40.82 19.98 L40.99 19.41 L41.12 18.84 L41.2 18.27 L41.24 17.7 L41.24 17.12 L41.19 16.55 L41.1 15.98 L40.97 15.41 L40.8 14.84 L40.59 14.27 L40.34 13.7 L40.05 13.13 L39.74 12.56 L39.39 11.99 L39.01 11.42" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M24.79 55.93 L23.51 55.36 L22.54 54.79 L21.79 54.22 L21.21 53.65 L20.76 53.08 L20.44 52.51 L20.22 51.94 L20.09 51.36 L20.06 50.79 L20.11 50.22 L20.23 49.65 L20.43 49.08 L20.7 48.51 L21.03 47.94 L21.42 47.37 L21.86 46.8 L22.36 46.23 L22.91 45.66 L23.5 45.09 L24.14 44.52 L24.81 43.95 L25.51 43.38 L26.24 42.8 L27 42.23 L27.78 41.66 L28.58 41.09 L29.4 40.52 L30.22 39.95 L31.05 39.38 L31.88 38.81 L32.72 38.24 L33.55 37.67 L34.37 37.1 L35.18 36.53 L35.97 35.96 L36.75 35.39 L37.51 34.82 L38.25 34.24 L38.95 33.67 L39.63 33.1 L40.28 32.53 L40.9 31.96 L41.47 31.39 L42.01 30.82 L42.52 30.25 L42.98 29.68 L43.39 29.11 L43.77 28.54 L44.1 27.97 L44.38 27.4 L44.62 26.83 L44.81 26.26 L44.96 25.68 L45.06 25.11 L45.11 24.54 L45.12 23.97 L45.08 23.4 L45 22.83 L44.87 22.26 L44.71 21.69 L44.5 21.12 L44.26 20.55" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M27.38 55.93 L26.85 55.36 L26.6 54.79 L26.54 54.22 L26.63 53.65 L26.84 53.08 L27.15 52.51 L27.54 51.94 L28.01 51.36 L28.54 50.79 L29.13 50.22 L29.77 49.65 L30.45 49.08 L31.16 48.51 L31.9 47.94 L32.67 47.37 L33.45 46.8 L34.25 46.23 L35.06 45.66 L35.87 45.09 L36.68 44.52 L37.49 43.95 L38.29 43.38 L39.07 42.8 L39.84 42.23 L40.59 41.66 L41.32 41.09 L42.02 40.52 L42.69 39.95 L43.33 39.38 L43.94 38.81 L44.5 38.24 L45.03 37.67 L45.52 37.1 L45.97 36.53 L46.37 35.96 L46.72 35.39 L47.03 34.82 L47.29 34.24 L47.5 33.67 L47.67 33.1 L47.78 32.53 L47.85 31.96 L47.87 31.39 L47.84 30.82 L47.76 30.25 L47.63 29.68" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M32.45 55.93 L32.27 55.36 L32 54.79 L31.68 54.22 L31.31 53.65 L30.9 53.08 L30.46 52.51 L30 51.94 L29.52 51.36 L29.02 50.79 L28.51 50.22 L27.99 49.65 L27.47 49.08 L26.94 48.51 L26.41 47.94 L25.88 47.37 L25.35 46.8 L24.82 46.23 L24.31 45.66 L23.79 45.09 L23.29 44.52 L22.8 43.95 L22.32 43.38 L21.85 42.8 L21.4 42.23 L20.97 41.66 L20.55 41.09 L20.14 40.52 L19.76 39.95 L19.4 39.38 L19.05 38.81 L18.73 38.24 L18.43 37.67 L18.15 37.1 L17.89 36.53 L17.66 35.96 L17.45 35.39 L17.27 34.82 L17.11 34.24 L16.97 33.67 L16.86 33.1 L16.77 32.53 L16.71 31.96 L16.67 31.39 L16.66 30.82 L16.67 30.25 L16.71 29.68 L16.77 29.11 L16.85 28.54 L16.96 27.97 L17.09 27.4 L17.24 26.83 L17.42 26.26" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M35.75 55.93 L36.22 55.36 L36.48 54.79 L36.59 54.22 L36.61 53.65 L36.53 53.08 L36.39 52.51 L36.2 51.94 L35.95 51.36 L35.66 50.79 L35.33 50.22 L34.97 49.65 L34.58 49.08 L34.16 48.51 L33.73 47.94 L33.27 47.37 L32.8 46.8 L32.31 46.23 L31.81 45.66 L31.31 45.09 L30.79 44.52 L30.27 43.95 L29.75 43.38 L29.23 42.8 L28.7 42.23 L28.18 41.66 L27.66 41.09 L27.15 40.52 L26.64 39.95 L26.14 39.38 L25.65 38.81 L25.18 38.24 L24.71 37.67 L24.25 37.1 L23.82 36.53 L23.39 35.96 L22.98 35.39 L22.59 34.82 L22.22 34.24 L21.86 33.67 L21.53 33.1 L21.22 32.53 L20.92 31.96 L20.65 31.39 L20.4 30.82 L20.18 30.25 L19.97 29.68 L19.79 29.11 L19.64 28.54 L19.51 27.97 L19.4 27.4 L19.31 26.83 L19.25 26.26 L19.22 25.68 L19.21 25.11 L19.22 24.54 L19.26 23.97 L19.32 23.4 L19.41 22.83 L19.52 22.26 L19.65 21.69 L19.81 21.12 L19.98 20.55 L20.18 19.98 L20.4 19.41 L20.64 18.84 L20.9 18.27 L21.18 17.7 L21.48 17.12" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M38.2 55.93 L39.21 55.36 L39.93 54.79 L40.46 54.22 L40.85 53.65 L41.13 53.08 L41.32 52.51 L41.43 51.94 L41.47 51.36 L41.46 50.79 L41.38 50.22 L41.26 49.65 L41.1 49.08 L40.89 48.51 L40.65 47.94 L40.37 47.37 L40.07 46.8 L39.73 46.23 L39.37 45.66 L38.98 45.09 L38.57 44.52 L38.14 43.95 L37.69 43.38 L37.23 42.8 L36.76 42.23 L36.27 41.66 L35.77 41.09 L35.26 40.52 L34.75 39.95 L34.23 39.38 L33.71 38.81 L33.18 38.24 L32.66 37.67 L32.13 37.1 L31.61 36.53 L31.09 35.96 L30.58 35.39 L30.07 34.82 L29.57 34.24 L29.08 33.67 L28.6 33.1 L28.13 32.53 L27.68 31.96 L27.23 31.39 L26.8 30.82 L26.39 30.25 L25.99 29.68 L25.61 29.11 L25.25 28.54 L24.91 27.97 L24.59 27.4 L24.29 26.83 L24.01 26.26 L23.75 25.68 L23.51 25.11 L23.3 24.54 L23.11 23.97 L22.95 23.4 L22.8 22.83 L22.69 22.26 L22.59 21.69 L22.53 21.12 L22.48 20.55 L22.46 19.98 L22.47 19.41 L22.5 18.84 L22.56 18.27 L22.64 17.7 L22.75 17.12 L22.88 16.55 L23.04 15.98 L23.21 15.41 L23.42 14.84 L23.64 14.27 L23.89 13.7 L24.16 13.13 L24.46 12.56 L24.77 11.99 L25.11 11.42 L25.46 10.85 L25.84 10.28 L26.23 9.71 L26.65 9.14 L27.08 8.56 L27.53 7.99" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M39.22 55.93 L40.54 55.36 L41.56 54.79 L42.39 54.22 L43.07 53.65 L43.64 53.08 L44.11 52.51 L44.51 51.94 L44.83 51.36 L45.09 50.79 L45.29 50.22 L45.44 49.65 L45.53 49.08 L45.59 48.51 L45.59 47.94 L45.56 47.37 L45.48 46.8 L45.37 46.23 L45.23 45.66 L45.05 45.09 L44.84 44.52 L44.6 43.95 L44.33 43.38 L44.04 42.8 L43.72 42.23 L43.38 41.66 L43.01 41.09 L42.63 40.52 L42.23 39.95 L41.81 39.38 L41.37 38.81 L40.92 38.24 L40.46 37.67 L39.98 37.1 L39.49 36.53 L39 35.96 L38.5 35.39 L37.99 34.82 L37.48 34.24 L36.97 33.67 L36.45 33.1 L35.93 32.53 L35.42 31.96 L34.9 31.39 L34.39 30.82 L33.89 30.25 L33.39 29.68 L32.9 29.11 L32.42 28.54 L31.94 27.97 L31.48 27.4 L31.03 26.83 L30.59 26.26 L30.17 25.68 L29.76 25.11 L29.37 24.54 L29 23.97 L28.64 23.4 L28.3 22.83 L27.99 22.26 L27.69 21.69 L27.41 21.12 L27.16 20.55 L26.93 19.98 L26.72 19.41 L26.54 18.84 L26.38 18.27 L26.24 17.7 L26.13 17.12 L26.05 16.55 L25.99 15.98 L25.96 15.41 L25.96 14.84 L25.98 14.27 L26.03 13.7 L26.11 13.13 L26.21 12.56 L26.34 11.99 L26.5 11.42 L26.69 10.85 L26.9 10.28 L27.15 9.71 L27.42 9.14 L27.72 8.56 L28.05 7.99 L28.4 7.42 L28.79 6.85 L29.21 6.28 L29.67 5.71 L30.16 5.14 L30.7 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M47.42 47.94 L47.64 47.37 L47.81 46.8 L47.96 46.23 L48.06 45.66 L48.13 45.09 L48.17 44.52 L48.18 43.95 L48.15 43.38 L48.09 42.8 L48 42.23 L47.88 41.66 L47.74 41.09 L47.56 40.52 L47.36 39.95 L47.14 39.38 L46.89 38.81 L46.61 38.24 L46.32 37.67 L46 37.1 L45.66 36.53 L45.31 35.96 L44.93 35.39 L44.54 34.82 L44.13 34.24 L43.71 33.67 L43.28 33.1 L42.83 32.53 L42.38 31.96 L41.91 31.39 L41.44 30.82 L40.95 30.25 L40.47 29.68 L39.98 29.11 L39.48 28.54 L38.99 27.97 L38.49 27.4 L37.99 26.83 L37.5 26.26 L37.01 25.68 L36.52 25.11 L36.04 24.54 L35.57 23.97 L35.11 23.4 L34.65 22.83 L34.21 22.26 L33.77 21.69 L33.35 21.12 L32.95 20.55 L32.56 19.98 L32.18 19.41 L31.82 18.84 L31.48 18.27 L31.16 17.7 L30.86 17.12 L30.59 16.55 L30.33 15.98 L30.09 15.41 L29.88 14.84 L29.7 14.27 L29.53 13.7 L29.4 13.13 L29.29 12.56 L29.21 11.99 L29.16 11.42 L29.13 10.85 L29.14 10.28 L29.17 9.71 L29.24 9.14 L29.33 8.56 L29.47 7.99 L29.63 7.42 L29.83 6.85 L30.07 6.28 L30.34 5.71 L30.66 5.14 L31.04 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M48.99 38.81 L48.96 38.24 L48.9 37.67 L48.81 37.1 L48.7 36.53 L48.56 35.96 L48.4 35.39 L48.22 34.82 L48.01 34.24 L47.78 33.67 L47.52 33.1 L47.25 32.53 L46.96 31.96 L46.65 31.39 L46.32 30.82 L45.97 30.25 L45.61 29.68 L45.23 29.11 L44.84 28.54 L44.43 27.97 L44.01 27.4 L43.59 26.83 L43.15 26.26 L42.7 25.68 L42.25 25.11 L41.79 24.54 L41.33 23.97 L40.86 23.4 L40.39 22.83 L39.92 22.26 L39.45 21.69 L38.98 21.12 L38.52 20.55 L38.06 19.98 L37.6 19.41 L37.15 18.84 L36.71 18.27 L36.28 17.7 L35.85 17.12 L35.44 16.55 L35.05 15.98 L34.66 15.41 L34.29 14.84 L33.94 14.27 L33.6 13.7 L33.29 13.13 L32.99 12.56 L32.72 11.99 L32.46 11.42 L32.23 10.85 L32.02 10.28 L31.84 9.71 L31.69 9.14 L31.56 8.56 L31.47 7.99 L31.4 7.42 L31.36 6.85 L31.36 6.28 L31.4 5.71 L31.47 5.14 L31.59 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M47.78 30.25 L47.63 29.68 L47.45 29.11 L47.25 28.54 L47.03 27.97 L46.78 27.4 L46.52 26.83 L46.24 26.26 L45.94 25.68 L45.63 25.11 L45.29 24.54 L44.95 23.97 L44.58 23.4 L44.21 22.83 L43.82 22.26 L43.42 21.69 L43.01 21.12 L42.59 20.55 L42.17 19.98 L41.74 19.41 L41.3 18.84 L40.85 18.27 L40.41 17.7 L39.96 17.12 L39.51 16.55 L39.07 15.98 L38.62 15.41 L38.18 14.84 L37.74 14.27 L37.31 13.7 L36.88 13.13 L36.46 12.56 L36.06 11.99 L35.66 11.42 L35.28 10.85 L34.91 10.28 L34.55 9.71 L34.21 9.14 L33.89 8.56 L33.59 7.99 L33.31 7.42 L33.04 6.85 L32.81 6.28 L32.59 5.71 L32.4 5.14 L32.24 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M44.52 21.12 L44.24 20.55 L43.95 19.98 L43.64 19.41 L43.31 18.84 L42.97 18.27 L42.61 17.7 L42.24 17.12 L41.86 16.55 L41.47 15.98 L41.06 15.41 L40.65 14.84 L40.22 14.27 L39.79 13.7 L39.36 13.13 L38.92 12.56 L38.47 11.99 L38.02 11.42 L37.57 10.85 L37.12 10.28 L36.68 9.71 L36.23 9.14 L35.79 8.56 L35.35 7.99 L34.91 7.42 L34.49 6.85 L34.06 6.28 L33.65 5.71 L33.24 5.14 L32.83 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M39.4 11.99 L39 11.42 L38.59 10.85 L38.17 10.28 L37.73 9.71 L37.28 9.14 L36.81 8.56 L36.34 7.99 L35.85 7.42 L35.36 6.85 L34.85 6.28 L34.33 5.71 L33.79 5.14 L33.24 4.57" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M24.88 55.93 L23.52 55.36 L22.44 54.79 L21.53 54.22 L20.76 53.65 L20.1 53.08" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M26.31 55.93 L25.09 55.36 L24.07 54.79 L23.17 54.22 L22.36 53.65 L21.62 53.08 L20.93 52.51 L20.3 51.94 L19.71 51.36 L19.16 50.79 L18.65 50.22 L18.18 49.65 L17.75 49.08 L17.36 48.51 L17 47.94 L16.67 47.37 L16.38 46.8 L16.12 46.23 L15.89 45.66 L15.7 45.09 L15.54 44.52 L15.41 43.95" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><path d="M29.04 55.93 L28.25 55.36 L27.52 54.79 L26.83 54.22 L26.16 53.65 L25.51 53.08 L24.88 52.51 L24.26 51.94 L23.66 51.36 L23.07 50.79 L22.49 50.22 L21.94 49.65 L21.4 49.08 L20.87 48.51 L20.37 47.94 L19.89 47.37 L19.42 46.8 L18.98 46.23 L18.56 45.66 L18.16 45.09 L17.79 44.52 L17.44 43.95 L17.11 43.38 L16.81 42.8 L16.53 42.23 L16.28 41.66 L16.06 41.09 L15.86 40.52 L15.68 39.95 L15.54 39.38 L15.42 38.81 L15.33 38.24 L15.26 37.67 L15.22 37.1 L15.21 36.53 L15.22 35.96 L15.26 35.39 L15.32 34.82" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/></symbol><symbol id="pts" viewBox="0 0 64 64"><circle cx="32.00" cy="55.47" r="1.25" fill="currentColor" opacity="1.00"/><circle cx="22.23" cy="54.69" r="0.65" fill="currentColor" opacity="0.51"/><circle cx="40.25" cy="54.29" r="0.99" fill="currentColor" opacity="0.79"/><circle cx="25.87" cy="53.51" r="1.15" fill="currentColor" opacity="0.92"/><circle cx="43.45" cy="53.12" r="0.43" fill="currentColor" opacity="0.32"/><circle cx="36.34" cy="52.34" r="1.21" fill="currentColor" opacity="0.97"/><circle cx="19.95" cy="51.56" r="0.87" fill="currentColor" opacity="0.69"/><circle cx="44.98" cy="51.17" r="0.79" fill="currentColor" opacity="0.62"/><circle cx="28.96" cy="50.38" r="1.23" fill="currentColor" opacity="0.99"/><circle cx="17.51" cy="49.60" r="0.51" fill="currentColor" opacity="0.39"/><circle cx="41.55" cy="49.21" r="1.10" fill="currentColor" opacity="0.87"/><circle cx="21.27" cy="48.43" r="1.06" fill="currentColor" opacity="0.84"/><circle cx="47.36" cy="48.04" r="0.57" fill="currentColor" opacity="0.44"/><circle cx="34.09" cy="47.26" r="1.24" fill="currentColor" opacity="1.00"/><circle cx="16.43" cy="46.47" r="0.74" fill="currentColor" opacity="0.58"/><circle cx="45.95" cy="46.08" r="0.92" fill="currentColor" opacity="0.73"/><circle cx="25.16" cy="45.30" r="1.19" fill="currentColor" opacity="0.95"/><circle cx="39.70" cy="44.13" r="1.17" fill="currentColor" opacity="0.94"/><circle cx="17.96" cy="43.35" r="0.95" fill="currentColor" opacity="0.75"/><circle cx="48.51" cy="42.96" r="0.71" fill="currentColor" opacity="0.55"/><circle cx="30.61" cy="42.17" r="1.25" fill="currentColor" opacity="1.00"/><circle cx="15.08" cy="41.39" r="0.60" fill="currentColor" opacity="0.46"/><circle cx="44.55" cy="41.00" r="1.04" fill="currentColor" opacity="0.82"/><circle cx="21.73" cy="40.22" r="1.12" fill="currentColor" opacity="0.89"/><circle cx="48.72" cy="39.83" r="0.48" fill="currentColor" opacity="0.37"/><circle cx="36.49" cy="39.05" r="1.23" fill="currentColor" opacity="0.98"/><circle cx="16.08" cy="38.26" r="0.82" fill="currentColor" opacity="0.65"/><circle cx="47.71" cy="37.87" r="0.84" fill="currentColor" opacity="0.66"/><circle cx="27.01" cy="37.09" r="1.22" fill="currentColor" opacity="0.98"/><circle cx="15.52" cy="36.31" r="0.46" fill="currentColor" opacity="0.35"/><circle cx="41.74" cy="35.92" r="1.13" fill="currentColor" opacity="0.90"/><circle cx="19.26" cy="35.14" r="1.02" fill="currentColor" opacity="0.81"/><circle cx="48.66" cy="34.75" r="0.62" fill="currentColor" opacity="0.48"/><circle cx="32.85" cy="33.96" r="1.25" fill="currentColor" opacity="1.00"/><circle cx="15.74" cy="33.18" r="0.69" fill="currentColor" opacity="0.54"/><circle cx="45.47" cy="32.79" r="0.97" fill="currentColor" opacity="0.77"/><circle cx="24.02" cy="32.01" r="1.17" fill="currentColor" opacity="0.93"/><circle cx="38.22" cy="30.84" r="1.20" fill="currentColor" opacity="0.96"/><circle cx="18.11" cy="30.05" r="0.90" fill="currentColor" opacity="0.71"/><circle cx="47.13" cy="29.66" r="0.76" fill="currentColor" opacity="0.60"/><circle cx="29.46" cy="28.88" r="1.24" fill="currentColor" opacity="0.99"/><circle cx="16.86" cy="28.10" r="0.55" fill="currentColor" opacity="0.42"/><circle cx="42.28" cy="27.71" r="1.07" fill="currentColor" opacity="0.86"/><circle cx="22.10" cy="26.93" r="1.08" fill="currentColor" opacity="0.86"/><circle cx="46.61" cy="26.54" r="0.53" fill="currentColor" opacity="0.41"/><circle cx="34.65" cy="25.75" r="1.24" fill="currentColor" opacity="0.99"/><circle cx="18.40" cy="24.97" r="0.77" fill="currentColor" opacity="0.61"/><circle cx="44.46" cy="24.58" r="0.89" fill="currentColor" opacity="0.71"/><circle cx="26.91" cy="23.80" r="1.20" fill="currentColor" opacity="0.96"/><circle cx="19.22" cy="23.02" r="0.41" fill="currentColor" opacity="0.31"/><circle cx="38.72" cy="22.63" r="1.16" fill="currentColor" opacity="0.92"/><circle cx="21.56" cy="21.84" r="0.98" fill="currentColor" opacity="0.78"/><circle cx="44.58" cy="21.45" r="0.67" fill="currentColor" opacity="0.53"/><circle cx="31.61" cy="20.67" r="1.25" fill="currentColor" opacity="1.00"/><circle cx="20.08" cy="19.89" r="0.63" fill="currentColor" opacity="0.49"/><circle cx="41.10" cy="19.50" r="1.01" fill="currentColor" opacity="0.80"/><circle cx="25.60" cy="18.72" r="1.14" fill="currentColor" opacity="0.91"/><circle cx="42.86" cy="18.33" r="0.45" fill="currentColor" opacity="0.34"/><circle cx="35.37" cy="17.54" r="1.22" fill="currentColor" opacity="0.97"/><circle cx="22.52" cy="16.76" r="0.85" fill="currentColor" opacity="0.67"/><circle cx="41.54" cy="16.37" r="0.81" fill="currentColor" opacity="0.64"/><circle cx="29.63" cy="15.59" r="1.23" fill="currentColor" opacity="0.98"/><circle cx="22.93" cy="14.81" r="0.49" fill="currentColor" opacity="0.38"/><circle cx="37.55" cy="14.42" r="1.11" fill="currentColor" opacity="0.88"/><circle cx="25.84" cy="13.63" r="1.04" fill="currentColor" opacity="0.83"/><circle cx="40.22" cy="13.24" r="0.59" fill="currentColor" opacity="0.45"/><circle cx="32.79" cy="12.46" r="1.25" fill="currentColor" opacity="1.00"/><circle cx="24.94" cy="11.68" r="0.72" fill="currentColor" opacity="0.56"/><circle cx="37.90" cy="11.29" r="0.94" fill="currentColor" opacity="0.74"/><circle cx="29.14" cy="10.51" r="1.18" fill="currentColor" opacity="0.94"/><circle cx="34.41" cy="9.33" r="1.18" fill="currentColor" opacity="0.95"/><circle cx="27.79" cy="8.55" r="0.93" fill="currentColor" opacity="0.74"/><circle cx="36.51" cy="8.16" r="0.73" fill="currentColor" opacity="0.57"/><circle cx="31.55" cy="7.38" r="1.25" fill="currentColor" opacity="1.00"/><circle cx="28.71" cy="6.60" r="0.58" fill="currentColor" opacity="0.45"/><circle cx="34.12" cy="6.21" r="1.05" fill="currentColor" opacity="0.84"/><circle cx="30.60" cy="5.42" r="1.10" fill="currentColor" opacity="0.88"/><circle cx="33.82" cy="5.03" r="0.50" fill="currentColor" opacity="0.38"/></symbol><symbol id="pat" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice"><g stroke="currentColor" stroke-width=".5" opacity=".55" fill="none"><path d="M0 0V240"/><path d="M20 0V240"/><path d="M40 0V240"/><path d="M60 0V240"/><path d="M80 0V240"/><path d="M100 0V240"/><path d="M120 0V240"/><path d="M140 0V240"/><path d="M160 0V240"/><path d="M180 0V240"/><path d="M200 0V240"/><path d="M220 0V240"/><path d="M240 0V240"/><path d="M260 0V240"/><path d="M280 0V240"/><path d="M300 0V240"/><path d="M320 0V240"/><path d="M340 0V240"/><path d="M360 0V240"/><path d="M380 0V240"/><path d="M400 0V240"/><path d="M0 0H400"/><path d="M0 20H400"/><path d="M0 40H400"/><path d="M0 60H400"/><path d="M0 80H400"/><path d="M0 100H400"/><path d="M0 120H400"/><path d="M0 140H400"/><path d="M0 160H400"/><path d="M0 180H400"/><path d="M0 200H400"/><path d="M0 220H400"/><path d="M0 240H400"/></g><path d="M-10 70C70 50 120 100 200 82S330 40 410 66" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M-10 108C80 92 130 140 210 122S340 86 410 104" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M-10 168C60 150 150 196 230 176S350 150 410 160" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M-10 200C90 188 160 226 250 210S360 186 410 198" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol></svg>
+
+<header class="top band">
+<svg class="pat" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#pat"/></svg>
+<div class="wrap">
+<div class="lock"><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#E9E5DE;--sig-top:#FF5D3D;--sig-bed:#C2A262"><use href="#sig"/></svg>Zirbelwerk</div>
+<div class="hd">
+<div>
+<h1>Phase 1: Struktur, Wireframes und drei Gestaltungsrichtungen</h1>
+<p class="sum">15 Seiten plus eine vorgeschlagene sechste Leistungsseite, Wireframes für Startseite und „Ersatzteile nachbauen“ bei 360 und 1440 px, drei Paletten mit geprüftem AA-Kontrast in Hell und Dunkel, drei Schriftpaare und ein erstes Signet. Meine Empfehlung: Richtung A „Typenschild“ mit dem Schuppenschicht-Signet. Bevor ich Komponenten baue, brauche ich deine Entscheidung zu sieben Punkten und Antworten auf die offenen Fragen.</p>
+</div>
+<div class="stamp"><b>Stand 10.12.2026</b>Version 1, zur Abstimmung<br>Nichts davon ist schon gebaut</div>
+</div>
+<div class="stages" role="img" aria-label="Das Signet in drei Stufen: Punktwolke aus dem Scan, Drahtgitter aus der Konstruktion, gedruckte Schichten">
+<div class="stage"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pts"/></svg><div class="lb">Scan<span>Punktwolke</span></div><i class="nx" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></i></div>
+<div class="stage"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#wire"/></svg><div class="lb">CAD<span>Spiralgitter</span></div><i class="nx" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></i></div>
+<div class="stage"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="ly" style="--i:0;--j:0" x="20.70" y="51.95" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:0;--j:1" x="28.70" y="51.95" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:0;--j:2" x="36.70" y="51.95" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:1;--j:0" x="16.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:1;--j:1" x="24.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:1;--j:2" x="32.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:1;--j:3" x="40.70" y="46.00" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:2;--j:0" x="12.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:2;--j:1" x="20.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:2;--j:2" x="28.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:2;--j:3" x="36.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:2;--j:4" x="44.70" y="40.06" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:3;--j:0" x="16.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:3;--j:1" x="24.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:3;--j:2" x="32.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:3;--j:3" x="40.70" y="34.11" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:4;--j:0" x="20.70" y="28.17" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:4;--j:1" x="28.70" y="28.17" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:4;--j:2" x="36.70" y="28.17" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:5;--j:0" x="16.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:5;--j:1" x="24.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:5;--j:2" x="32.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:5;--j:3" x="40.70" y="22.22" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:6;--j:0" x="20.70" y="16.28" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:6;--j:1" x="28.70" y="16.28" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:6;--j:2" x="36.70" y="16.28" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:7;--j:0" x="24.70" y="10.34" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:7;--j:1" x="32.70" y="10.34" width="6.60" height="4.16" rx="2.08" fill="currentColor"/><rect class="ly" style="--i:8;--j:0" x="28.70" y="4.39" width="6.60" height="4.16" rx="2.08" fill="var(--sig-top,currentColor)"/><rect x="14" y="60" width="36" height="1.6" rx=".8" fill="var(--sig-bed,currentColor)"/></svg><div class="lb">Druck<span>Schicht für Schicht</span></div></div>
+</div>
+<p class="small" style="color:var(--band-mut);margin-top:14px;max-width:none">Alle drei Stufen stammen aus einem einzigen parametrischen Zapfenmodell: Die Punkte liegen auf der Spirale im goldenen Winkel wie die Schuppen eines echten Zapfens, das Gitter folgt den 8er- und 13er-Spiralen, die Schichten sind Schnitte durch dieselbe Form. Die oberste Schicht ist rot: Sie wird gerade gedruckt.</p>
+</div>
+</header>
+
+<nav class="toc" aria-label="Abschnitte"><div class="scroll">
+<a href="#entscheidungen">Entscheidungen</a><a href="#sitemap">Sitemap</a><a href="#wf-start">Wireframe Startseite</a><a href="#wf-leistung">Wireframe Leistungsseite</a><a href="#gestaltung">Farbe und Schrift</a><a href="#signet">Signet</a><a href="#claims">Claims und Microcopy</a><a href="#technik">Technik und Budget</a><a href="#fragen">Offene Fragen</a>
+</div></nav>
+
+<main>
+<section class="band sec" id="entscheidungen"><div class="wrap">
+<h2>Sieben Entscheidungen, die ich von dir brauche</h2>
+<p class="lead">Zu jeder Frage steht meine Empfehlung. Wenn du einverstanden bist, reicht ein „passt“; wo nicht, sag mir, was du anders willst.</p>
+<div class="scroll"><table class="stack dec"><thead><tr><th>Thema</th><th>Optionen</th><th>Meine Empfehlung</th></tr></thead><tbody>
+<tr><td data-l="Thema">Gestaltungsrichtung</td><td data-l="Optionen">A Typenschild, B Tannengrün, C Signalrot (unten im Detail, alle drei mischbar)</td><td data-l="Empfehlung"><span class="rec">A</span> Anthrazit und Signalrot tragen den Werkstattcharakter am stärksten, und Archivo deckt Titel und Fließtext mit einer einzigen Schriftdatei ab.</td></tr>
+<tr><td data-l="Thema">Signet</td><td data-l="Optionen">Schuppenschichten, Spiralgitter, Punktwolke</td><td data-l="Empfehlung"><span class="rec">Schuppenschichten</span> als Logo. Gitter und Punktwolke werden zu den Stufen der Scroll-Sequenz Scan, CAD, Druck.</td></tr>
+<tr><td data-l="Thema">Sechste Leistungsseite</td><td data-l="Optionen">Abschnitt 3 nennt sechs Leistungen mit je eigener Unterseite, die URL-Liste nur fünf. Prototypen und Mehrfarbdruck fehlt.</td><td data-l="Empfehlung"><span class="rec">Ergänzen</span> als <code>/prototypen-mehrfarbdruck</code>. Das ist das einzige Thema, das den Werkzeugwechsel im P3C zeigt, und es bringt eigene Suchbegriffe.</td></tr>
+<tr><td data-l="Thema">Fallback der Scroll-Sequenz</td><td data-l="Optionen">GSAP ScrollTrigger (gemessen 46 KB gzip), eigenes Kurzskript (etwa 1 KB), oder statisch</td><td data-l="Empfehlung"><span class="rec">Eigenes Kurzskript</span>, nur geladen, wenn der Browser keine Scroll-Driven Animations kann. GSAP allein wäre größer als das gesamte JS-Budget der Startseite.</td></tr>
+<tr><td data-l="Thema">Interaktives 3D-Modell</td><td data-l="Optionen">three.js-Viewer (gemessen 167 KB gzip), model-viewer (289 KB), Drehteller aus 24 bis 36 Fotos (etwa 1 KB JS plus Bilder)</td><td data-l="Empfehlung"><span class="rec">Später</span>, wenn ein echtes Bauteil feststeht. Als Fotograf hast du mit dem Foto-Drehteller vermutlich das schönere Ergebnis zum kleineren Preis; glTF bleibt möglich.</td></tr>
+<tr><td data-l="Thema">Hell und Dunkel</td><td data-l="Optionen">Nur nach Systemeinstellung, oder zusätzlich ein Umschalter</td><td data-l="Empfehlung"><span class="rec">Nur System</span>: kein JavaScript, kein Flackern beim Laden, nichts zu speichern.</td></tr>
+<tr><td data-l="Thema">Styling</td><td data-l="Optionen">Vanilla CSS mit Custom Properties, oder Tailwind</td><td data-l="Empfehlung"><span class="rec">Vanilla CSS</span>: Die Farb- und Schrifttokens unten werden 1:1 zu Variablen, keine zweite Syntax, leichter unter 40 KB zu halten.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band sec" id="sitemap"><div class="wrap">
+<h2>Sitemap: ein Hauptkeyword pro Seite, keine Doorway-Seiten</h2>
+<p class="lead">Die Startseite besetzt „3D Druck Augsburg“, jede Leistung ihr eigenes Thema. Die Stadtteile und das Umland stehen als Fließtext auf Startseite, Über mich und im Footer, nicht als eigene Ortsseiten. Rot markiert sind meine Ergänzungen, gestrichelt die ausgeblendeten Seiten.</p>
+<div class="tree" aria-label="Seitenbaum">
+<div class="root"><b>Startseite</b><span class="url">/</span></div>
+<div class="cols">
+<div class="grp"><h3>Leistungen</h3>
+<span class="node">Ersatzteile nachbauen<span class="url">/ersatzteile-nachbauen</span></span>
+<span class="node">3D-Scan<span class="url">/3d-scan</span></span>
+<span class="node">CAD-Konstruktion<span class="url">/cad-konstruktion</span></span>
+<span class="node">Funktionsteile und Kleinserien<span class="url">/funktionsteile-kleinserien</span></span>
+<span class="node">Für Unternehmen<span class="url">/fuer-unternehmen</span></span>
+<span class="node add">Prototypen und Mehrfarbdruck<span class="url">/prototypen-mehrfarbdruck</span></span></div>
+<div class="grp"><h3>Wissen</h3>
+<span class="node">Materialien<span class="url">/materialien</span></span>
+<span class="node">Ablauf und Preise<span class="url">/ablauf-preise</span></span>
+<span class="node">FAQ<span class="url">/faq</span></span></div>
+<div class="grp"><h3>Vertrauen</h3>
+<span class="node">Über mich<span class="url">/ueber-mich</span></span>
+<span class="node hid">Referenzen (Flag aus)<span class="url">/referenzen</span></span></div>
+<div class="grp"><h3>Anfrage</h3>
+<span class="node">Anfrageformular<span class="url">/anfrage</span></span>
+<span class="node add">Bestätigung ohne JS<span class="url">/anfrage/danke</span></span></div>
+<div class="grp"><h3>Recht und System</h3>
+<span class="node">Impressum<span class="url">/impressum</span></span>
+<span class="node">Datenschutz<span class="url">/datenschutz</span></span>
+<span class="node hid">404 „Do isch nix“<span class="url">/404</span></span>
+<span class="node hid">sitemap.xml, robots.txt<span class="url">automatisch</span></span></div>
+</div></div>
+<div class="scroll"><table class="stack" id="kw"><thead><tr><th>URL</th><th>Hauptkeyword</th><th>Weitere Begriffe</th><th>Title-Entwurf</th><th>Zeichen</th><th>Strukturierte Daten</th><th>Sitemap</th></tr></thead><tbody></tbody></table></div>
+<p class="small" style="margin-top:12px">Zeichenzahlen rechnet die Seite selbst nach (Grenze 60). Bei /materialien weiche ich vom Muster „… in Augsburg“ ab, weil „Filament Vergleich“ kein lokaler Begriff ist. Keywords mit <span class="new">Vorschlag</span> hast du nicht genannt, bitte bestätigen. Zu FAQPage: Das Markup baue ich wie gewünscht ein, Google zeigt FAQ-Rich-Results seit 2023 aber nur noch für wenige Websites wie Behörden und Gesundheitsportale. Rechne dort nicht mit aufklappbaren Fragen im Suchergebnis.</p>
+<h3 style="margin-top:24px">Interne Verlinkung</h3>
+<p>Jede Leistungsseite verlinkt auf die zwei nächstliegenden Leistungen, auf die passenden Materialien (Anker in /materialien, z. B. <code>#asa</code>) und auf drei passende FAQ-Fragen (Anker in /faq). /materialien verlinkt aus jeder Karte zurück auf die Leistungen, in denen das Material typisch ist. Jede Seite endet mit dem Anfrage-CTA, die Leistungsseiten mit vorausgewählter Anfrageart.</p>
+</div></section>
+
+<section class="band sec" id="wf-start"><div class="wrap">
+<h2>Wireframe Startseite</h2>
+<p class="lead">Reihenfolge wie in deinem Briefing. Graue Balken stehen für Fließtext, schraffierte Flächen für deine Fotos. Die Überschriften sind erste Textentwürfe, keine fertigen Texte.</p>
+<div class="wfgrid">
+<div class="wf-d"><div class="wfcap">Desktop, 1440 px <span id="s-h-d"></span></div><div class="wfwrap" data-w="1440" data-tpl="tpl-home"></div></div>
+<div class="wf-m"><div class="wfcap">Handy, 360 px <span id="s-h-m"></span></div><div class="wfwrap" data-w="360" data-tpl="tpl-home"></div></div>
+<ol class="legend">
+<li><b>1</b><span>Kopf: Signet und Wortmarke als Inline-SVG. Auf dem Handy öffnet „Menü“ ein Popover (HTML-Attribut <code>popover</code>, kein JavaScript). „Teil anfragen“ bleibt immer sichtbar.</span></li>
+<li><b>2</b><span>Die H1 ist das LCP-Element, reiner Text mit Hauptkeyword. Schrift per preload, Ersatzschrift mit <code>size-adjust</code>, damit beim Tausch nichts springt.</span></li>
+<li><b>3</b><span>Die Zirbelnuss baut sich in Druckschichten auf: Inline-SVG und CSS, nur <code>transform</code> und <code>opacity</code>, unter 3 KB. Bei reduzierter Bewegung steht sie sofort fertig da. Der Claim sitzt darunter.</span></li>
+<li><b>4</b><span>Hintergrund: fließende Linien für Lech und Kanäle, darüber ein technisches Raster, Deckkraft unter 10 %, rein dekorativ.</span></li>
+<li><b>5</b><span>Problem und Lösung mit drei Alltagsfällen, als [BEISPIEL] markiert, bis du echte Fälle hast.</span></li>
+<li><b>6</b><span>Sechs Kacheln, je eine Leistungsseite. Ganze Kachel klickbar, Linie als Symbol statt Foto.</span></li>
+<li><b>7</b><span>Signature-Sequenz: Beim Scrollen wechselt das Teil von Punktwolke über Gitter zu Schichten und deinem Foto. CSS Scroll-Driven Animations; ohne Unterstützung lädt das Kurzskript, ohne Animation stehen alle vier Bilder einfach nebeneinander.</span></li>
+<li><b>8</b><span>Vier Materialkarten mit Makrofoto (AVIF, WebP als Fallback, feste Maße, lazy). Link zur Tabelle mit allen acht Materialgruppen.</span></li>
+<li><b>9</b><span>Maschinenpark sachlich, nur mit deinen Angaben; die Bauhöhe des P3C fehlt noch.</span></li>
+<li><b>10</b><span>Über mich in kurz, mit Porträt und Augsburg-Bezug, Link zur ganzen Seite.</span></li>
+<li><b>11</b><span>Vier Fragen als <code>details</code>, klappen ohne JavaScript auf. Link zur FAQ.</span></li>
+<li><b>12</b><span>Abschluss-CTA auf dunklem Band.</span></li>
+<li><b>13</b><span>Footer: Name, Adresse, Telefon aus der zentralen Konfig, Einzugsgebiet als Satz, darüber die Augsburger Silhouette als Linienzeichnung (zeichne ich in Phase 2).</span></li>
+</ol>
+</div>
+</div></section>
+
+<section class="band sec" id="wf-leistung"><div class="wrap">
+<h2>Wireframe Leistungsseite: Ersatzteile nachbauen</h2>
+<p class="lead">Die wichtigste SEO-Seite. Aufbau für etwa 700 bis 900 Wörter: erst die Antwort auf „Geht das bei meinem Teil?“, dann Ablauf, Material, Kosten und Grenzen. Die anderen Leistungsseiten nutzen dasselbe Gerüst mit eigenen Abschnitten.</p>
+<div class="wfgrid">
+<div class="wf-d"><div class="wfcap">Desktop, 1440 px <span id="s-l-d"></span></div><div class="wfwrap" data-w="1440" data-tpl="tpl-leistung"></div></div>
+<div class="wf-m"><div class="wfcap">Handy, 360 px <span id="s-l-m"></span></div><div class="wfwrap" data-w="360" data-tpl="tpl-leistung"></div></div>
+<ol class="legend">
+<li><b>1</b><span>Breadcrumb sichtbar und als BreadcrumbList im JSON-LD.</span></li>
+<li><b>2</b><span>H1 mit „Ersatzteil nachbauen“ und „Augsburg“, darunter vier Kurzfakten als Liste.</span></li>
+<li><b>3</b><span>Vorher-nachher-Foto [BEISPIEL]. Auf dem Desktop LCP-Kandidat, daher <code>fetchpriority="high"</code> und AVIF unter 40 KB; auf dem Handy unter dem Text und damit nicht LCP.</span></li>
+<li><b>4</b><span>„Für welche Teile?“: deine fünf Bereiche mit den Teilearten aus dem Briefing.</span></li>
+<li><b>5</b><span>Fünf Schritte vom Foto bis zur Passprobe, je mit Dauer als [TODO].</span></li>
+<li><b>6</b><span>Checkliste, was du vom Kunden brauchst, mit Foto-Tipp (Lineal oder Münze daneben).</span></li>
+<li><b>7</b><span>Material nach Einsatz, abgeleitet aus deiner Tabelle, jede Zeile verlinkt auf die Materialkarte und den Materialberater.</span></li>
+<li><b>8</b><span>Ein Beispielprojekt [BEISPIEL] mit Problem, Lösung, Material und Ergebnis.</span></li>
+<li><b>9</b><span>Preisorientierung „ab [PREIS] €“ und wovon der Preis abhängt, Link zu Ablauf und Preise.</span></li>
+<li><b>10</b><span>Ehrliche Grenzen: Urheber- und Markenrecht, und falls du das willst, sicherheitsrelevante Teile [TODO].</span></li>
+<li><b>11</b><span>Drei Fragen zum Thema. FAQPage-Markup nur auf /faq, damit nichts doppelt ausgezeichnet ist.</span></li>
+<li><b>12</b><span>Verwandte Leistungen für die interne Verlinkung.</span></li>
+<li><b>13</b><span>CTA führt zu /anfrage mit vorausgewählter Art „Ersatzteil“ (per Parameter; ohne JS wählt man selbst).</span></li>
+</ol>
+</div>
+</div></section>
+
+<section class="band sec" id="gestaltung"><div class="wrap">
+<h2>Drei Richtungen für Farbe und Schrift</h2>
+<p class="lead">Alle drei bleiben in deinem Rahmen aus Anthrazit, Off-White, Signalrot, Tannengrün und etwas Gold, setzen aber unterschiedliche Farben als große Fläche ein. Jede Zeile der Kontrasttabellen ist per WCAG-Formel nachgerechnet. Die Schriften sind auf deutsche Zeichen reduziert, die Größen gemessen.</p>
+<div class="dirs" id="dirs"></div>
+</div></section>
+
+<section class="band sec" id="signet"><div class="wrap">
+<h2>Signet: eine freie Zirbelnuss aus Schuppen und Schichten</h2>
+<p class="lead">Kein Wappen, kein Kapitell, kein geteilter Schild, keine Stadtfarben-Aufteilung: Die Zirbelnuss steht allein, als Bauteil auf einer Druckplatte (die goldene Linie). Damit bleibt sie klar getrennt vom Stadtpyr und von Hoheitszeichen.</p>
+<div class="sig">
+<div class="sigc"><svg class="hero" viewBox="0 0 64 64" role="img" aria-label="Signet Schuppenschichten"><use href="#sig"/></svg><h3>Schuppenschichten <span class="rec">Empfehlung</span></h3><p class="small">Neun Druckschichten, jede aus Schuppen, Reihe um Reihe versetzt. Liest sich als Zapfen und als 3D-Druck zugleich. Ab 40 px.</p></div>
+<div class="sigc"><svg class="hero" viewBox="0 0 64 64" role="img" aria-label="Signet Spiralgitter"><use href="#wire"/></svg><h3>Spiralgitter</h3><p class="small">Drahtgitter entlang der echten Schuppenspiralen. Elegant und technisch, ab 32 px zu fein. Eignet sich als CAD-Stufe und für große Flächen.</p></div>
+<div class="sigc"><svg class="hero" viewBox="0 0 64 64" role="img" aria-label="Signet Punktwolke"><use href="#pts"/></svg><h3>Punktwolke</h3><p class="small">Die Scan-Stufe: Punkte im goldenen Winkel, vorne dunkler und größer, hinten heller. Für Illustrationen und Ladezustände.</p></div>
+</div>
+<h3 style="margin-top:28px">Größen von 16 px bis Hero</h3>
+<p>Unter 32 px übernimmt eine pixelgenaue Kurzform mit fünf Schichten, damit das Favicon nicht zu Brei wird.</p>
+<div class="ramp lt" id="ramp-lt"></div>
+<div class="ramp dk" id="ramp-dk"></div>
+<div class="ramp mono" id="ramp-mono"></div>
+<h3 style="margin-top:28px">Wortmarke</h3>
+<p>Archivo extra breit, 800. Für das fertige Logo wandle ich die Buchstaben in Pfade um und gleiche Abstände von Hand aus, damit die Datei ohne Schrift funktioniert.</p>
+<div class="locks">
+<div class="lk lt"><span class="wm"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg><span style="color:#1B1D1F">Zirbelwerk</span></span><span class="wm s"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#fav"/></svg><span style="color:#1B1D1F">Zirbelwerk</span></span></div>
+<div class="lk dk"><span class="wm"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg>Zirbelwerk</span><span class="wm s"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#fav"/></svg>Zirbelwerk</span></div>
+<div class="lk" style="background:#1F4A3A;color:#F4F1EB;--sig-top:#F4F1EB;--sig-bed:#C2A262"><span class="wm"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg>Zirbelwerk</span><span class="small" style="color:#D6DED8">Einfarbig auf Tannengrün, z. B. für Aufkleber, Visitenkarte, Stempel</span></div>
+</div>
+</div></section>
+
+<section class="band sec" id="claims"><div class="wrap">
+<h2>Claims und Microcopy</h2>
+<p class="lead">Deine drei Vorschläge plus sieben neue. Meine Wahl: der erste als Hauptclaim unter dem Signet, „Gebaut in Augsburg.“ als Kurzform für Footer und Social, „Vom Foto zum passenden Teil.“ als Überschrift des Ablaufs.</p>
+<div class="claims">
+<div class="cl"><q>Ersatzteile aus Augsburg. Schicht für Schicht.</q><span class="small">Von dir. <span class="rec">Hauptclaim</span></span></div>
+<div class="cl"><q>Gebaut in Augsburg.</q><span class="small">Von dir. <span class="rec">Kurzform</span></span></div>
+<div class="cl"><q>Aus Augsburg, für alles, was kaputt ist.</q><span class="small">Von dir. Sympathisch, verspricht aber viel.</span></div>
+<div class="cl"><q>Vom Foto zum passenden Teil.</q><span class="small">Neu. <span class="rec">Ablauf</span> beschreibt genau den Weg.</span></div>
+<div class="cl"><q>Kaputt rein. Passend raus.</q><span class="small">Neu. Deine Positionierung in vier Wörtern.</span></div>
+<div class="cl"><q>Gibt’s nicht mehr? Bau ich nach.</q><span class="small">Neu. Locker, gut für Anzeigen und Social.</span></div>
+<div class="cl"><q>Gescannt, konstruiert, gedruckt. In Augsburg.</q><span class="small">Neu. Nennt die drei Stufen des Signets.</span></div>
+<div class="cl"><q>Nachgebaut in Augsburg.</q><span class="small">Neu. Nah an „Ersatzteil nachbauen Augsburg“.</span></div>
+<div class="cl"><q>Das Teil fehlt. Die Lösung nicht.</q><span class="small">Neu. Für den Problem-Abschnitt.</span></div>
+<div class="cl"><q>Reparieren statt wegwerfen.</q><span class="small">Neu. Für Haushaltsgeräte, ohne Zahlen zur Nachhaltigkeit.</span></div>
+</div>
+<h3 style="margin-top:28px">Ein Hauch Schwäbisch, an genau vier Stellen</h3>
+<p>Fließtexte bleiben Hochdeutsch. Du bist hier der Muttersprachler: Bitte prüf Schreibweise und Ton, Augsburgerisch klingt nicht überall gleich.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Ort</th><th>Text</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td data-l="Ort">404-Seite</td><td data-l="Text">Do isch nix. Aber Ihr Ersatzteil kriegen wir trotzdem hin.</td><td data-l="Bedeutung">Von dir</td></tr>
+<tr><td data-l="Ort">Formular-Bestätigung</td><td data-l="Text">Bassd. Ihre Anfrage ist angekommen, ich melde mich innerhalb von [TODO] Werktagen.</td><td data-l="Bedeutung">„Passt.“</td></tr>
+<tr><td data-l="Ort">Ablauf, Schritt 4</td><td data-l="Text">Teil passt. Des hebt.</td><td data-l="Bedeutung">„Das hält.“</td></tr>
+<tr><td data-l="Ort">Footer</td><td data-l="Text">Gmacht in Augsburg.</td><td data-l="Bedeutung">„Gemacht in Augsburg.“</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band sec" id="technik"><div class="wrap">
+<h2>Technik und Leistungsbudget</h2>
+<div class="two">
+<div>
+<h3>Stack</h3>
+<p><b>Astro 7</b> (aktuell 7.5) als statischer Generator, standardmäßig ohne JavaScript. Inseln nur für Materialberater, Formular-Erweiterung und später den 3D-Viewer. Inhalte von Leistungen, Materialien und FAQ als Content Collections in Markdown und JSON. Bilder über die Astro-Pipeline mit sharp nach AVIF und WebP.</p>
+<p><b>Formular-Backend</b> als kleiner Express-Dienst auf deinem Server: klassischer POST mit Weiterleitung auf /anfrage/danke, Upload per multer mit Limits, Mail per nodemailer, Honeypot, Zeitprüfung, Rate-Limit, nächtliches Löschen nach [TODO] Tagen.</p>
+<p><b>Abweichungen von deinem Vorschlag</b>: eigenes Kurzskript statt GSAP als Fallback, 3D-Viewer verschoben, Vanilla CSS statt Tailwind. Begründung siehe Entscheidungen oben.</p>
+<p><b>Sicher bekannte Grenzen</b>: HEIC-Fotos kann außer Safari kaum ein Browser als Vorschau zeigen; dort erscheint ein Dateisymbol statt Bild. Speculation Rules für Prefetch wirken nur in Chromium-Browsern, andere laden normal.</p>
+</div>
+<div>
+<h3>Budget je Seite (Zielwerte, mobil)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Seite</th><th>JS initial</th><th>Schriften</th><th>LCP-Element</th></tr></thead><tbody>
+<tr><td data-l="Seite">Startseite</td><td data-l="JS initial" class="n">0 KB, 1 KB bei Bedarf</td><td data-l="Schriften" class="n" id="fA"></td><td data-l="LCP">H1 (Text)</td></tr>
+<tr><td data-l="Seite">Ersatzteile nachbauen</td><td data-l="JS initial" class="n">0 KB</td><td data-l="Schriften" class="n">wie oben</td><td data-l="LCP">H1, Desktop ggf. Foto</td></tr>
+<tr><td data-l="Seite">Materialien</td><td data-l="JS initial" class="n">unter 5 KB</td><td data-l="Schriften" class="n">wie oben</td><td data-l="LCP">H1 (Text)</td></tr>
+<tr><td data-l="Seite">Anfrage</td><td data-l="JS initial" class="n">unter 6 KB</td><td data-l="Schriften" class="n">wie oben</td><td data-l="LCP">H1 (Text)</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">CSS gesamt unter 40 KB gzip, der kritische Teil inline. Gemessene Größen der Optionen: GSAP mit ScrollTrigger 46 KB gzip, schlanker three.js-glTF-Viewer 167 KB, model-viewer 289 KB.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" id="fragen"><div class="wrap">
+<h2>Offene Fragen, bevor ich baue</h2>
+<p class="lead">Die ersten fünf beeinflussen Struktur und strukturierte Daten, die übrigen kann ich bis zum Ende als Platzhalter führen.</p>
+<ol class="qs">
+<li><div><b>Adresse und Google-Unternehmensprofil</b>Gibt es eine Adresse, die öffentlich sichtbar sein darf? Im Impressum ist eine ladungsfähige Anschrift Pflicht; im Google-Profil kann man sie ausblenden und nur ein Einzugsgebiet zeigen. Wie ist dein Profil eingerichtet? Davon hängt ab, ob ich LocalBusiness mit Adresse und geo auszeichne oder nur mit areaServed.</div></li>
+<li><div><b>Kontakt und Erreichbarkeit</b>Telefon, E-Mail-Adresse für die Seite, Öffnungszeiten oder „nach Vereinbarung“.</div></li>
+<li><div><b>Persönliche Übergabe</b>Bestätigt? Wo: eigene Werkstatt, Treffpunkt, Abholung beim Kunden? Versand deutschlandweit auch?</div></li>
+<li><div><b>Sechste Leistungsseite</b>Einverstanden mit /prototypen-mehrfarbdruck? Und die Keyword-Vorschläge in der Tabelle?</div></li>
+<li><div><b>Hosting und Mail</b>Eigener Server (Betriebssystem, nginx oder Caddy, läuft Node.js?) oder EU-Hoster? Über welchen SMTP-Server soll das Formular senden? Läuft Umami schon?</div></li>
+<li><div><b>Upload-Grenzen</b>Mein Vorschlag: bis 25 MB je Datei und 60 MB je Anfrage, Löschung nach 30 Tagen. Viele Postfächer nehmen Mails nur bis etwa 25 MB an; größere Anhänge würde ich auf dem Server lassen und dir als Link schicken. Passt das?</div></li>
+<li><div><b>Materialien im Alltag</b>Druckst du alle acht Gruppen selbst, auch PA6-CF (Trocknung, gehärtete Düse)? Welche hast du ständig da, welche nur auf Anfrage?</div></li>
+<li><div><b>Bambu Lab P3C</b>Bauhöhe und Zahl der Werkzeuge fehlen. Ich kann das Gerät nicht unabhängig prüfen und übernehme nur deine Angaben.</div></li>
+<li><div><b>Preise und Zeiten</b>Ab-Preise für „Ersatzteil mit Konstruktion“ und „Druck nach Datei“, typische Dauer je Schritt, Antwortzeit auf Anfragen.</div></li>
+<li><div><b>Umsatzsteuer</b>Gilt die Kleinunternehmerregelung nach § 19 UStG aktuell? Der Hinweis wird ein Schalter in der Konfig.</div></li>
+<li><div><b>Grenzen</b>Gibt es Teile, die du grundsätzlich nicht nachbaust, z. B. sicherheitsrelevante Teile an Bremse oder Lenkung? Dann kommt das in den Abschnitt „Grenzen“.</div></li>
+<li><div><b>MakerWorld</b>Darf ich auf dein Profil verlinken? Zahlen wie Downloads nenne ich nur, wenn du sie mir gibst.</div></li>
+<li><div><b>Bilder und Beispielteil</b>Gibt es ein Teil mit Scan-Daten aus dem Raptor, CAD-Modell und Foto des Drucks? Das wäre ideal für die Scroll-Sequenz. Dazu brauche ich später Porträt, Maschinen und acht Material-Makros.</div></li>
+<li><div><b>Domain</b>Ist zirbelwerk.de frei oder schon registriert?</div></li>
+</ol>
+</div></section>
+</main>
+
+<footer class="foot band"><div class="wrap">
+<p style="max-width:none">Konzept Phase 1 für Zirbelwerk. Schriften: Archivo, Space Grotesk, Source Sans 3, Martian Mono und Atkinson Hyperlegible Next, alle unter SIL Open Font License, selbst gehostet und auf Latin mit deutschen Sonderzeichen reduziert. Kontraste berechnet nach WCAG 2.2 (relative Leuchtdichte). Keine Stockfotos, keine erfundenen Zahlen.</p>
+</div></footer>
+
+<template id="tpl-home">
+<div class="wf">
+<header class="w-hd"><b class="mk">1</b><span class="w-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg>Zirbelwerk</span><nav class="w-nav"><span>Leistungen</span><span>Materialien</span><span>Ablauf und Preise</span><span>Über mich</span><span>FAQ</span></nav><span class="w-btn sm">Teil anfragen</span><span class="w-menu">Menü</span></header>
+<section class="w-s w-hero"><svg class="pat" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#pat"/></svg><b class="mk">2</b>
+<div><h3 class="w-h1">3D-Druck in Augsburg für Teile, die es nicht mehr gibt</h3>
+<p class="w-p lg">Ich scanne Ihr kaputtes Teil, konstruiere es sauber nach und drucke es im passenden Material. Schon ab einem Stück.</p>
+<div class="w-row"><span class="w-btn">Teil anfragen</span><span class="w-link">So läuft es ab</span></div>
+<ul class="w-facts"><li>Werkstatt in Augsburg, persönliche Übergabe [TODO]</li><li>Scan, Konstruktion und Druck aus einer Hand</li><li>Technische Kunststoffe bis PA6-CF</li></ul></div>
+<div class="w-vis" style="position:relative"><b class="mk" style="left:auto;right:6px">3</b><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg><div class="w-claim">Ersatzteile aus Augsburg. Schicht für Schicht.</div></div>
+<b class="mk" style="top:auto;bottom:8px">4</b>
+</section>
+<section class="w-s"><b class="mk">5</b><span class="tag">Problem und Lösung</span>
+<h3 class="w-h2">Teil kaputt, Hersteller liefert nicht mehr?</h3>
+<div class="w-grid g3">
+<div class="w-card"><div class="w-img" style="--ar:3/2">Foto [BEISPIEL]</div><p class="w-h3" style="margin-top:10px">Der Lüftungsclip im Oldtimer ist gebrochen.</p></div>
+<div class="w-card"><div class="w-img" style="--ar:3/2">Foto [BEISPIEL]</div><p class="w-h3" style="margin-top:10px">Die Halterung im Wohnmobil ist gerissen.</p></div>
+<div class="w-card"><div class="w-img" style="--ar:3/2">Foto [BEISPIEL]</div><p class="w-h3" style="margin-top:10px">Am Geschirrspüler fehlt ein Knopf.</p></div>
+</div>
+<p class="w-p" style="margin-top:14px">Ich baue es nach: aus Foto oder Original, in einem Material, das den Einsatz aushält.</p>
+</section>
+<section class="w-s"><b class="mk">6</b><span class="tag">Leistungen</span>
+<h3 class="w-h2">Was ich für Sie mache</h3>
+<div class="w-grid g3">
+<div class="w-card"><p class="w-h3">Ersatzteile nachbauen</p><p class="w-p">Kaputtes oder nicht lieferbares Teil rein, passendes Teil raus.</p></div>
+<div class="w-card"><p class="w-h3">3D-Scan</p><p class="w-p">Bauteile digital erfassen, als Basis für Nachbau oder Dokumentation.</p></div>
+<div class="w-card"><p class="w-h3">CAD-Konstruktion</p><p class="w-p">Neue Teile nach Idee, Skizze oder Maßen, druckgerecht.</p></div>
+<div class="w-card"><p class="w-h3">Funktionsteile und Kleinserien</p><p class="w-p">Belastbare Teile aus technischen Kunststoffen.</p></div>
+<div class="w-card"><p class="w-h3">Für Unternehmen</p><p class="w-p">Vorrichtungen, Lehren und Halterungen für die Werkstatt.</p></div>
+<div class="w-card"><p class="w-h3">Prototypen und Mehrfarbdruck</p><p class="w-p">Mehrfarbig und aus mehreren Materialien.</p></div>
+</div></section>
+<section class="w-s"><b class="mk">7</b><span class="tag">Ablauf, Scroll-Sequenz</span>
+<h3 class="w-h2">Vom Foto zum passenden Teil</h3>
+<div class="split">
+<div class="w-seq"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pts"/></svg><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#wire"/></svg><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg><div class="w-img">Foto fertiges Teil</div></div>
+<div class="w-steps">
+<div class="w-step"><i>1</i><div><p class="w-h3">Foto schicken</p><p class="w-p">Ein paar Fotos mit Maßstab reichen für die erste Einschätzung.</p></div></div>
+<div class="w-step"><i>2</i><div><p class="w-h3">Scan und CAD</p><p class="w-p">Ich scanne oder vermesse das Teil und konstruiere es sauber nach.</p></div></div>
+<div class="w-step"><i>3</i><div><p class="w-h3">Druck</p><p class="w-p">Im Material, das zum Einsatz passt.</p></div></div>
+<div class="w-step"><i>4</i><div><p class="w-h3">Teil passt</p><p class="w-p">Passprobe, Feinschliff, fertig. Des hebt.</p></div></div>
+</div></div></section>
+<section class="w-s"><b class="mk">8</b><span class="tag">Material kurz</span>
+<h3 class="w-h2">Das Material entscheidet, ob das Teil hält</h3>
+<div class="w-mat">
+<div class="w-card"><div class="w-img">Makro PLA</div><p class="w-h3" style="margin-top:8px">PLA</p><span class="w-chip">Prototypen</span><span class="w-chip">Passform</span></div>
+<div class="w-card"><div class="w-img">Makro PETG</div><p class="w-h3" style="margin-top:8px">PETG</p><span class="w-chip">Halterungen</span><span class="w-chip">innen</span></div>
+<div class="w-card"><div class="w-img">Makro ASA</div><p class="w-h3" style="margin-top:8px">ASA</p><span class="w-chip">draußen</span><span class="w-chip">UV</span></div>
+<div class="w-card"><div class="w-img">Makro PA6-CF</div><p class="w-h3" style="margin-top:8px">PA6-CF</p><span class="w-chip">hohe Last</span><span class="w-chip">Wärme</span></div>
+</div>
+<p style="margin-top:14px"><span class="w-link">Alle acht Materialgruppen vergleichen</span></p></section>
+<section class="w-s"><b class="mk">9</b><span class="tag">Maschinenpark</span>
+<h3 class="w-h2">Maschinenpark</h3>
+<div class="w-grid g2">
+<div class="w-card"><div class="w-img" style="--ar:16/9">Foto P1S</div><p class="w-h3" style="margin-top:10px">Bambu Lab P1S</p><p class="w-p">Geschlossener Bauraum, 256 × 256 × 256 mm</p></div>
+<div class="w-card"><div class="w-img" style="--ar:16/9">Foto P3C</div><p class="w-h3" style="margin-top:10px">Bambu Lab P3C</p><p class="w-p">Geschlossen, automatischer Werkzeugwechsel (Swaptek) für Mehrfarb- und Multimaterialdruck. Druckplatte 256 × 256 mm, Bauhöhe [TODO]</p></div>
+</div>
+<p class="w-p" style="margin-top:12px">Größere Bauteile drucke ich geteilt und verschraube oder verklebe sie.</p></section>
+<section class="w-s"><b class="mk">10</b><span class="tag">Über mich kurz</span>
+<div class="split">
+<div class="w-img" style="--ar:1/1">Porträt (dein Foto)</div>
+<div><h3 class="w-h2">Ein Augsburger, der Teile rettet</h3>
+<p class="w-p">In Augsburg geboren und aufgewachsen. Studium Interaktive Medien an der TH Augsburg, seit 2021 selbstständig, seit rund vier Jahren intensiv im 3D-Druck, mit Scan und CAD.</p><div class="w-lines" style="--n:3"></div><span class="w-link">Mehr über mich</span></div>
+</div></section>
+<section class="w-s"><b class="mk">11</b><span class="tag">FAQ-Auszug</span>
+<h3 class="w-h2">Häufige Fragen</h3>
+<div class="w-faq">
+<details><summary>Kann man mein Teil überhaupt nachbauen?</summary></details>
+<details><summary>Was kostet ein Ersatzteil?</summary></details>
+<details><summary>Wie lange dauert es?</summary></details>
+<details><summary>Muss ich das Originalteil vorbeibringen?</summary></details>
+</div>
+<p style="margin-top:12px"><span class="w-link">Alle Fragen</span></p></section>
+<section class="w-s w-cta"><b class="mk">12</b>
+<div><h3 class="w-h2">Schicken Sie mir ein Foto Ihres Teils</h3><p class="w-p">Unverbindlich. Antwort in der Regel innerhalb von [TODO] Werktagen.</p></div>
+<span class="w-btn">Teil anfragen</span></section>
+<footer class="w-s w-ft"><b class="mk">13</b>
+<div class="w-sky">Silhouette: Perlachturm, Rathaus, St. Ulrich und Afra (Linien-SVG)</div>
+<div class="cols4 w-grid">
+<div><p class="w-h3">Zirbelwerk</p>Diyar Bozoglu<br>[TODO Straße und Nr.]<br>[TODO PLZ] Augsburg<br>[TODO Telefon]<br>[TODO E-Mail]</div>
+<div><p class="w-h3">Einzugsgebiet</p>Alle Augsburger Stadtteile, etwa Innenstadt, Lechhausen, Göggingen, Haunstetten, Pfersee, Oberhausen und Hochzoll, dazu Neusäß, Stadtbergen, Gersthofen, Friedberg, Königsbrunn und der Landkreis Augsburg.</div>
+<div><p class="w-h3">Seiten</p>Leistungen<br>Materialien<br>Ablauf und Preise<br>FAQ</div>
+<div><p class="w-h3">Rechtliches</p>Impressum<br>Datenschutz<br><br>Gmacht in Augsburg.</div>
+</div></footer>
+</div>
+</template>
+
+<template id="tpl-leistung">
+<div class="wf">
+<header class="w-hd"><span class="w-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg>Zirbelwerk</span><nav class="w-nav"><span>Leistungen</span><span>Materialien</span><span>Ablauf und Preise</span><span>Über mich</span><span>FAQ</span></nav><span class="w-btn sm">Teil anfragen</span><span class="w-menu">Menü</span></header>
+<div class="w-bc" style="position:relative"><b class="mk" style="top:4px;left:auto;right:8px">1</b>Start › Leistungen › Ersatzteile nachbauen</div>
+<section class="w-s" style="border-top:0"><b class="mk">2</b>
+<div class="split r">
+<div><h3 class="w-h1">Ersatzteile nachbauen lassen in Augsburg</h3>
+<p class="w-p lg">Ihr Kunststoffteil ist gebrochen und nicht mehr lieferbar? Ich scanne oder vermesse es, konstruiere es neu und drucke es im passenden Material.</p>
+<div class="w-row"><span class="w-btn">Foto schicken</span><span class="w-link">Was kostet das?</span></div>
+<div class="w-kv"><div>Ab 1 Stück</div><div>Scan, CAD und Druck</div><div>Passprobe vor Fertigung</div><div>Werkstatt in Augsburg</div></div></div>
+<div style="position:relative"><b class="mk" style="left:auto;right:6px">3</b><div class="w-img" style="--ar:4/3">Vorher und nachher [BEISPIEL]</div></div>
+</div></section>
+<section class="w-s"><b class="mk">4</b><span class="tag">Für welche Teile</span>
+<h3 class="w-h2">Für welche Teile das funktioniert</h3>
+<div class="w-grid g5">
+<div class="w-card"><p class="w-h3">Oldtimer</p><p class="w-p">Clips, Knöpfe, Abdeckungen</p></div>
+<div class="w-card"><p class="w-h3">Motorrad</p><p class="w-p">Halter, Abdeckungen</p></div>
+<div class="w-card"><p class="w-h3">Wohnmobil</p><p class="w-p">Halter, Clips, Abdeckungen</p></div>
+<div class="w-card"><p class="w-h3">Haushaltsgeräte</p><p class="w-p">Knöpfe, Gehäuseteile</p></div>
+<div class="w-card"><p class="w-h3">Maschinen</p><p class="w-p">Gehäuseteile, Halter</p></div>
+</div>
+<div class="w-lines" style="--n:3;margin-top:14px"></div></section>
+<section class="w-s"><b class="mk">5</b><span class="tag">Ablauf</span>
+<h3 class="w-h2">In fünf Schritten zum Ersatzteil</h3>
+<div class="w-steps h">
+<div class="w-step"><i>1</i><div><p class="w-h3">Foto oder Teil</p><p class="w-p">Dauer [TODO]</p></div></div>
+<div class="w-step"><i>2</i><div><p class="w-h3">Scan</p><p class="w-p">Dauer [TODO]</p></div></div>
+<div class="w-step"><i>3</i><div><p class="w-h3">CAD</p><p class="w-p">Dauer [TODO]</p></div></div>
+<div class="w-step"><i>4</i><div><p class="w-h3">Druck</p><p class="w-p">Dauer [TODO]</p></div></div>
+<div class="w-step"><i>5</i><div><p class="w-h3">Passprobe</p><p class="w-p">Dauer [TODO]</p></div></div>
+</div></section>
+<section class="w-s"><b class="mk">6</b><span class="tag">Was ich brauche</span>
+<div class="split">
+<div><h3 class="w-h2">Was ich von Ihnen brauche</h3>
+<ul class="w-check"><li>Fotos von mehreren Seiten</li><li>Lineal oder Münze als Maßstab daneben</li><li>Wo das Teil sitzt und was es aushalten muss</li><li>Wenn möglich: das Original oder die Bruchstücke</li></ul></div>
+<div class="w-img" style="--ar:3/2">Foto-Tipp: Teil mit Lineal [BEISPIEL]</div>
+</div></section>
+<section class="w-s"><b class="mk">7</b><span class="tag">Material</span>
+<h3 class="w-h2">Welches Material zu Ihrem Teil passt</h3>
+<div style="max-width:900px">
+<div class="w-scn"><span>Drinnen, normale Temperatur</span><b>PETG</b></div>
+<div class="w-scn"><span>Auto-Innenraum, Sonne hinter der Scheibe</span><b>ABS oder ASA</b></div>
+<div class="w-scn"><span>Draußen, UV und Wetter</span><b>ASA</b></div>
+<div class="w-scn"><span>Hohe Last oder Motornähe</span><b>PA6-CF</b></div>
+<div class="w-scn"><span>Muss nachgeben oder dichten</span><b>TPU</b></div>
+</div>
+<p style="margin-top:12px"><span class="w-link">Zum Materialberater</span></p></section>
+<section class="w-s"><b class="mk">8</b><span class="tag">Beispielprojekt</span>
+<h3 class="w-h2">Beispiel: [BEISPIEL Projektname]</h3>
+<div class="w-grid g3">
+<div class="w-img">Original, gebrochen</div><div class="w-img">Scan oder CAD</div><div class="w-img">Nachbau montiert</div>
+</div>
+<div class="w-kv"><div>Problem</div><div>Lösung</div><div>Material</div><div>Ergebnis</div></div></section>
+<section class="w-s"><b class="mk">9</b><span class="tag">Preis</span>
+<div class="split">
+<div class="w-price"><p class="w-p" style="margin:0">Ersatzteil inklusive Konstruktion</p><p class="big">ab [PREIS] €</p><p class="w-p" style="margin:0">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p></div>
+<div><h3 class="w-h2">Wovon der Preis abhängt</h3><div class="w-row"><span class="w-chip">Konstruktionsaufwand</span><span class="w-chip">Material</span><span class="w-chip">Größe</span><span class="w-chip">Stückzahl</span></div><p style="margin-top:12px"><span class="w-link">Ablauf und Preise im Detail</span></p></div>
+</div></section>
+<section class="w-s"><b class="mk">10</b><span class="tag">Grenzen</span>
+<h3 class="w-h2">Wann ein Nachbau nicht passt</h3>
+<div class="w-lines" style="--n:4"></div></section>
+<section class="w-s"><b class="mk">11</b><span class="tag">FAQ zum Thema</span>
+<h3 class="w-h2">Fragen zum Nachbau</h3>
+<div class="w-faq">
+<details><summary>Reicht ein Foto, oder brauchen Sie das Teil?</summary></details>
+<details><summary>Hält ein gedrucktes Teil so viel aus wie das Original?</summary></details>
+<details><summary>Darf jedes Teil nachgebaut werden?</summary></details>
+</div></section>
+<section class="w-s"><b class="mk">12</b><span class="tag">Verwandt</span>
+<div class="w-grid g3">
+<div class="w-card"><p class="w-h3">3D-Scan</p><p class="w-p">Wenn das Teil komplex geformt ist.</p></div>
+<div class="w-card"><p class="w-h3">CAD-Konstruktion</p><p class="w-p">Wenn es gleich besser werden soll.</p></div>
+<div class="w-card"><p class="w-h3">Funktionsteile</p><p class="w-p">Wenn es mehrere Stück braucht.</p></div>
+</div></section>
+<section class="w-s w-cta"><b class="mk">13</b>
+<div><h3 class="w-h2">Ihr Teil ist kaputt? Schicken Sie mir ein Foto.</h3><p class="w-p">Ich sage Ihnen, ob und wie es geht.</p></div>
+<span class="w-btn">Foto schicken</span></section>
+<footer class="w-s w-ft"><div class="w-sky">Silhouette (Linien-SVG)</div><div class="cols4 w-grid"><div><p class="w-h3">Zirbelwerk</p>Name, Adresse, Telefon</div><div><p class="w-h3">Einzugsgebiet</p>Stadtteile und Umland als Satz</div><div><p class="w-h3">Seiten</p>Navigation</div><div><p class="w-h3">Rechtliches</p>Impressum, Datenschutz</div></div></footer>
+</div>
+</template>
+
+<script>
+{
+const D={"pages": [{"url": "/", "kw": "3D Druck Augsburg", "more": "3D-Druck-Service Augsburg", "title": "3D-Druck-Service in Augsburg | Zirbelwerk", "schema": "ProfessionalService, WebSite", "map": "ja"}, {"url": "/ersatzteile-nachbauen", "kw": "Ersatzteil nachbauen Augsburg", "more": "Kunststoffteil nachfertigen, Ersatzteil 3D drucken lassen", "title": "Ersatzteile nachbauen in Augsburg | Zirbelwerk", "schema": "Service, BreadcrumbList", "map": "ja"}, {"url": "/3d-scan", "kw": "3D Scan Augsburg", "more": "Bauteil scannen lassen", "title": "3D-Scan von Bauteilen in Augsburg | Zirbelwerk", "schema": "Service, BreadcrumbList", "map": "ja"}, {"url": "/cad-konstruktion", "kw": "CAD Konstruktion Augsburg", "more": "Teil konstruieren lassen", "title": "CAD-Konstruktion in Augsburg | Zirbelwerk", "schema": "Service, BreadcrumbList", "map": "ja"}, {"url": "/funktionsteile-kleinserien", "kw": "Kleinserie 3D Druck", "sug": true, "more": "Funktionsteile drucken lassen", "title": "Funktionsteile und Kleinserien in Augsburg | Zirbelwerk", "schema": "Service, BreadcrumbList", "map": "ja"}, {"url": "/fuer-unternehmen", "kw": "Vorrichtungsbau 3D Druck", "more": "Betriebsmittel 3D Druck Augsburg", "title": "Vorrichtungsbau mit 3D-Druck in Augsburg | Zirbelwerk", "schema": "Service, BreadcrumbList", "map": "ja"}, {"url": "/prototypen-mehrfarbdruck", "add": true, "kw": "Prototyp 3D Druck Augsburg", "sug": true, "more": "mehrfarbiger 3D-Druck, Multimaterialdruck", "title": "Prototypen und Mehrfarbdruck in Augsburg | Zirbelwerk", "schema": "Service, BreadcrumbList", "map": "ja"}, {"url": "/materialien", "kw": "Filament Vergleich", "more": "PA6-CF Eigenschaften, ASA vs ABS", "title": "Filament-Vergleich: PLA bis PA6-CF | Zirbelwerk", "schema": "BreadcrumbList", "map": "ja"}, {"url": "/ablauf-preise", "kw": "3D Druck Kosten", "sug": true, "more": "Lieferzeit, Preisfaktoren", "title": "Ablauf und Preise für 3D-Druck in Augsburg | Zirbelwerk", "schema": "BreadcrumbList", "map": "ja"}, {"url": "/ueber-mich", "kw": "", "more": "Name, Augsburg-Bezug", "title": "Über mich: Diyar Bozoglu aus Augsburg | Zirbelwerk", "schema": "Person, BreadcrumbList", "map": "ja"}, {"url": "/anfrage", "kw": "", "more": "", "title": "3D-Druck anfragen in Augsburg | Zirbelwerk", "schema": "ContactPage, BreadcrumbList", "map": "ja"}, {"url": "/anfrage/danke", "add": true, "kw": "", "more": "", "title": "Anfrage angekommen | Zirbelwerk", "schema": "", "map": "nein, noindex"}, {"url": "/faq", "kw": "", "more": "Fragen zu Machbarkeit, Kosten, Dauer", "title": "Häufige Fragen zum 3D-Druck in Augsburg | Zirbelwerk", "schema": "FAQPage, BreadcrumbList", "map": "ja"}, {"url": "/referenzen", "kw": "", "more": "", "title": "Referenzen aus Augsburg | Zirbelwerk", "schema": "", "map": "nein, Flag aus"}, {"url": "/impressum", "kw": "", "more": "", "title": "Impressum | Zirbelwerk", "schema": "", "map": "ja"}, {"url": "/datenschutz", "kw": "", "more": "", "title": "Datenschutz | Zirbelwerk", "schema": "", "map": "ja"}, {"url": "/404", "kw": "", "more": "", "title": "Seite nicht gefunden | Zirbelwerk", "schema": "", "map": "nein"}], "dirs": [{"id": "A", "name": "Typenschild", "fh": "Archivo, sans-serif", "fhw": 800, "fhs": "125%", "fhl": "-.01em", "fb": "Archivo, sans-serif", "fonts": "Archivo, breit für Titel, normal für Text", "files": 1, "bytes": 47460, "idea": "Anthrazit ist die große Fläche, wie ein Typenschild an einer Maschine. Signalrot nur für Handlungen, Tannengrün für Materialkarten, Gold als feine Maßlinie. Wirkt am meisten nach Werkstatt und hält im Dunkelmodus am besten zusammen.", "body": "PA6-CF ist sehr fest und steif, verträgt hohe Temperaturen und ist beständig gegen Öle und Kraftstoffe. Es muss trocken verarbeitet werden.", "why": "Eine variable Datei mit Breiten- und Gewichtsachse deckt Überschrift und Fließtext ab, also nur ein Preload. Die breiten Schnitte wirken wie geprägte Schilder.", "pal": {"light": {"bg": "#F4F1EB", "surface": "#FBFAF7", "ink": "#1B1D1F", "muted": "#54595D", "line": "#7D8181", "red": "#C93A1C", "onRed": "#FFFFFF", "redText": "#B2331A", "green": "#1F4A3A", "onGreen": "#F4F1EB", "greenText": "#1F5A44", "gold": "#9A7A3E", "band": "#1B1D1F", "onBand": "#F4F1EB", "goldOnBand": "#C2A262", "ctaBand": "#C93A1C", "onCtaBand": "#FFFFFF"}, "dark": {"bg": "#151719", "surface": "#1F2225", "ink": "#ECE8E1", "muted": "#A3A8AC", "line": "#6B7075", "red": "#FF5D3D", "onRed": "#151719", "redText": "#FF7A5E", "green": "#1E4436", "onGreen": "#ECE8E1", "greenText": "#73C6A0", "gold": "#C2A262", "band": "#0E0F10", "onBand": "#ECE8E1", "goldOnBand": "#C2A262", "ctaBand": "#FF5D3D", "onCtaBand": "#151719"}}, "contrast": {"light": [["Fließtext auf Grund", "ink", "bg", 15.0, 7, true], ["Text auf Karte", "ink", "surface", 16.2, 7, true], ["Nebentext auf Grund", "muted", "bg", 6.28, 4.5, true], ["Nebentext auf Karte", "muted", "surface", 6.79, 4.5, true], ["Text im roten Knopf", "onRed", "red", 5.12, 4.5, true], ["Roter Knopf vor Grund", "red", "bg", 4.54, 3, true], ["Rot als Link", "redText", "bg", 5.51, 4.5, true], ["Text auf Grün", "onGreen", "green", 8.88, 4.5, true], ["Grün als Text", "greenText", "bg", 7.15, 4.5, true], ["Goldlinie vor Grund", "gold", "bg", 3.56, 3, true], ["Formularrahmen", "line", "bg", 3.5, 3, true], ["Text auf Band", "onBand", "band", 15.0, 4.5, true], ["Knopf vor Band", "ctaBand", "band", 3.31, 3, true], ["Text im Knopf auf Band", "onCtaBand", "ctaBand", 5.12, 4.5, true]], "dark": [["Fließtext auf Grund", "ink", "bg", 14.72, 7, true], ["Text auf Karte", "ink", "surface", 13.09, 7, true], ["Nebentext auf Grund", "muted", "bg", 7.49, 4.5, true], ["Nebentext auf Karte", "muted", "surface", 6.66, 4.5, true], ["Text im roten Knopf", "onRed", "red", 5.89, 4.5, true], ["Roter Knopf vor Grund", "red", "bg", 5.89, 3, true], ["Rot als Link", "redText", "bg", 7.02, 4.5, true], ["Text auf Grün", "onGreen", "green", 8.89, 4.5, true], ["Grün als Text", "greenText", "bg", 8.83, 4.5, true], ["Goldlinie vor Grund", "gold", "bg", 7.39, 3, true], ["Formularrahmen", "line", "bg", 3.59, 3, true], ["Text auf Band", "onBand", "band", 15.71, 4.5, true], ["Knopf vor Band", "ctaBand", "band", 6.29, 3, true], ["Text im Knopf auf Band", "onCtaBand", "ctaBand", 5.89, 4.5, true]]}}, {"id": "B", "name": "Tannengrün", "fh": "'Space Grotesk', sans-serif", "fhw": 700, "fhs": "100%", "fhl": "-.02em", "fb": "'Source Sans 3', sans-serif", "fonts": "Space Grotesk und Source Sans 3", "files": 2, "bytes": 38976, "idea": "Tannengrün trägt Hero und Footer, der Grund bleibt hell. Rot erscheint fast nur auf Knöpfen und fällt dadurch besonders auf. Ruhiger und naturnäher, die Zirbe steht im Vordergrund.", "body": "PA6-CF ist sehr fest und steif, verträgt hohe Temperaturen und ist beständig gegen Öle und Kraftstoffe. Es muss trocken verarbeitet werden.", "why": "Space Grotesk hat technische Details aus seiner Monospace-Herkunft, Source Sans 3 ist sehr gut lesbar. Zusammen die kleinsten Dateien.", "pal": {"light": {"bg": "#F2F3EE", "surface": "#FFFFFF", "ink": "#14191A", "muted": "#505859", "line": "#7A8280", "red": "#D13B20", "onRed": "#FFFFFF", "redText": "#B83219", "green": "#0F4A3D", "onGreen": "#EEF2EC", "greenText": "#0F5546", "gold": "#957A43", "band": "#0F4A3D", "onBand": "#EEF2EC", "goldOnBand": "#D2B677", "ctaBand": "#FF6142", "onCtaBand": "#101615"}, "dark": {"bg": "#101615", "surface": "#18211F", "ink": "#E8EDE8", "muted": "#9FAAA6", "line": "#66716D", "red": "#FF6142", "onRed": "#101615", "redText": "#FF7D61", "green": "#16473B", "onGreen": "#E8EDE8", "greenText": "#6FCBAE", "gold": "#C9AE70", "band": "#0B2E26", "onBand": "#E8EDE8", "goldOnBand": "#C9AE70", "ctaBand": "#FF6142", "onCtaBand": "#101615"}}, "contrast": {"light": [["Fließtext auf Grund", "ink", "bg", 15.91, 7, true], ["Text auf Karte", "ink", "surface", 17.74, 7, true], ["Nebentext auf Grund", "muted", "bg", 6.54, 4.5, true], ["Nebentext auf Karte", "muted", "surface", 7.29, 4.5, true], ["Text im roten Knopf", "onRed", "red", 4.82, 4.5, true], ["Roter Knopf vor Grund", "red", "bg", 4.32, 3, true], ["Rot als Link", "redText", "bg", 5.37, 4.5, true], ["Text auf Grün", "onGreen", "green", 8.97, 4.5, true], ["Grün als Text", "greenText", "bg", 7.82, 4.5, true], ["Goldlinie vor Grund", "gold", "bg", 3.66, 3, true], ["Formularrahmen", "line", "bg", 3.53, 3, true], ["Text auf Band", "onBand", "band", 8.97, 4.5, true], ["Knopf vor Band", "ctaBand", "band", 3.41, 3, true], ["Text im Knopf auf Band", "onCtaBand", "ctaBand", 6.13, 4.5, true]], "dark": [["Fließtext auf Grund", "ink", "bg", 15.43, 7, true], ["Text auf Karte", "ink", "surface", 13.88, 7, true], ["Nebentext auf Grund", "muted", "bg", 7.65, 4.5, true], ["Nebentext auf Karte", "muted", "surface", 6.88, 4.5, true], ["Text im roten Knopf", "onRed", "red", 6.13, 4.5, true], ["Roter Knopf vor Grund", "red", "bg", 6.13, 3, true], ["Rot als Link", "redText", "bg", 7.28, 4.5, true], ["Text auf Grün", "onGreen", "green", 8.86, 4.5, true], ["Grün als Text", "greenText", "bg", 9.44, 4.5, true], ["Goldlinie vor Grund", "gold", "bg", 8.51, 3, true], ["Formularrahmen", "line", "bg", 3.61, 3, true], ["Text auf Band", "onBand", "band", 12.36, 4.5, true], ["Knopf vor Band", "ctaBand", "band", 4.91, 3, true], ["Text im Knopf auf Band", "onCtaBand", "ctaBand", 6.13, 4.5, true]]}}, {"id": "C", "name": "Signalrot", "fh": "'Martian Mono', monospace", "fhw": 700, "fhs": "87.5%", "fhl": "-.03em", "fb": "'Atkinson Hyperlegible Next', sans-serif", "fonts": "Martian Mono und Atkinson Hyperlegible Next", "files": 2, "bytes": 52956, "idea": "Heller Papiergrund wie ein Datenblatt, Rot als große, selbstbewusste Fläche in Hero und CTA-Band, Grün nur als Ergänzung. Am plakativsten, braucht aber starke Fotos, damit es nicht laut wirkt.", "body": "PA6-CF ist sehr fest und steif, verträgt hohe Temperaturen und ist beständig gegen Öle und Kraftstoffe. Es muss trocken verarbeitet werden.", "why": "Martian Mono erinnert an G-Code und Messprotokolle. Atkinson Hyperlegible Next wurde für Menschen mit Sehschwäche entwickelt und bleibt auch klein gut lesbar.", "pal": {"light": {"bg": "#FAF7F2", "surface": "#FFFFFF", "ink": "#1E1A17", "muted": "#57514C", "line": "#8F8882", "red": "#C2381B", "onRed": "#FFFFFF", "redText": "#B0311A", "green": "#284634", "onGreen": "#FAF7F2", "greenText": "#2B5038", "gold": "#977A45", "band": "#C2381B", "onBand": "#FFFFFF", "goldOnBand": "#FFE3A6", "ctaBand": "#FFFFFF", "onCtaBand": "#1E1A17"}, "dark": {"bg": "#1A1715", "surface": "#24201D", "ink": "#F0EAE3", "muted": "#ABA39C", "line": "#716963", "red": "#FF6A45", "onRed": "#1A1715", "redText": "#FF8463", "green": "#284634", "onGreen": "#F0EAE3", "greenText": "#86C79C", "gold": "#CDB079", "band": "#8F2814", "onBand": "#FFF4EE", "goldOnBand": "#F2D9A0", "ctaBand": "#FFF4EE", "onCtaBand": "#1A1715"}}, "contrast": {"light": [["Fließtext auf Grund", "ink", "bg", 16.17, 7, true], ["Text auf Karte", "ink", "surface", 17.28, 7, true], ["Nebentext auf Grund", "muted", "bg", 7.31, 4.5, true], ["Nebentext auf Karte", "muted", "surface", 7.82, 4.5, true], ["Text im roten Knopf", "onRed", "red", 5.42, 4.5, true], ["Roter Knopf vor Grund", "red", "bg", 5.07, 3, true], ["Rot als Link", "redText", "bg", 5.95, 4.5, true], ["Text auf Grün", "onGreen", "green", 9.75, 4.5, true], ["Grün als Text", "greenText", "bg", 8.52, 4.5, true], ["Goldlinie vor Grund", "gold", "bg", 3.79, 3, true], ["Formularrahmen", "line", "bg", 3.27, 3, true], ["Text auf Band", "onBand", "band", 5.42, 4.5, true], ["Knopf vor Band", "ctaBand", "band", 5.42, 3, true], ["Text im Knopf auf Band", "onCtaBand", "ctaBand", 17.28, 4.5, true]], "dark": [["Fließtext auf Grund", "ink", "bg", 14.94, 7, true], ["Text auf Karte", "ink", "surface", 13.53, 7, true], ["Nebentext auf Grund", "muted", "bg", 7.18, 4.5, true], ["Nebentext auf Karte", "muted", "surface", 6.5, 4.5, true], ["Text im roten Knopf", "onRed", "red", 6.29, 4.5, true], ["Roter Knopf vor Grund", "red", "bg", 6.29, 3, true], ["Rot als Link", "redText", "bg", 7.42, 4.5, true], ["Text auf Grün", "onGreen", "green", 8.72, 4.5, true], ["Grün als Text", "greenText", "bg", 9.06, 4.5, true], ["Goldlinie vor Grund", "gold", "bg", 8.56, 3, true], ["Formularrahmen", "line", "bg", 3.32, 3, true], ["Text auf Band", "onBand", "band", 7.83, 4.5, true], ["Knopf vor Band", "ctaBand", "band", 7.83, 3, true], ["Text im Knopf auf Band", "onCtaBand", "ctaBand", 16.5, 4.5, true]]}}]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kb=b=>Math.round(b/1024)+' KB';
+
+/* Sitemap-Tabelle */
+const kwb=document.querySelector('#kw tbody');
+kwb.innerHTML=D.pages.map(p=>{const n=p.title?[...p.title].length:0;const tag=p.sug?' <span class="new">Vorschlag</span>':'';return `<tr><td data-l="URL"><span class="url">${esc(p.url)}</span>${p.add?' <span class="new">neu</span>':''}</td><td data-l="Hauptkeyword">${esc(p.kw||'–')}${p.kw?tag:''}</td><td data-l="Weitere">${esc(p.more||'')}</td><td data-l="Title">${esc(p.title||'')}</td><td data-l="Zeichen" class="n ${n>60?'bad':''}">${n||''}</td><td data-l="Daten">${esc(p.schema||'')}</td><td data-l="Sitemap">${esc(p.map)}</td></tr>`}).join('');
+
+/* Wireframes: dieselbe Vorlage in zwei Breiten, maßstäblich verkleinert */
+const wraps=[...document.querySelectorAll('.wfwrap')];
+for(const w of wraps){const t=document.getElementById(w.dataset.tpl);w.append(t.content.cloneNode(true));const f=w.firstElementChild;f.style.width=w.dataset.w+'px';if(+w.dataset.w>900)f.classList.add('big')}
+const capIds={'tpl-home':['s-h-m','s-h-d'],'tpl-leistung':['s-l-m','s-l-d']};
+const fit=()=>{for(const w of wraps){const f=w.firstElementChild;const base=+w.dataset.w;const s=Math.min(1,w.clientWidth/base);f.style.transform=`scale(${s})`;w.style.height=Math.ceil(f.offsetHeight*s)+'px';const id=capIds[w.dataset.tpl][base>900?1:0];const el=document.getElementById(id);if(el)el.textContent=s<.995?`verkleinert auf ${Math.round(s*100)} %`:'Originalgröße'}};
+const roWf=new ResizeObserver(fit);wraps.forEach(w=>roWf.observe(w));
+
+/* Gestaltungsrichtungen */
+const roles=[['bg','Grund'],['surface','Fläche'],['ink','Text'],['muted','Nebentext'],['red','Signalrot'],['green','Tannengrün'],['gold','Gold'],['band','Band']];
+const mock=(d,m)=>{const t=d.pal[m];const v=`--m-bg:${t.bg};--m-ink:${t.ink};--m-mut:${t.muted};--m-band:${t.band};--m-onband:${t.onBand};--m-ctab:${t.ctaBand};--m-onctab:${t.onCtaBand};--m-green:${t.green};--m-ongreen:${t.onGreen};--m-redt:${t.redText};--m-gold:${t.gold};--sig-top:${t.ctaBand};--sig-bed:${t.goldOnBand};--fh:${d.fh};--fb:${d.fb};--fhw:${d.fhw};--fhs:${d.fhs};--fhl:${d.fhl}`;
+return `<div class="mock" style="${v}" role="img" aria-label="Beispielansicht Richtung ${d.id}, ${m==='light'?'Hellmodus':'Dunkelmodus'}"><span class="m-mode" style="color:${t.onBand};opacity:.8">${m==='light'?'Hell':'Dunkel'}</span><div class="m-band"><svg class="pat" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#pat"/></svg><div class="m-lock"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg>Zirbelwerk</div><p class="m-h1">Ersatzteile aus Augsburg. Schicht für Schicht.</p><p class="m-lead">Kaputtes Teil rein, passendes Teil im richtigen Material raus.</p><span class="m-cta">Teil anfragen</span></div><div class="m-body"><div class="m-card"><b>ASA</b>UV- und witterungsbeständig, für Außenteile</div><div class="m-txt">Persönliche Übergabe in Augsburg. <a href="#gestaltung">Ablauf ansehen</a><span class="mut">Nebentext in der Farbe für Hinweise</span></div><div class="m-gold" aria-hidden="true"></div></div></div>`};
+const ctab=d=>`<div class="scroll"><table class="stack"><thead><tr><th>Paar</th><th>Hell</th><th>Dunkel</th><th>Mindestens</th></tr></thead><tbody>${d.contrast.light.map((r,i)=>{const k=d.contrast.dark[i];return `<tr><td data-l="Paar">${esc(r[0])}</td><td data-l="Hell" class="n ${r[5]?'ok':'bad'}">${r[3].toFixed(2)} : 1</td><td data-l="Dunkel" class="n ${k[5]?'ok':'bad'}">${k[3].toFixed(2)} : 1</td><td data-l="Mindestens" class="n">${r[4]} : 1</td></tr>`}).join('')}</tbody></table></div>`;
+const allOk=d=>d.contrast.light.concat(d.contrast.dark).every(r=>r[5]);
+document.getElementById('dirs').innerHTML=D.dirs.map(d=>`<article class="dir ${d.id==='A'?'pick':''}" id="dir-${d.id}"><div class="dirhd"><h3>${d.id} ${esc(d.name)} ${d.id==='A'?'<span class="rec">Empfehlung</span>':''}</h3><span class="small">${esc(d.fonts)} · ${d.files} ${d.files>1?'Dateien':'Datei'}, zusammen ${kb(d.bytes)}</span></div><p>${esc(d.idea)}</p><div class="mocks">${mock(d,'light')}${mock(d,'dark')}</div><div class="two"><div><b>Hell</b><div class="sw">${roles.map(([k,l])=>`<div class="swi"><i style="background:${d.pal.light[k]}"></i><span>${l}<br><code>${d.pal.light[k]}</code></span></div>`).join('')}</div><b>Dunkel</b><div class="sw">${roles.map(([k,l])=>`<div class="swi"><i style="background:${d.pal.dark[k]}"></i><span>${l}<br><code>${d.pal.dark[k]}</code></span></div>`).join('')}</div></div><div><div class="spec"><div><div class="s1" style="font-family:${d.fh};font-weight:${d.fhw};font-stretch:${d.fhs};letter-spacing:${d.fhl}">Funktionsteil aus PA6-CF</div><p style="font-family:${d.fb}">${esc(d.body)}</p><p class="small">${esc(d.why)}</p></div></div><details class="ct"><summary>Kontraste: ${d.contrast.light.length*2} Paare geprüft, ${allOk(d)?'alle erfüllt':'nicht alle erfüllt'}</summary>${ctab(d)}</details></div></div></article>`).join('');
+const fA=document.getElementById('fA');if(fA)fA.textContent=`1 Datei, ${kb(D.dirs[0].bytes)} (A)`;
+
+/* Signet-Größen */
+const ramp=(id)=>{const el=document.getElementById(id);el.innerHTML=[16,24,32].map(s=>`<figure><svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><use href="#fav"/></svg><figcaption>${s} px</figcaption></figure>`).join('')+[48,64,96,160].map(s=>`<figure><svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><use href="#sig"/></svg><figcaption>${s} px</figcaption></figure>`).join('')};
+['ramp-lt','ramp-dk','ramp-mono'].forEach(ramp);
+}
+</script>
+</body>
+</html>
