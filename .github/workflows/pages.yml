@@ -1,0 +1,49 @@
+# Veröffentlicht den aktuellen Stand auf GitHub Pages.
+# Phase 1: nur das Konzeptdokument unter /konzept/phase-1/.
+# Später kommt hier der Astro-Build (npm ci && npm run build) dazu, dessen dist/ die Wurzel bildet.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [claude/kind-bohr-03ag72]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Konzept neu erzeugen (prüft dabei alle Kontraste)
+        run: python3 tools/design/build_concept.py
+      - name: Seite zusammenstellen
+        run: |
+          mkdir -p _site/konzept
+          cp -r docs/konzept/phase-1 _site/konzept/phase-1
+          cp tools/design/pages-index.html _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
