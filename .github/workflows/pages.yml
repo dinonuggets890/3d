@@ -1,10 +1,10 @@
-# Vorschau auf GitHub Pages: die Astro-Seite unter /3d, dazu das Konzept unter /3d/konzept/phase-1/.
+# Vorschau auf GitHub Pages: die Seite unter /3d.
 # Die Vorschau ist auf noindex gestellt und das Formular sendet dort nicht.
 name: GitHub Pages
 
 on:
   push:
-    branches: [claude/kind-bohr-03ag72]
+    branches: [claude/modest-bardeen-atxkfo]
   workflow_dispatch:
 
 permissions:
@@ -25,9 +25,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - run: npm ci
       - name: Website bauen (Vorschau)
         run: npm run build
@@ -38,14 +35,10 @@ jobs:
         run: npm run check
         env:
           ASTRO_BASE: /3d
-      - name: Konzept neu erzeugen (prüft dabei alle Kontraste)
-        run: python3 tools/design/build_concept.py
       - name: Seite zusammenstellen
         run: |
           rm -rf dist/api dist/.htaccess dist/_astro/.htaccess
           find dist -name '*.br' -delete
-          mkdir -p dist/konzept
-          cp -r docs/konzept/phase-1 dist/konzept/phase-1
           touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

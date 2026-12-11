@@ -2,7 +2,7 @@
 /**
  * Anfrageformular von Zirbelwerk.
  * Prüft die Eingaben, bremst Wiederholungen und schickt die Anfrage per mail() an das Postfach aus config.php.
- * Antwortet mit JSON (fetch) oder leitet ohne JavaScript auf /anfrage-danke weiter.
+ * Antwortet mit JSON (fetch) oder leitet ohne JavaScript auf /danke weiter.
  */
 declare(strict_types=1);
 
@@ -25,7 +25,7 @@ function antwort(bool $ok, string $text, int $code, array $fehler = []): never
         exit;
     }
     if ($ok) {
-        header('Location: /anfrage-danke', true, 303);
+        header('Location: /danke', true, 303);
         exit;
     }
     $h = fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
@@ -33,9 +33,9 @@ function antwort(bool $ok, string $text, int $code, array $fehler = []): never
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex"><title>Anfrage nicht gesendet</title></head>'
-        . '<body style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;line-height:1.6;color:#1B1D1F;background:#F4F1EB">'
+        . '<meta name="color-scheme" content="light dark"><body style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;line-height:1.6">'
         . '<h1>Das hat leider nicht geklappt.</h1><p>' . $h($text) . '</p>' . $liste
-        . '<p><a href="javascript:history.back()">Zurück zum Formular</a>. Ihre Eingaben sind dort meist noch vorhanden. '
+        . '<p>Gehen Sie im Browser einen Schritt zurück, Ihre Eingaben sind dort meist noch vorhanden. '
         . 'Oder schreiben Sie direkt an <a href="mailto:' . $h($conf['empfaenger']) . '">' . $h($conf['empfaenger']) . '</a>.</p></body></html>';
     exit;
 }
@@ -93,8 +93,8 @@ if (!array_key_exists($kategorie, $conf['kategorien'])) {
     $fehler[] = 'Bitte wählen Sie aus, worum es geht.';
 }
 $beschreibung = text('beschreibung');
-if (mb_strlen($beschreibung) < 20) {
-    $fehler[] = 'Bitte beschreiben Sie Ihr Teil in ein paar Sätzen (mindestens 20 Zeichen).';
+if (mb_strlen($beschreibung) < 10) {
+    $fehler[] = 'Bitte beschreiben Sie Ihr Anliegen in ein paar Worten.';
 }
 $name = zeile('name', 120);
 if (mb_strlen($name) < 2) {
@@ -108,20 +108,7 @@ $telefon = zeile('telefon', 40);
 if ($telefon !== '' && !preg_match('/^[0-9 +()\/.-]{5,40}$/', $telefon)) {
     $fehler[] = 'Die Telefonnummer enthält ungültige Zeichen.';
 }
-$original = zeile('original', 40);
-if ($original !== '' && !array_key_exists($original, $conf['original'])) {
-    $original = '';
-}
-$einsatz = array_values(array_filter(
-    array_map('strval', (array) ($_POST['einsatz'] ?? [])),
-    fn ($e) => array_key_exists($e, $conf['einsatz'])
-));
-$stueck = max(1, min(100000, (int) ($_POST['stueckzahl'] ?? 1)));
-$geraet = zeile('geraet');
-$masse = zeile('masse');
-$termin = zeile('termin');
-$ort = zeile('ort', 120);
-$rueckweg = zeile('rueckweg', 20) === 'telefon' ? 'Telefon' : 'E-Mail';
+$material = zeile('material', 160);
 
 // Ohne Zeitstempel (kein JavaScript): Linksammlungen sind fast immer Spam
 if ($t === 0 && preg_match_all('~https?://~i', $beschreibung) > 2) {
@@ -166,27 +153,19 @@ foreach (glob($ordner . '/*.json') ?: [] as $f) {
 
 // E-Mail zusammenstellen
 $label = $conf['kategorien'][$kategorie];
-$einsatzText = $einsatz ? implode(', ', array_map(fn ($e) => $conf['einsatz'][$e], $einsatz)) : 'keine Angabe';
 $zeilen = [
     'Neue Anfrage über ' . $conf['url'],
     '',
     'Worum es geht: ' . $label,
-    'Stückzahl:     ' . $stueck,
-    'Original:      ' . ($original !== '' ? $conf['original'][$original] : 'keine Angabe'),
-    'Gerät/Teil:    ' . ($geraet !== '' ? $geraet : 'keine Angabe'),
-    'Größe:         ' . ($masse !== '' ? $masse : 'keine Angabe'),
-    'Einsatz:       ' . $einsatzText,
-    'Zeitrahmen:    ' . ($termin !== '' ? $termin : 'keine Angabe'),
+    'Material:      ' . ($material !== '' ? $material . ' (Materialberater)' : 'keine Angabe'),
     '',
-    'Beschreibung:',
+    'Nachricht:',
     $beschreibung,
     '',
     'Kontakt',
     'Name:          ' . $name,
     'E-Mail:        ' . $email,
     'Telefon:       ' . ($telefon !== '' ? $telefon : 'keine Angabe'),
-    'Ort:           ' . ($ort !== '' ? $ort : 'keine Angabe'),
-    'Antwort per:   ' . $rueckweg,
     '',
     'Gesendet am ' . date('d.m.Y \u\m H:i') . ' Uhr',
 ];
@@ -219,4 +198,4 @@ if (!empty($conf['bestaetigung'])) {
     @mail($email, mb_encode_mimeheader('Ihre Anfrage bei ' . $conf['name'], 'UTF-8', 'Q'), $txt, $k2, '-f' . $absender);
 }
 
-antwort(true, 'Bassd. Ihre Anfrage ist angekommen.', 200);
+antwort(true, 'Danke, Ihre Anfrage ist angekommen.', 200);

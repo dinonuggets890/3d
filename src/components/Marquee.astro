@@ -1,34 +1,28 @@
 ---
-const items = ['Ersatzteile', '3D-Scan', 'CAD-Konstruktion', 'Kleinserien', 'Vorrichtungen', 'Mehrfarbdruck'];
-const mats = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'GF', 'CF', 'PA6-CF'];
+/** Laufband mit allen Materialien unter dem Hero. Rein dekorativ. */
+import { alleVarianten } from '../data/materialien';
+const namen = alleVarianten.map((v) => v.name);
 ---
-<div class="marquee" aria-hidden="true">
-  <div class="track">
-    {[0, 1].map(() => (
-      <div class="seq">
-        {items.map((t, i) => (
-          <span class="item"><span class:list={['big', { out: i % 2 }]}>{t}</span><span class="mat">{mats[i]}</span></span>
-        ))}
+<div class="mq loop" aria-hidden="true">
+  <div class="wrap row">
+    <p class="cap">Gedruckt in</p>
+    <div class="track">
+      <div class="belt">
+        {[0, 1].map(() => <ul>{namen.map((n) => <li>{n}</li>)}</ul>)}
       </div>
-    ))}
+    </div>
   </div>
 </div>
 
 <style>
-  .marquee {
-    overflow: hidden; background: var(--leaf); color: #fff; padding-block: 14px;
-    border-block: 1px solid rgb(0 0 0 / .15);
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  }
-  .track { display: flex; width: max-content; animation: marquee-run 38s linear infinite; }
-  .seq { display: flex; flex: none; }
-  .item { display: inline-flex; align-items: center; gap: 14px; padding-right: 34px; }
-  .big { font-weight: 800; font-stretch: 125%; font-size: clamp(1.3rem, 1rem + 1.4vw, 2.1rem); line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
-  .big.out { color: transparent; -webkit-text-stroke: 1.2px #fff; }
-  .mat {
-    font-family: var(--font-mono), monospace; font-size: .7rem; padding: 4px 8px; border-radius: 99px;
-    background: rgb(0 0 0 / .22); letter-spacing: .06em;
-  }
-  @keyframes marquee-run { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+  .mq { padding-block: 8px 0; }
+  .row { display: flex; gap: 32px; align-items: center; border-block: 1px solid var(--line); padding-block: 22px; }
+  .cap { flex: none; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); display: inline-flex; gap: 0.45em; }
+  .cap::before { content: '/'; color: var(--green); font-weight: 600; }
+  .track { flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .belt { display: flex; width: max-content; animation: mq-run 40s linear infinite; }
+  ul { list-style: none; display: flex; }
+  li { padding-right: clamp(32px, 4vw, 56px); font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 600; letter-spacing: -0.03em; color: var(--ink-3); white-space: nowrap; }
+  @keyframes mq-run { to { transform: translateX(-50%); } }
+  @media (max-width: 600px) { .cap { display: none; } }
 </style>

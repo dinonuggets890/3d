@@ -1,11 +1,21 @@
 # Zirbelwerk
 
-Website für Zirbelwerk, 3D-Druck, 3D-Scan und CAD-Konstruktion in Augsburg.
-Gebaut mit Astro als statische Seite, Hosting bei Strato (Apache mit PHP), Anfragen per Formular an info@zirbelwerk.de.
+Onepager für Zirbelwerk: 3D-Druck, 3D-Scan und Konstruktion in Augsburg.
+Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per Formular an info@zirbelwerk.de.
 
 - Vorschau (GitHub Pages, noindex, Formular sendet nicht): https://dinonuggets890.github.io/3d/
-- Konzept Phase 1: https://dinonuggets890.github.io/3d/konzept/phase-1/
 - Offene Platzhalter: [docs/platzhalter.md](docs/platzhalter.md)
+
+## Aufbau der Seite
+
+Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
+
+1. **Hero:** Das Signet wird Schicht für Schicht gedruckt (ein Klick darauf druckt es neu).
+2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
+3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter. Darunter der Materialberater mit fünf Fragen.
+4. **Über mich, FAQ, Anfrage**, Footer.
+
+Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange sie zu sehen sind, und entfallen bei „Bewegung reduzieren“.
 
 ## Befehle
 
@@ -15,30 +25,27 @@ Gebaut mit Astro als statische Seite, Hosting bei Strato (Apache mit PHP), Anfra
 | `npm run dev` | Entwicklungsserver auf http://localhost:4321 |
 | `npm run build` | Live-Build nach `dist/`, inklusive `.htaccess`, `api/config.php` und Brotli-Dateien |
 | `npm run preview` | gebauten Stand lokal ansehen |
-| `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
+| `npm run check` | nach dem Build: Titel, Beschreibungen, Strukturdaten, OG-Bild und Links prüfen |
 | `npm run placeholders` | nach dem Build: `docs/platzhalter.md` neu schreiben |
-| `npm run brand` | nach dem Build: Logo-Dateien, Favicons und OG-Bilder neu erzeugen (braucht Python mit fontTools und Playwright) |
+| `npm run og` | Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium) |
+| `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
 
 ## Wo ändere ich was?
 
 | Was | Wo |
 | --- | --- |
-| Name, Kontakt, Adresse, Einzugsgebiet, Schalter (Referenzen, Platzhalter sichtbar), Spam-Schutz | `src/config/site.ts` |
-| Seitentitel, Beschreibungen, Keywords, Sitemap | `src/config/pages.ts` |
-| Preise „ab“, typische Dauer, Preisfaktoren | `src/config/preise.ts` |
-| Ablauf in sechs Schritten | `src/config/ablauf.ts` |
-| Formular: Kategorien, Einsatzbereiche, Zustand des Originals | `src/config/anfrage.ts` |
-| Texte der sechs Leistungsseiten | `src/content/leistungen/*.md` |
-| Materialien mit Werten, Vor- und Nachteilen | `src/content/materialien.json` |
-| Häufige Fragen | `src/content/faq.json` |
-| Referenzen (erst echte, freigegebene Projekte) | `src/content/projekte/*.md`, dann `site.flags.referenzen` auf `true` |
-| Farben, Schriftgrößen, Abstände | `src/styles/global.css` |
-| Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run build && npm run brand` |
+| Name, Kontakt, Adresse, Druckvolumen, Spam-Schutz, Weiterleitungen alter Adressen | `src/config/site.ts` |
+| Materialien, Varianten, Werte für Hexagon und Balken, „Gut für“, Hinweise | `src/data/materialien.ts` |
+| Regeln des Materialberaters | `src/scripts/berater.ts` |
+| Häufige Fragen | `src/data/faq.ts` |
+| Formular: Kategorien | `src/config/anfrage.ts` |
+| Texte der Abschnitte | `src/components/*.astro` (Hero, Leistungen, UeberMich, Anfrage) |
+| Farben, Schriftgrößen, Abstände, hell und dunkel | `src/styles/global.css` |
+| Logo-Geometrie | `src/lib/zirbel.ts` |
 | Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build aus `site.ts` nach `api/config.php` |
-| 301-Weiterleitungen | `site.redirects`, landen beim Build in `.htaccess` |
 
-Platzhalter schreibt man im Code als `<Ph>Telefon</Ph>` (wird zu „[TODO Telefon]“), in Markdown als `[TODO …]`, `[PREIS]` oder `[BEISPIEL]`.
-Sind alle erledigt, `site.flags.platzhalterSichtbar` auf `false` setzen.
+Platzhalter schreibt man als `[TODO …]` direkt in den Text. Sie erscheinen markiert, solange `site.flags.platzhalterSichtbar` an ist.
+Sind alle erledigt, den Schalter auf `false` setzen.
 
 ## Strato einrichten
 
@@ -55,38 +62,31 @@ Sind alle erledigt, `site.flags.platzhalterSichtbar` auf `false` setzen.
    - `https://zirbelwerk.de/gibt-es-nicht` zeigt die 404-Seite.
 8. **Rechtliches:** Impressum und Datenschutz enthalten Platzhalter und sollten vor dem Livegang geprüft werden. Bei Strato den Vertrag zur Auftragsverarbeitung abschließen.
 
-## Aufbau
+## Aufbau des Codes
 
 ```
 src/
-  config/        zentrale Angaben, Seitenregister, Preise, Ablauf, Formularoptionen
-  content/       Leistungen (Markdown), Materialien und FAQ (JSON), Referenzen
-  components/    Abschnitte und interaktive Visuals (Astro, ohne Framework)
-  scripts/       boot.ts lädt Islands erst, wenn sie gebraucht werden
-    engine/      Canvas-Renderer für die Schichtmodelle (Druck, Scan, Drahtgitter)
-    islands/     je ein kleines Skript pro interaktivem Element
-  lib/           Geometrie (Signet, Kartenteile, Prüfstand), SEO-Helfer
-  pages/         Seiten, Sitemap, robots.txt
-public/          Logo, Icons, OG-Bilder, api/anfrage.php
+  config/        zentrale Angaben (site.ts), Formularkategorien
+  data/          Materialien und FAQ
+  components/    Abschnitte der Seite (Astro, ohne Framework)
+  scripts/       main.ts (Einblenden, Datenblatt, Berater, Formular), berater.ts (Regeln)
+  lib/           Signet-Geometrie, SEO-Helfer, URL-Helfer
+  layouts/       Grundgerüst mit Kopf, Fuß und Meta-Angaben
+  pages/         Startseite, Impressum, Datenschutz, Danke, 404, Sitemap, robots.txt
+  styles/        global.css
+public/          Logo, Icons, OG-Bild, api/anfrage.php
 integrations/    erzeugt beim Build .htaccess, api/config.php und Brotli-Dateien
-scripts/         brand.mjs, placeholders.mjs
-tools/design/    Kontrastprüfung, Konzept-Build, Wortmarke als Pfade
+scripts/         check.mjs, placeholders.mjs, og.mjs
 ```
 
 ## Leitplanken
 
-- Keine Anfragen an fremde Server: Schriften, Bilder und Skripte liegen auf dem eigenen Webspace, keine Cookies, kein Cookie-Banner.
-- Alles funktioniert ohne JavaScript: Inhalte, Materialtabelle mit Filtern, FAQ und Formular. Mit JavaScript kommen Animationen, Rechner und Berater dazu.
-- Bewegung lässt sich über den Pause-Knopf in der Kopfzeile anhalten und folgt `prefers-reduced-motion`.
-- Budget: JavaScript pro Seite unter 30 KB gzip, Canvas-Engine nur auf Seiten, die sie brauchen.
-- Keine erfundenen Fakten, Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
+- Keine Anfragen an fremde Server: Schrift, Bilder und Skripte liegen auf dem eigenen Webspace. Keine Cookies, kein Tracking, kein Cookie-Banner.
+- Ohne JavaScript bleibt alles nutzbar: Inhalte, Datenblatt (per CSS umschaltbar), FAQ und Formular. Mit JavaScript kommen Übergänge und der Berater dazu.
+- Bewegung nur mit CSS und SVG, keine Canvas- oder 3D-Bibliotheken. Ein Skript für die ganze Seite, rund 5 KB gzip.
+- Keine Angaben zu Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
 - Das Signet ist eine freie Interpretation der Zirbelnuss in Grün und Gold, ohne Schild, Krone oder Gesicht, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
-## Schriften
+## Schrift
 
-Archivo und Martian Mono, beide unter der SIL Open Font License, als variable WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen.
-
-## Konzept (Phase 1)
-
-`docs/konzept/phase-1/` mit Sitemap, Wireframes und Gestaltungsrichtungen, neu erzeugen mit `python3 tools/design/build_concept.py`.
-Die Werkzeuge in `tools/design` prüfen außerdem alle Farbpaare auf WCAG-Kontrast (`npm run check:contrast`).
+DM Sans (variabel, SIL Open Font License) als WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen.

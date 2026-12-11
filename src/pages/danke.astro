@@ -1,0 +1,13 @@
+---
+/** Ziel nach dem Absenden ohne JavaScript. Mit JavaScript bleibt man auf der Startseite. */
+import Base from '../layouts/Base.astro';
+import Legal from '../components/Legal.astro';
+import { site } from '../config/site';
+import { u } from '../lib/url';
+---
+<Base path="/danke" title={`Anfrage angekommen | ${site.name}`} description="Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen." noindex>
+  <Legal titel="Danke">
+    <p>Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen.</p>
+    <p><a href={u('/')}>Zurück zur Startseite</a></p>
+  </Legal>
+</Base>

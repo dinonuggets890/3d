@@ -1,45 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import HeroPrint from '../components/HeroPrint.astro';
+import Hero from '../components/Hero.astro';
 import Marquee from '../components/Marquee.astro';
-import ProblemLoesung from '../components/ProblemLoesung.astro';
-import ServiceBento from '../components/ServiceBento.astro';
-import Ablauf from '../components/Ablauf.astro';
-import DruckLab from '../components/DruckLab.astro';
-import MaterialRadar from '../components/MaterialRadar.astro';
-import Maschinen from '../components/Maschinen.astro';
-import UeberTeaser from '../components/UeberTeaser.astro';
-import FaqList from '../components/FaqList.astro';
-import CtaBand from '../components/CtaBand.astro';
-import Icon from '../components/Icon.astro';
-import { betrieb, person, website } from '../lib/seo';
-import { u } from '../lib/url';
+import Leistungen from '../components/Leistungen.astro';
+import Material from '../components/Material.astro';
+import UeberMich from '../components/UeberMich.astro';
+import Faq from '../components/Faq.astro';
+import Anfrage from '../components/Anfrage.astro';
+import { betrieb, website, faqPage } from '../lib/seo';
+import { faq } from '../data/faq';
 ---
-<Base path="/" schema={[betrieb(), person(), website()]}>
-  <HeroPrint />
+<Base path="/" schema={[betrieb(), website(), faqPage(faq)]}>
+  <Hero />
   <Marquee />
-  <ProblemLoesung />
-  <ServiceBento />
-  <Ablauf />
-  <DruckLab />
-  <MaterialRadar />
-  <Maschinen />
-  <UeberTeaser />
-  <section class="section surface" aria-labelledby="faq-h">
-    <div class="wrap faqwrap">
-      <div>
-        <p class="eyebrow">Häufige Fragen</p>
-        <h2 id="faq-h" class="print">Kurz gefragt.</h2>
-        <p class="lead">Die Fragen, die fast jeder stellt. Alle weiteren Antworten finden Sie in den FAQ.</p>
-        <a class="link-arrow" href={u('/faq')}>Alle Fragen <Icon name="arrow" /></a>
-      </div>
-      <FaqList nurStart />
-    </div>
-  </section>
-  <CtaBand />
+  <Leistungen />
+  <Material />
+  <UeberMich />
+  <Faq />
+  <Anfrage />
 </Base>
-
-<style>
-  .faqwrap { display: grid; gap: 36px; }
-  @media (min-width: 960px) { .faqwrap { grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; } .faqwrap > div:first-child { position: sticky; top: 100px; } }
-</style>

@@ -1,7 +1,7 @@
 /**
  * Listet alle offenen Platzhalter und schreibt docs/platzhalter.md.
  * Quelle sind die gebauten Seiten (sichtbare [TODO], [PREIS], [BEISPIEL]) und die
- * offenen Felder (null) in src/config/site.ts und src/config/preise.ts.
+ * offenen Felder (null) in src/config/site.ts.
  * Aufruf: npm run build && npm run placeholders
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,6 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 const { site } = await import(path.join(root, 'src/config/site.ts'));
-const preiseMod = await import(path.join(root, 'src/config/preise.ts'));
 
 const text = (h) =>
   h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
@@ -48,19 +47,10 @@ const offen = (obj, prefix) =>
     .map(([k]) => `${prefix}.${k}`);
 const konfig = [
   ...offen(site, 'site'),
-  ...Object.entries(preiseMod.preise ?? {})
-    .filter(([, v]) => v && v.ab === null)
-    .map(([k, v]) => `preise (${v.id ?? k}): ab`),
-  ...(preiseMod.lieferzeit === null ? ['lieferzeit'] : []),
 ];
 const hinweis = {
-  'site.telefon': 'Telefonnummer, erscheint in Kopfzeile, Footer, Impressum und Anfrage',
-  'site.adresse': 'Postanschrift: Pflicht im Impressum (§ 5 DDG), auch für Strukturdaten',
-  'site.geo': 'Koordinaten für die Strukturdaten, optional',
-  'site.erreichbarkeit': 'z. B. „Mo bis Fr, Termine nach Vereinbarung“',
-  'site.uebergabe': 'Wie kommt das Teil zu Ihnen: persönlich in Augsburg, Versand oder beides',
-  'site.makerworld': 'Link zum MakerWorld-Profil',
-  'site.umami': 'nur falls selbst gehostete Reichweitenmessung gewünscht, sonst leer lassen',
+  'site.telefon': 'Telefonnummer, erscheint dann im Footer, im Impressum und in den Strukturdaten',
+  'site.adresse': 'Postanschrift: Pflicht im Impressum (§ 5 DDG), auch für die Strukturdaten',
   'site.ustId': 'nur falls vorhanden',
   'site.wirtschaftsId': 'nur falls vorhanden',
 };
@@ -70,12 +60,8 @@ const pruefen = [
   'Impressum und Datenschutzerklärung vor dem Livegang prüfen lassen (Stand und Formulierungen).',
   'Strato: Auftragsverarbeitungsvertrag im Kundenbereich abschließen, Speicherdauer der Server-Logs nachsehen.',
   'Postfach info@zirbelwerk.de bei Strato anlegen; das Formular sendet von dieser Adresse an diese Adresse.',
-  'Einzugsgebiet: Lage der Stadtteile und Orte auf der schematischen Karte (Über mich) prüfen.',
-  'Bambu Lab P3C: Bauhöhe nachtragen.',
-  'Fotos: Porträt in der Werkstatt und echte Teile statt der Platzhalterflächen.',
-  'Ist die erste Einschätzung kostenlos? Danach Text auf „Ersatzteile nachbauen“ anpassen.',
-  'CAD-Dateiformate, die Sie liefern, und ob Kunden die Datei bekommen.',
-  'Referenzen: erst echte, freigegebene Projekte in src/content/projekte eintragen, dann site.flags.referenzen einschalten.',
+  'Materialliste und Richtwerte in src/data/materialien.ts mit dem eigenen Sortiment abgleichen.',
+  'Druckvolumen in src/config/site.ts (druckvolumen) bestätigen.',
 ];
 
 const md = `# Offene Platzhalter
@@ -84,7 +70,7 @@ Automatisch erzeugt mit \`npm run placeholders\` am ${new Date().toISOString().s
 Platzhalter erscheinen auf der Seite als markierte Felder, solange \`site.flags.platzhalterSichtbar\` an ist.
 Vor dem Livegang: alle Punkte erledigen, dann den Schalter ausschalten.
 
-## Zentrale Angaben (src/config)
+## Zentrale Angaben (src/config/site.ts)
 
 ${konfig.length ? konfig.map((k) => `- [ ] \`${k}\`${hinweis[k] ? `: ${hinweis[k]}` : ''}`).join('\n') : 'Alle Felder ausgefüllt.'}
 

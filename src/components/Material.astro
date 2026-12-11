@@ -1,0 +1,206 @@
+---
+/**
+ * Datenblatt: Materialfamilien mit Varianten, Sechseck-Diagramm und Werten.
+ * Umschalten klappt ohne JavaScript (Radio-Knöpfe und :has). Mit JavaScript
+ * gleitet das Sechseck vom alten zum neuen Material (main.ts).
+ */
+import Title from './Title.astro';
+import Berater from './Berater.astro';
+import { familien, ACHSEN, STUFE, radarPoints, radarPunkt } from '../data/materialien';
+
+const R = 100;
+const ringe = [1, 2, 3, 4, 5].map((n) => radarPoints([n, n, n, n, n, n], R));
+const achsen = ACHSEN.map((_, i) => radarPunkt(i, 5, R));
+const label = ACHSEN.map((a, i) => {
+  const [x, y] = radarPunkt(i, 5, R + 18);
+  const anchor = Math.abs(x) < 1 ? 'middle' : x > 0 ? 'start' : 'end';
+  return { t: a.label, x: x.toFixed(1), y: (y + (y > 1 ? 12 : y < -1 ? -2 : 4)).toFixed(1), anchor };
+});
+const vals = (w: Record<string, number>) => ACHSEN.map((a) => w[a.key]);
+
+// Sichtbarkeit: welche Familie, welche Variante. Ohne JavaScript per CSS.
+const rules = [
+  '.sheet .fp, .sheet .fp [data-v] { display: none; }',
+  ...familien.map((f) => `.sheet:has(#fam-${f.id}:checked) .fp[data-fam="${f.id}"] { display: grid; }`),
+  ...familien.flatMap((f) =>
+    f.varianten.length === 1
+      ? [`.fp[data-fam="${f.id}"] [data-v] { display: block; }`]
+      : f.varianten.map((v) => `.fp:has(input[value="${v.id}"]:checked) [data-v="${v.id}"] { display: block; }`),
+  ),
+].join('\n');
+---
+<section class="section" id="material" aria-labelledby="m-h">
+  <div class="wrap">
+    <div class="head split">
+      <p class="eyebrow" data-reveal>Material</p>
+      <Title id="m-h" lead="Material" rest="Jedes hat seinen Charakter." />
+      <p class="lead" data-reveal style="--d:2">
+        Sechs Grundmaterialien, manche davon auch mit Fasern. <strong>CF</strong> steht für Kohlefaser, <strong>GF</strong> für Glasfaser: Sie machen ein Material steifer und maßhaltiger.
+      </p>
+    </div>
+
+    <div class="sheet tile" data-sheet data-reveal>
+      <div class="fams" role="radiogroup" aria-label="Material wählen">
+        {familien.map((f, i) => (
+          <label class="fam">
+            <input type="radio" name="fam" id={`fam-${f.id}`} value={f.id} checked={i === 1} />
+            <span>{f.name}</span>
+          </label>
+        ))}
+      </div>
+
+      {familien.map((f) => (
+        <div class="fp" data-fam={f.id}>
+          <div class="id">
+            {f.varianten.map((v) => (
+              <div data-v={v.id}>
+                <div class="idv">
+                  <p class="kick">Datenblatt</p>
+                  <h3 class="nm">{v.name}</h3>
+                  <p class="lang">{v.lang}</p>
+                  <p class="kurz">{v.kurz}</p>
+                </div>
+              </div>
+            ))}
+            {f.varianten.length > 1 && (
+              <div class="vt" role="radiogroup" aria-label={`Variante von ${f.name}`}>
+                {f.varianten.map((v, i) => (
+                  <label><input type="radio" name={`var-${f.id}`} value={v.id} checked={i === 0} /><span>{v.name}</span></label>
+                ))}
+              </div>
+            )}
+            {f.varianten.map((v) => (
+              <div data-v={v.id}>
+                <dl class="facts">
+                  <div><dt>Preisklasse</dt><dd><span aria-hidden="true">{'€'.repeat(v.preis)}<i>{'€'.repeat(3 - v.preis)}</i></span><span class="sr-only">{['', 'günstig', 'mittel', 'höher'][v.preis]}</span></dd></div>
+                  <div><dt>Formstabil bis</dt><dd>ca. {v.temp} °C</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+
+          <div class="radar">
+            <svg viewBox="-200 -132 400 270" role="img" aria-label={`Eigenschaften von ${f.varianten.map((v) => v.name).join(' und ')} im Sechseck`}>
+              {ringe.map((p, i) => <polygon class:list={['ring', { outer: i === 4 }]} points={p} />)}
+              {achsen.map(([x, y]) => <line class="ax" x1="0" y1="0" x2={x.toFixed(1)} y2={y.toFixed(1)} />)}
+              {f.varianten.length > 1 && f.varianten.slice(1).map((v) => (
+                <polygon data-v={v.id} class="ghost" points={radarPoints(vals(f.varianten[0].werte), R)} />
+              ))}
+              {f.varianten.map((v) => (
+                <polygon data-v={v.id} class="shape" points={radarPoints(vals(v.werte), R)} data-vals={vals(v.werte).join(',')} />
+              ))}
+              {label.map((l) => <text x={l.x} y={l.y} text-anchor={l.anchor}>{l.t}</text>)}
+            </svg>
+            {f.varianten.length > 1 && f.varianten.slice(1).map((v) => (
+              <div data-v={v.id}><p class="legend"><span><i class="l1"></i>{v.name}</span> <span><i class="l2"></i>{f.varianten[0].name} zum Vergleich</span></p></div>
+            ))}
+          </div>
+
+          <div class="specs">
+            {f.varianten.map((v) => (
+              <div data-v={v.id}>
+                <ul class="meters">
+                  {ACHSEN.map((a, k) => {
+                    const n = v.werte[a.key];
+                    return (
+                      <li>
+                        <span class="k">{a.label}</span>
+                        <span class="m" aria-hidden="true">{[1, 2, 3, 4, 5].map((s) => <i class:list={{ on: s <= n }} style={`--i:${k * 2 + s}`}></i>)}</span>
+                        <span class="w">{STUFE[n]}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p class="sub">Gut für</p>
+                <ul class="chips">{v.gutFuer.map((t) => <li>{t}</li>)}</ul>
+                <p class="note"><span aria-hidden="true">!</span>{v.beachten}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="fine">Richtwerte im Vergleich untereinander. Je nach Hersteller und Sorte weichen sie ab.</p>
+    </div>
+
+    <Berater />
+  </div>
+  <style is:inline set:html={rules}></style>
+</section>
+
+<style>
+  .sheet { padding: clamp(20px, 3vw, 40px); }
+  .fams {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-3); width: max-content; max-width: 100%;
+    overflow-x: auto; scrollbar-width: none; margin: 0 auto clamp(28px, 4vw, 48px);
+  }
+  .fams::-webkit-scrollbar { display: none; }
+  @media (max-width: 560px) {
+    .fams { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 2px; }
+    .fam span { padding: 9px 0; text-align: center; font-size: 0.875rem; }
+  }
+  .fam { position: relative; flex: none; }
+  .fam input, .vt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .fam span {
+    display: block; padding: 9px clamp(14px, 2vw, 22px); border-radius: 999px; font-weight: 600; font-size: 0.9375rem; color: var(--ink-2);
+    transition: background-color 250ms, color 250ms, box-shadow 250ms;
+  }
+  .fam:hover span { color: var(--ink); }
+  .fam input:checked + span { background: var(--chip); color: var(--ink); box-shadow: var(--shadow); }
+  .fam input:focus-visible + span, .vt input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+
+  .fp { grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
+  @media (min-width: 760px) { .fp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .specs { grid-column: 1 / -1; } }
+  @media (min-width: 1140px) { .fp { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; } .specs { grid-column: auto; } }
+
+  .kick { font-size: var(--fs-small); font-weight: 600; color: var(--green-ink); margin-bottom: 6px; }
+  .nm { font-size: clamp(3rem, 7vw, 5.5rem); letter-spacing: -0.06em; line-height: 0.9; font-weight: 600; margin-left: -0.03em; }
+  .lang { color: var(--ink-2); margin-top: 10px; font-size: var(--fs-small); }
+  .kurz { margin-top: 16px; font-size: 1.125rem; letter-spacing: -0.02em; max-width: 22em; }
+  .idv { animation: ms-in 600ms var(--ease) both; }
+  @keyframes ms-in { from { opacity: 0; transform: translateY(10px); } }
+
+  .vt { display: inline-flex; gap: 4px; padding: 4px; margin-top: 22px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .vt label { position: relative; }
+  .vt span { display: block; padding: 6px 14px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); transition: background-color 250ms, color 250ms; }
+  .vt input:checked + span { background: var(--ink); color: var(--bg); }
+
+  .facts { display: flex; gap: 32px; margin: 24px 0 0; }
+  .facts div { display: grid; gap: 2px; }
+  .facts dt { font-size: var(--fs-tiny); color: var(--ink-2); font-weight: 500; }
+  .facts dd { margin: 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .facts i { font-style: normal; color: var(--ink-3); opacity: 0.6; }
+
+  .radar svg { width: 100%; max-width: 440px; margin-inline: auto; overflow: visible; }
+  .ring { fill: none; stroke: var(--line); stroke-width: 1; }
+  .ring.outer { stroke: var(--line-2); }
+  .ax { stroke: var(--line); stroke-width: 1; }
+  .shape { fill: color-mix(in srgb, var(--green) 22%, transparent); stroke: var(--green); stroke-width: 2.2; stroke-linejoin: round; }
+  .ghost { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linejoin: round; }
+  .radar text { font-family: var(--font); font-size: 12.5px; font-weight: 500; fill: var(--ink-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .shape { transform-box: view-box; transform-origin: 0 0; transition: transform 1200ms var(--ease); }
+    :global(html.js) .sheet:not(.in) .shape { transform: scale(0.2); }
+  }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 4px; font-size: var(--fs-tiny); color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 16px; height: 0; border-top: 2.2px solid var(--green); }
+  .legend .l2 { border-top: 1.5px dashed var(--ink-3); }
+
+  .meters { list-style: none; display: grid; gap: 12px; }
+  .meters li { display: grid; grid-template-columns: 7.6em 1fr 5.4em; gap: 14px; align-items: center; font-size: 0.9375rem; }
+  .k { font-weight: 500; }
+  .w { color: var(--ink-2); font-size: var(--fs-small); text-align: right; }
+  .m { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .m i { height: 8px; border-radius: 99px; background: var(--bg-3); }
+  .m i.on { background: var(--green); animation: ms-seg 500ms calc(var(--i) * 25ms) var(--ease) both; transform-origin: left; }
+  @keyframes ms-seg { from { transform: scaleX(0); opacity: 0; } }
+  .sub { margin: 26px 0 10px; font-size: var(--fs-tiny); font-weight: 500; color: var(--ink-2); }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { padding: 6px 12px; border-radius: 999px; background: var(--chip); font-size: 0.875rem; font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+  .note { display: flex; gap: 10px; align-items: baseline; margin-top: 18px; font-size: 0.9375rem; color: var(--ink-2); }
+  .note span {
+    flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; translate: 0 3px;
+    background: color-mix(in srgb, var(--gold) 28%, transparent); color: var(--ink); font-size: 0.6875rem; font-weight: 700;
+  }
+  .fine { margin-top: clamp(24px, 3vw, 36px); font-size: var(--fs-tiny); color: var(--ink-2); text-align: center; }
+</style>

@@ -1,0 +1,411 @@
+---
+/**
+ * Leistungen als Kacheln, jede mit einer kleinen 2D-Animation in Schleife.
+ * Grundzustand jeder Grafik ist das fertige Bild; die Keyframes spielen den Ablauf davor.
+ * Die Schleifen laufen nur, solange die Kachel sichtbar ist (Klasse .play aus main.ts).
+ */
+import Title from './Title.astro';
+import { profile } from '../lib/zirbel';
+import { site } from '../config/site';
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/* ---------- Ersatzteil: Halter aus Schichten ---------- */
+const ROWS: [number, number][][] = [
+  [[0, 40], [60, 140], [160, 200]],
+  [[0, 40], [60, 140], [160, 200]],
+  [[0, 200]],
+  [[0, 56]],
+  [[0, 56]],
+  [[0, 56], [104, 136]],
+  [[0, 56], [104, 136]],
+  [[0, 136]],
+  [[0, 136]],
+];
+const GAP = 4;
+const part = ROWS.flatMap((segs, r) => {
+  const y = 138 - 15 * r;
+  const out: { x: number; y: number; w: number; s: number }[] = [];
+  for (const [a, b] of segs) {
+    const len = b - a;
+    const k = Math.max(1, Math.round(len / (r % 2 ? 52 : 44)));
+    const w = (len - (k - 1) * GAP) / k;
+    for (let i = 0; i < k; i++) {
+      const x = a + i * (w + GAP);
+      const frac = r % 2 ? (200 - x - w) / 200 : x / 200;
+      out.push({ x: r1(x), y, w: r1(w), s: r1(r * 0.2 + frac * 0.2) });
+    }
+  }
+  return out;
+});
+const OUTLINE = 'M0 150H200V108H56V45H104V75H136V18H0Z';
+const CRACK = 'M-6 88L10 81L20 91L31 82L42 90L62 84';
+
+/* ---------- 3D-Scan: Zirbelnuss als Punktwolke ---------- */
+const SC = { cx: 160, top: 26, bottom: 178, R: 58 };
+const H = SC.bottom - SC.top;
+const outlinePts: string[] = [];
+for (let i = 0; i <= 40; i++) {
+  const t = i / 40;
+  outlinePts.push(`${r1(SC.cx - SC.R * profile(t))},${r1(SC.bottom - t * H)}`);
+}
+for (let i = 40; i >= 0; i--) {
+  const t = i / 40;
+  outlinePts.push(`${r1(SC.cx + SC.R * profile(t))},${r1(SC.bottom - t * H)}`);
+}
+const scanDots: { x: number; y: number; s: number }[] = [];
+const SROWS = 13;
+for (let j = 0; j < SROWS; j++) {
+  const t = (j + 0.5) / SROWS;
+  const y = SC.bottom - t * H;
+  const hw = SC.R * profile(t) - 5;
+  const step = 10;
+  const off = j % 2 ? step / 2 : 0;
+  for (let x = -Math.floor(hw / step) * step - off; x <= hw; x += step) {
+    if (Math.abs(x) > hw) continue;
+    scanDots.push({ x: r1(SC.cx + x), y: r1(y), s: r1(((y - SC.top) / H) * 2.2) });
+  }
+}
+
+/* ---------- Kleinserie: 5 × 3 gleiche Teile ---------- */
+const clip = (x: number, y: number) =>
+  `M${x + 8} ${y}h24a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-24a8 8 0 0 1-8-8v-10a8 8 0 0 1 8-8zM${x + 12} ${y + 13}a5 5 0 1 0 10 0a5 5 0 1 0-10 0z`;
+const serie = Array.from({ length: 15 }, (_, i) => ({ d: clip(42 + (i % 5) * 50, 40 + Math.floor(i / 5) * 46), s: r1(i * 0.09) }));
+
+/* ---------- Prototyp: Drehknopf in drei Versionen ---------- */
+const polar = (r: (a: number) => number, cx = 160, cy = 104, n = 180) => {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r(a);
+    d += `${i ? 'L' : 'M'}${r1(cx + Math.cos(a) * rr)} ${r1(cy + Math.sin(a) * rr)}`;
+  }
+  return d + 'Z';
+};
+const hole = (r: number, cx = 160, cy = 104) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const V2 = polar((a) => 50 + 5 * Math.cos(6 * a)) + hole(16);
+const V3 = polar((a) => 54 + 2.6 * Math.cos(16 * a)) + hole(13);
+
+/* ---------- Druckraum: isometrischer Würfel ---------- */
+const S = 118;
+const iso = (x: number, y: number, z: number) => [r1(200 + (x - y) * 0.866), r1(246 - (x + y) * 0.5 - z)] as const;
+const P = {
+  a: iso(0, 0, 0), b: iso(S, 0, 0), c: iso(S, S, 0), d: iso(0, S, 0),
+  A: iso(0, 0, S), B: iso(S, 0, S), C: iso(S, S, S), D: iso(0, S, S),
+};
+const ln = (p: readonly number[], q: readonly number[]) => `M${p[0]} ${p[1]}L${q[0]} ${q[1]}`;
+const front = [ln(P.a, P.b), ln(P.a, P.d), ln(P.a, P.A), ln(P.b, P.B), ln(P.d, P.D), ln(P.A, P.B), ln(P.A, P.D), ln(P.B, P.C), ln(P.D, P.C)];
+const back = [ln(P.c, P.b), ln(P.c, P.d), ln(P.c, P.C)];
+const floor = `M${P.a.join(' ')}L${P.b.join(' ')}L${P.c.join(' ')}L${P.d.join(' ')}Z`;
+const v = site.druckvolumen;
+
+const leistungen = [
+  { id: 'ersatzteile', nr: '01', titel: 'Ersatzteile nachbauen', text: 'Gebrochen, verloren, nicht mehr lieferbar? Ich baue das Teil nach, passgenau und oft stabiler als das Original.' },
+  { id: 'scan', nr: '02', titel: '3D-Scan', text: 'Ich erfasse die Form eines Bauteils digital. Als Grundlage für Nachbau, Anpassung oder Dokumentation.' },
+  { id: 'konstruktion', nr: '03', titel: 'Konstruktion', text: 'Von der Skizze oder dem Messwert zum sauberen CAD-Modell, gleich druckgerecht konstruiert.' },
+  { id: 'kleinserien', nr: '04', titel: 'Kleinserien', text: 'Ein Teil oder fünfzig: gleiche Qualität bei jedem Stück, ganz ohne teures Spritzgusswerkzeug.' },
+  { id: 'prototypen', nr: '05', titel: 'Prototypen', text: 'Ideen schnell zum Anfassen. Testen, anpassen, neu drucken, bis es passt.' },
+];
+const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
+---
+<section class="section" id="leistungen" aria-labelledby="l-h">
+  <div class="wrap">
+    <div class="head split">
+      <p class="eyebrow" data-reveal>Leistungen</p>
+      <Title id="l-h" lead="Leistungen" rest="Vom kaputten Teil zum neuen." />
+      <p class="lead" data-reveal style="--d:2">Fünf Dinge, die ich mache. Alle aus einer Hand, alle in Augsburg.</p>
+    </div>
+
+    <div class="bento">
+      <!-- 01 Ersatzteile -->
+      <article class="tile svc wide loop" data-reveal aria-labelledby="s-ersatzteile">
+        <div class="txt">
+          <p class="nr">{L.ersatzteile.nr}</p>
+          <h3 id="s-ersatzteile">{L.ersatzteile.titel}</h3>
+          <p>{L.ersatzteile.text}</p>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 560 210" role="img" aria-label="Ein gebrochener Halter und daneben sein Nachbau, der Schicht für Schicht entsteht">
+            <defs>
+              <clipPath id="ez-up"><path d="M-20 -20H230V86L62 84L42 90L31 82L20 91L10 81L-6 88L-20 88Z" /></clipPath>
+              <clipPath id="ez-lo"><path d="M-20 88L-6 88L10 81L20 91L31 82L42 90L62 84L230 86V170H-20Z" /></clipPath>
+            </defs>
+            <g transform="translate(36 20)" class="orig">
+              <g clip-path="url(#ez-lo)">
+                <path d={OUTLINE} />
+                <circle cx="50" cy="136.5" r="7" class="hole" /><circle cx="150" cy="136.5" r="7" class="hole" />
+              </g>
+              <g clip-path="url(#ez-up)" class="broken">
+                <path d={OUTLINE} />
+              </g>
+              <path d={CRACK} class="crack" />
+              <text x="100" y="180" text-anchor="middle">Original</text>
+            </g>
+            <path class="flow" d="M262 104H300" />
+            <path class="flow-head" d="M296 98l6 6-6 6" />
+            <g transform="translate(324 20)" class="new">
+              {part.map((p) => <rect x={p.x} y={p.y} width={p.w} height="12" rx="6" style={`--s:${p.s}s`} />)}
+              <g transform="translate(178 22)"><g class="ok"><circle r="13" /><path d="M-5.5 0.5l3.6 3.6 7-7.4" /></g></g>
+              <text x="100" y="180" text-anchor="middle">Nachbau</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <!-- 02 Scan -->
+      <article class="tile svc loop" data-reveal style="--d:1" aria-labelledby="s-scan">
+        <div class="txt">
+          <p class="nr">{L.scan.nr}</p>
+          <h3 id="s-scan">{L.scan.titel}</h3>
+          <p>{L.scan.text}</p>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Scanstrahl fährt über ein Bauteil und erfasst es als Punktwolke">
+            <defs>
+              <linearGradient id="sc-glow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--green)" stop-opacity="0" />
+                <stop offset="1" stop-color="var(--green)" stop-opacity=".28" />
+              </linearGradient>
+            </defs>
+            <g class="frame"><path d="M70 30v-14h14M250 30v-14h-14M70 174v14h14M250 174v14h-14" /></g>
+            <polygon class="body" points={outlinePts.join(' ')} />
+            <g class="dots">{scanDots.map((d) => <circle cx={d.x} cy={d.y} r="2" style={`--s:${d.s}s`} />)}</g>
+            <g class="beam"><rect x="74" y={SC.top - 34} width="172" height="32" fill="url(#sc-glow)" /><rect x="74" y={SC.top - 3} width="172" height="2" rx="1" class="line" /></g>
+          </svg>
+        </div>
+      </article>
+
+      <!-- 03 Konstruktion -->
+      <article class="tile svc loop" data-reveal aria-labelledby="s-konstruktion">
+        <div class="txt">
+          <p class="nr">{L.konstruktion.nr}</p>
+          <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
+          <p>{L.konstruktion.text}</p>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 320 204" role="img" aria-label="Eine technische Zeichnung entsteht mit Kontur und Maßen">
+            <defs>
+              <pattern id="cad-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" /></pattern>
+            </defs>
+            <rect class="grid" x="0" y="0" width="320" height="204" fill="url(#cad-grid)" />
+            <g class="axis"><path d="M160 44V164M92 104H228" pathLength="1" /></g>
+            <g class="shape">
+              <rect x="80" y="56" width="160" height="96" rx="16" pathLength="1" style="--s:0s" />
+              <circle cx="160" cy="104" r="22" pathLength="1" style="--s:.25s" />
+              <circle cx="104" cy="80" r="6" pathLength="1" style="--s:.4s" />
+              <circle cx="216" cy="80" r="6" pathLength="1" style="--s:.45s" />
+              <circle cx="104" cy="128" r="6" pathLength="1" style="--s:.5s" />
+              <circle cx="216" cy="128" r="6" pathLength="1" style="--s:.55s" />
+            </g>
+            <g class="dims">
+              <g style="--s:0s"><path d="M80 158v22M240 158v22M84 174h152M84 174l6-3.5v7zM236 174l-6-3.5v7z" /><text x="160" y="169" text-anchor="middle">160</text></g>
+              <g style="--s:.15s"><path d="M246 56h22M246 152h22M262 60v88M262 60l-3.5 6h7zM262 148l-3.5-6h7z" /><text x="272" y="108">96</text></g>
+              <g style="--s:.3s"><path d="M175.6 88.4L198 66H232" /><text x="204" y="61">Ø 44</text></g>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <!-- 04 Kleinserien -->
+      <article class="tile svc loop" data-reveal style="--d:1" aria-labelledby="s-kleinserien">
+        <div class="txt">
+          <p class="nr">{L.kleinserien.nr}</p>
+          <h3 id="s-kleinserien">{L.kleinserien.titel}</h3>
+          <p>{L.kleinserien.text}</p>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 320 204" role="img" aria-label="Fünfzehn gleiche Teile erscheinen nacheinander auf der Druckplatte">
+            <rect class="bed" x="26" y="26" width="268" height="152" rx="16" />
+            <g class="parts">{serie.map((p) => <path d={p.d} fill-rule="evenodd" style={`--s:${p.s}s`} />)}</g>
+          </svg>
+          <span class="count" aria-hidden="true">× <span></span></span>
+        </div>
+      </article>
+
+      <!-- 05 Prototypen -->
+      <article class="tile svc loop" data-reveal style="--d:2" aria-labelledby="s-prototypen">
+        <div class="txt">
+          <p class="nr">{L.prototypen.nr}</p>
+          <h3 id="s-prototypen">{L.prototypen.titel}</h3>
+          <p>{L.prototypen.text}</p>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Drehknopf in drei Versionen, vom Entwurf zum fertigen Teil">
+            <g class="ver v1" style="--s:0s"><circle cx="160" cy="104" r="52" class="sketch" /><text x="160" y="192" text-anchor="middle">V1 · Entwurf</text></g>
+            <g class="ver v2" style="--s:2s"><path d={V2} fill-rule="evenodd" class="test" /><text x="160" y="192" text-anchor="middle">V2 · Test</text></g>
+            <g class="ver v3" style="--s:4s"><path d={V3} fill-rule="evenodd" class="final" /><rect x="157" y="56" width="6" height="16" rx="3" class="mark" /><text x="160" y="192" text-anchor="middle">V3 · Passt</text></g>
+          </svg>
+        </div>
+      </article>
+
+      <!-- Druckraum -->
+      <article class="tile svc full loop vol" data-reveal aria-labelledby="s-vol">
+        <div class="txt">
+          <p class="nr">Druckraum</p>
+          <h3 id="s-vol" class="stat">{v.x} × {v.y} × {v.z}<small> mm</small></h3>
+          <p>So groß darf ein Teil in einem Stück sein. Was größer ist, teile ich auf und verbinde es danach sauber.</p>
+        </div>
+        <div class="art">
+          <svg viewBox="40 0 320 262" role="img" aria-label={`Würfel mit ${v.x} Millimetern Kantenlänge, in dem eine Druckschicht nach oben fährt`}>
+            <path class="floor" d={floor} />
+            <g class="back">{back.map((d, i) => <path d={d} pathLength="1" style={`--s:${i * 0.08}s`} />)}</g>
+            <g class="layer"><path d={floor} /></g>
+            <g class="edges">{front.map((d, i) => <path d={d} pathLength="1" style={`--s:${0.2 + i * 0.07}s`} />)}</g>
+            <g class="lbl">
+              <text x={P.b[0] - 30} y={P.b[1] + 48} text-anchor="start">{v.x} mm</text>
+              <text x={P.d[0] + 30} y={P.d[1] + 48} text-anchor="end">{v.y} mm</text>
+              <text x={P.b[0] + 12} y={(P.b[1] + P.B[1]) / 2 + 4}>{v.z} mm</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento { display: grid; gap: 20px; }
+  @media (min-width: 740px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wide, .full { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1080px) {
+    .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wide { grid-column: span 2; }
+  }
+  .svc { display: flex; flex-direction: column; min-height: 480px; }
+  .txt { padding: clamp(26px, 3vw, 36px) clamp(26px, 3vw, 36px) 0; display: grid; gap: 10px; align-content: start; }
+  .nr { font-size: var(--fs-small); font-weight: 600; color: var(--green-ink); }
+  h3 { font-size: var(--fs-h3); letter-spacing: -0.03em; line-height: 1.1; }
+  .txt p:last-child { color: var(--ink-2); max-width: 30em; }
+  .art { position: relative; flex: 1; display: grid; place-items: center; padding: 16px 20px 24px; }
+  .art svg { width: 100%; height: auto; max-height: 260px; overflow: visible; }
+  @media (min-width: 1080px) {
+    .wide, .full { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
+    .wide .txt, .full .txt { padding-bottom: clamp(26px, 3vw, 36px); }
+    .full { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 420px; }
+  }
+  .full .art svg { max-height: 320px; }
+  .stat { font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -0.055em; line-height: 0.95; font-weight: 600; }
+  .stat small { font-size: 0.42em; letter-spacing: -0.02em; color: var(--ink-2); font-weight: 500; }
+
+  svg text { font-family: var(--font); font-size: 12px; font-weight: 500; fill: var(--ink-2); letter-spacing: 0; }
+
+  /* 01 Ersatzteil */
+  .orig path:not(.crack) { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }
+  .orig .hole { fill: var(--bg-2); stroke: var(--ink-3); stroke-width: 1.5; }
+  .broken { transform: translate(-5px, -9px) rotate(-6deg); transform-origin: 56px 86px; }
+  .crack { fill: none; stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+  .flow, .flow-head { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .flow { stroke-dasharray: 3 6; animation: ez-flow 900ms linear infinite; }
+  @keyframes ez-flow { to { stroke-dashoffset: -9; } }
+  .new rect { fill: var(--green); transform-box: fill-box; transform-origin: 0 50%; animation: ez-lay 6.4s var(--s) var(--ease) infinite both; }
+  .new rect:nth-child(odd) { fill: var(--green-2); }
+  @keyframes ez-lay {
+    0% { transform: scaleX(0); opacity: 1; }
+    6%, 64% { transform: scaleX(1); opacity: 1; }
+    72%, 100% { transform: scaleX(1); opacity: 0; }
+  }
+  .ok circle { fill: var(--green); }
+  .ok path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ok { transform-box: fill-box; transform-origin: 50% 50%; animation: ez-ok 6.4s var(--ease) infinite both; }
+  @keyframes ez-ok {
+    0%, 34% { scale: 0; }
+    40%, 60% { scale: 1; }
+    66%, 100% { scale: 0; }
+  }
+
+  /* 02 Scan */
+  .frame path { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; }
+  .body { fill: var(--bg-3); }
+  .dots circle { fill: var(--green); transform-box: fill-box; transform-origin: 50% 50%; animation: sc-pt 5s var(--s) ease-out infinite both; }
+  @keyframes sc-pt {
+    0% { opacity: 0; transform: scale(0); }
+    3% { opacity: 1; transform: scale(1.8); }
+    7%, 70% { opacity: 1; transform: scale(1); }
+    80%, 100% { opacity: 0; transform: scale(1); }
+  }
+  .beam { opacity: 0; animation: sc-beam 5s linear infinite both; }
+  .beam .line { fill: var(--green); }
+  @keyframes sc-beam {
+    0% { opacity: 0; transform: translateY(0); }
+    4% { opacity: 1; }
+    44% { opacity: 1; transform: translateY(156px); }
+    50%, 100% { opacity: 0; transform: translateY(156px); }
+  }
+
+  /* 03 Konstruktion */
+  .grid { opacity: 0.4; }
+  pattern circle { fill: var(--ink-3); }
+  .axis path { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 10 3 2 3; }
+  .shape > * { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 1; animation: cad-draw 6s var(--s) var(--ease-io) infinite both; }
+  @keyframes cad-draw {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    26%, 84% { stroke-dashoffset: 0; opacity: 1; }
+    94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  .dims g { animation: cad-dim 6s var(--s) var(--ease) infinite both; }
+  .dims path { fill: none; stroke: var(--green); stroke-width: 1.3; }
+  .dims path:first-child { stroke-linejoin: round; }
+  .dims text { fill: var(--green-ink); font-weight: 600; }
+  @keyframes cad-dim {
+    0%, 30% { opacity: 0; transform: translateY(4px); }
+    38%, 84% { opacity: 1; transform: none; }
+    94%, 100% { opacity: 0; }
+  }
+
+  /* 04 Kleinserien */
+  .bed { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .parts path { fill: var(--green); transform-box: fill-box; transform-origin: 50% 50%; animation: se-pop 5s var(--s) var(--ease) infinite both; }
+  .parts path:nth-child(even) { fill: var(--green-2); }
+  @keyframes se-pop {
+    0% { opacity: 0; transform: scale(0.2); }
+    5% { opacity: 1; transform: scale(1.12); }
+    9%, 66% { opacity: 1; transform: scale(1); }
+    74%, 100% { opacity: 0; transform: scale(0.8); }
+  }
+  .count {
+    position: absolute; right: 26px; bottom: 22px; padding: 4px 12px; border-radius: 999px; background: var(--bg);
+    font-weight: 600; font-size: 0.9375rem; font-variant-numeric: tabular-nums; box-shadow: var(--shadow);
+  }
+  @property --n { syntax: '<integer>'; inherits: false; initial-value: 15; }
+  .count span { counter-reset: n var(--n); animation: se-count 5s linear infinite both; }
+  .count span::after { content: counter(n); }
+  @keyframes se-count {
+    0% { --n: 0; }
+    28%, 70% { --n: 15; }
+    78%, 100% { --n: 0; }
+  }
+
+  /* 05 Prototypen */
+  .ver { opacity: 0; transform-box: fill-box; transform-origin: 50% 40%; animation: pr-ver 6s var(--s) var(--ease) infinite both; }
+  .v3 { opacity: 1; }
+  @keyframes pr-ver {
+    0% { opacity: 0; transform: scale(0.92); }
+    6%, 30% { opacity: 1; transform: scale(1); }
+    34%, 100% { opacity: 0; transform: scale(1.04); }
+  }
+  .sketch { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 6; }
+  .test { fill: var(--bg-3); stroke: var(--ink-2); stroke-width: 2; }
+  .final { fill: var(--green); }
+  .mark { fill: var(--bg-2); }
+
+  /* Druckraum */
+  .floor { fill: var(--green-soft); opacity: 0.6; }
+  .edges path, .back path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; animation: vol-draw 6.5s var(--s) var(--ease-io) infinite both; }
+  .back path { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 0.02 0.03; animation: none; }
+  @keyframes vol-draw {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    22%, 88% { stroke-dashoffset: 0; opacity: 1; }
+    96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  .layer path { fill: var(--green-soft); stroke: var(--green); stroke-width: 1.6; stroke-linejoin: round; }
+  .layer { opacity: 0; animation: vol-layer 6.5s var(--ease-io) infinite both; }
+  @keyframes vol-layer {
+    0%, 26% { opacity: 0; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(0); }
+    74% { opacity: 1; transform: translateY(-118px); }
+    80%, 100% { opacity: 0; transform: translateY(-118px); }
+  }
+  .lbl text { font-weight: 600; fill: var(--ink-2); }
+</style>

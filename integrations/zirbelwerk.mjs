@@ -64,14 +64,13 @@ export default function zirbelwerk({ site, anfrage, preview }) {
             hashes.add(`'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`);
           }
         }
-        const extra = site.umami ? ' ' + new URL(site.umami.src).origin : '';
         const csp = [
           "default-src 'self'",
-          `script-src 'self' ${[...hashes].join(' ')} 'inline-speculation-rules'${extra}`,
+          `script-src 'self' ${[...hashes].join(' ')}`,
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data:",
           "font-src 'self'",
-          `connect-src 'self'${extra}`,
+          "connect-src 'self'",
           "form-action 'self'",
           "frame-ancestors 'none'",
           "base-uri 'self'",
@@ -198,8 +197,6 @@ return [
   'bestaetigung' => ${site.form.bestaetigungsmail ? 'true' : 'false'},
   'salz' => ${php(randomBytes(16).toString('hex'))},
   'kategorien' => ${phpMap(anfrage.kategorien)},
-  'einsatz' => ${phpMap(anfrage.einsatz)},
-  'original' => ${phpMap(anfrage.original)},
 ];
 `;
         await writeFile(join(out, 'api', 'config.php'), conf);

@@ -1,0 +1,17 @@
+---
+/**
+ * Überschrift im Stil "Wort. Rest in Grau." Jedes Wort taucht beim Scrollen von unten auf.
+ * lead: dunkler Teil mit grünem Punkt, rest: grauer Teil.
+ */
+interface Props { as?: 'h1' | 'h2' | 'h3'; lead: string; rest?: string; id?: string; class?: string; dot?: boolean }
+const { as: Tag = 'h2', lead, rest, id, class: cls, dot = true } = Astro.props;
+const a = lead.split(' ');
+const b = rest ? rest.split(' ') : [];
+---
+<Tag id={id} class:list={['title', 'split-words', cls]} data-reveal-words>
+  {a.map((w, i) => (
+    <><span class="w"><span style={`--i:${i}`}>{w}{i === a.length - 1 && dot && <span class="dot">.</span>}</span></span>{' '}</>
+  ))}{b.length > 0 && <span class="dim">{b.map((w, i) => (
+    <><span class="w"><span style={`--i:${a.length + i}`}>{w}</span></span>{i < b.length - 1 ? ' ' : ''}</>
+  ))}</span>}
+</Tag>

@@ -1,80 +1,39 @@
 ---
-import Logo from './Logo.astro';
-import Skyline from './Skyline.astro';
-import Ph from './Ph.astro';
-import Icon from './Icon.astro';
 import { site } from '../config/site';
-import { leistungen, page } from '../config/pages';
 import { u } from '../lib/url';
 const jahr = new Date().getFullYear();
-const a = site.adresse;
-const mehr = ['/materialien', '/ablauf-preise', ...(site.flags.referenzen ? ['/referenzen'] : []), '/ueber-mich', '/faq', '/anfrage'].map(page);
 ---
-<footer class="ftr band">
-  <Skyline />
-  <div class="wrap grid">
-    <div class="about">
-      <Logo height={56} detail />
-      <p class="claim">{site.claim}</p>
-      <p class="muted">3D-Scan, CAD-Konstruktion und 3D-Druck für Privatleute und Betriebe in {site.einzugsgebiet.stadt} und Umgebung.</p>
+<footer class="ftr">
+  <div class="wrap">
+    <p class="big" aria-hidden="true">{site.name}<span class="dot">.</span></p>
+    <div class="row">
+      <p class="claim">3D-Druck, 3D-Scan und Konstruktion<br />aus {site.stadt}.</p>
+      <ul class="links">
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        {site.telefon && <li><a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a></li>}
+        <li><a href={`${u('/')}#anfrage`}>Unverbindlich anfragen</a></li>
+      </ul>
+      <ul class="links">
+        <li><a href={u('/impressum')}>Impressum</a></li>
+        <li><a href={u('/datenschutz')}>Datenschutz</a></li>
+      </ul>
     </div>
-    <div>
-      <h2 class="mono">Kontakt</h2>
-      <address>
-        <strong>{site.name}</strong><br />
-        {site.inhaber}<br />
-        {a ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <Ph>Straße, PLZ Augsburg</Ph>}
-      </address>
-      <p class="contact">
-        <a href={`mailto:${site.email}`}><Icon name="mail" size={18} /> {site.email}</a>
-        {site.telefon
-          ? <a href={`tel:${site.telefon.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> {site.telefon}</a>
-          : <span><Icon name="phone" size={18} /> <Ph>Telefon</Ph></span>}
-        <span><Icon name="clock" size={18} /> {site.erreichbarkeit ?? <Ph>Erreichbarkeit</Ph>}</span>
-      </p>
-    </div>
-    <nav aria-label="Leistungen">
-      <h2 class="mono">Leistungen</h2>
-      <ul>{leistungen.map((l) => <li><a href={u(l.path)}>{l.label}</a></li>)}</ul>
-    </nav>
-    <nav aria-label="Weitere Seiten">
-      <h2 class="mono">Mehr</h2>
-      <ul>{mehr.map((l) => <li><a href={u(l.path)}>{l.label}</a></li>)}</ul>
-    </nav>
-    <div class="area">
-      <h2 class="mono">Einzugsgebiet</h2>
-      <p><strong>{site.einzugsgebiet.stadt}</strong>: {site.einzugsgebiet.stadtteile.join(', ')} und alle anderen Stadtteile.</p>
-      <p class="muted">Umland: {site.einzugsgebiet.umland.join(', ')}.</p>
-    </div>
-  </div>
-  <div class="wrap legal">
-    <span>© {jahr} {site.name}</span>
-    <a href={u('/impressum')}>Impressum</a>
-    <a href={u('/datenschutz')}>Datenschutz</a>
-    <span class="made">{site.claimKurz}</span>
+    <p class="copy">© {jahr} {site.name} · {site.inhaber}</p>
   </div>
 </footer>
 
 <style>
-  .ftr { padding-bottom: 28px; margin-top: 0; position: relative; }
-  .grid {
-    display: grid; gap: 36px 28px; padding-block: 48px 40px;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    border-bottom: 1px solid var(--hair);
+  .ftr { padding: clamp(72px, 10vw, 128px) 0 32px; border-top: 1px solid var(--line); }
+  .wrap { container-type: inline-size; }
+  .big {
+    font-size: 22.4cqi; font-weight: 600; letter-spacing: -0.06em; line-height: 0.82;
+    margin: 0 0 clamp(40px, 6vw, 72px) -0.04em;
   }
-  .about { grid-column: 1 / -1; max-width: 560px; }
-  @media (min-width: 1100px) { .grid { grid-template-columns: 1.5fr 1fr 1fr .8fr 1.2fr; } .about { grid-column: auto; } }
-  .claim { font-weight: 800; font-stretch: 118%; font-size: 1.2rem; margin: 18px 0 8px; }
-  h2.mono { font-size: .72rem; color: var(--gold); margin: 0 0 14px; font-stretch: 100%; letter-spacing: .08em; }
-  address { font-style: normal; margin-bottom: 12px; line-height: 1.6; }
-  .contact { display: grid; gap: 6px; }
-  .contact a, .contact span { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
-  .contact a:hover { text-decoration: underline; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-  ul a { text-decoration: none; color: var(--on-band); opacity: .86; }
-  ul a:hover { opacity: 1; text-decoration: underline; }
-  .area p { margin-bottom: .6em; }
-  .legal { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 22px; font-size: .88rem; color: var(--muted); }
-  .legal a { color: var(--on-band); }
-  .made { margin-left: auto; font-family: var(--font-mono), monospace; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+  .row { display: grid; gap: 32px; padding-bottom: 48px; }
+  @media (min-width: 760px) { .row { grid-template-columns: 2fr 1fr 1fr; } }
+  .claim { font-size: var(--fs-lead); letter-spacing: -0.02em; color: var(--ink-2); line-height: 1.35; }
+  .links { list-style: none; display: grid; gap: 10px; align-content: start; }
+  .links a { text-decoration: none; font-weight: 500; }
+  .links a:hover { color: var(--green-ink); }
+  .copy { font-size: var(--fs-tiny); color: var(--ink-2); padding-top: 24px; border-top: 1px solid var(--line); }
 </style>

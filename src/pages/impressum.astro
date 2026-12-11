@@ -1,56 +1,41 @@
 ---
 import Base from '../layouts/Base.astro';
 import Legal from '../components/Legal.astro';
-import Ph from '../components/Ph.astro';
 import { site } from '../config/site';
-import { u } from '../lib/url';
-import { betrieb, breadcrumbs } from '../lib/seo';
-
 const a = site.adresse;
-const toc = [
-  { id: 'anbieter', t: 'Angaben nach § 5 DDG' },
-  { id: 'kontakt', t: 'Kontakt' },
-  { id: 'steuer', t: 'Umsatzsteuer' },
-  { id: 'verantwortlich', t: 'Verantwortlich für den Inhalt' },
-  { id: 'streit', t: 'Verbraucherstreitbeilegung' },
-  { id: 'bilder', t: 'Bildnachweis' },
-];
-const trail = [{ name: 'Start', path: '/' }, { name: 'Impressum', path: '/impressum' }];
 ---
-<Base path="/impressum" schema={[betrieb(), breadcrumbs(trail)]}>
-  <Legal titel="Impressum" path="/impressum" label="Impressum" stand={site.rechtStand} toc={toc}>
-    <p class="mono"><Ph>Impressum vor Veröffentlichung prüfen lassen</Ph></p>
+<Base path="/impressum" title={`Impressum | ${site.name}`} description={`Impressum von ${site.name}, 3D-Druck, 3D-Scan und Konstruktion in ${site.stadt}.`}>
+  <Legal titel="Impressum" stand={site.rechtStand}>
+    <p>[TODO Impressum vor Veröffentlichung prüfen lassen]</p>
 
-    <h2 id="anbieter">Angaben nach § 5 DDG</h2>
+    <h2>Angaben nach § 5 DDG</h2>
     <address>
       {site.inhaber}<br />
       {site.name}<br />
-      {a ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <><Ph>Straße und Hausnummer</Ph><br /><Ph>PLZ</Ph> Augsburg</>}<br />
+      {a ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <>[TODO Straße und Hausnummer]<br />[TODO PLZ] {site.stadt}</>}<br />
       Deutschland
     </address>
 
-    <h2 id="kontakt">Kontakt</h2>
+    <h2>Kontakt</h2>
     <p>
       E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a><br />
-      Telefon: {site.telefon ? <a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a> : <Ph>Telefon</Ph>}<br />
-      Anfrageformular: <a href={u('/anfrage')}>{site.domain}/anfrage</a>
+      Telefon: {site.telefon ? <a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a> : '[TODO Telefon]'}
     </p>
 
-    <h2 id="steuer">Umsatzsteuer</h2>
+    <h2>Umsatzsteuer</h2>
     {site.kleinunternehmer
       ? <p>Kleinunternehmer nach § 19 UStG. Es wird keine Umsatzsteuer berechnet.</p>
       : <p>Umsatzsteuer wird nach den gesetzlichen Vorschriften berechnet.</p>}
     {site.ustId && <p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: {site.ustId}</p>}
     {site.wirtschaftsId && <p>Wirtschafts-Identifikationsnummer nach § 139c AO: {site.wirtschaftsId}</p>}
-    {!site.ustId && !site.wirtschaftsId && <p><Ph>USt-IdNr. oder Wirtschafts-ID eintragen, falls vorhanden</Ph></p>}
 
-    <h2 id="verantwortlich">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+    <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
     <p>{site.inhaber}, Anschrift wie oben.</p>
 
-    <h2 id="streit">Verbraucherstreitbeilegung</h2>
-    <p>Ich bin nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. <Ph>prüfen</Ph></p>
+    <h2>Verbraucherstreitbeilegung</h2>
+    <p>Ich bin nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 
-    <h2 id="bilder">Bildnachweis</h2>
-    <p>Fotos, Grafiken und Animationen auf dieser Website: {site.inhaber}. <Ph>bestätigen</Ph></p>
+    <h2>Bildnachweis</h2>
+    <p>Grafiken und Animationen auf dieser Website: {site.inhaber}.</p>
   </Legal>
 </Base>

@@ -1,0 +1,128 @@
+---
+import Title from './Title.astro';
+import { kategorien } from '../config/anfrage';
+import { site } from '../config/site';
+import { u, PREVIEW } from '../lib/url';
+---
+<section class="section" id="anfrage" aria-labelledby="a-h">
+  <div class="wrap">
+    <div class="head split">
+      <p class="eyebrow" data-reveal>Anfrage</p>
+      <Title id="a-h" lead="Unverbindlich anfragen" />
+      <p class="lead" data-reveal style="--d:2">Beschreiben Sie kurz, worum es geht. Ich melde mich mit einer ehrlichen Einschätzung zu Machbarkeit und Aufwand.</p>
+    </div>
+
+    <div class="cols">
+      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-preview={PREVIEW ? '' : undefined} novalidate data-reveal>
+        <fieldset class="field">
+          <legend>Worum geht es?</legend>
+          <div class="cats">
+            {kategorien.map((k, i) => <label><input type="radio" name="kategorie" value={k.id} required={i === 0} /><span>{k.label}</span></label>)}
+          </div>
+          <p class="err" data-err="kategorie" hidden>Bitte wählen Sie aus, worum es geht.</p>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-text">Ihre Nachricht</label>
+          <textarea id="f-text" name="beschreibung" rows="5" minlength="10" maxlength="4000" required placeholder="Zum Beispiel: Der Halteclip unserer Kühlschrankschublade ist abgebrochen. Das Original habe ich noch."></textarea>
+          <p class="err" data-err="beschreibung" hidden>Bitte beschreiben Sie Ihr Anliegen in ein paar Worten.</p>
+        </div>
+
+        <p class="mat" data-mat hidden>
+          <span>Material aus dem Berater: <b data-mat-name></b></span>
+          <button type="button" data-mat-x aria-label="Material wieder entfernen">✕</button>
+        </p>
+        <input type="hidden" name="material" value="" data-mat-in />
+
+        <div class="two">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" maxlength="120" autocomplete="name" required />
+            <p class="err" data-err="name" hidden>Bitte geben Sie Ihren Namen an.</p>
+          </div>
+          <div class="field">
+            <label for="f-mail">E-Mail</label>
+            <input id="f-mail" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required />
+            <p class="err" data-err="email" hidden>Bitte prüfen Sie Ihre E-Mail-Adresse.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-tel">Telefon <em>optional</em></label>
+          <input id="f-tel" name="telefon" type="tel" maxlength="40" autocomplete="tel" />
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="f-web">Website nicht ausfüllen</label>
+          <input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="t" value="" data-t />
+
+        <div class="send">
+          <button class="btn btn-primary" type="submit" data-submit>Anfrage senden <span class="arr" aria-hidden="true">→</span></button>
+          <p class="privacy">Ihre Angaben nutze ich nur, um Ihre Anfrage zu beantworten. Mehr in der <a href={u('/datenschutz')}>Datenschutzerklärung</a>.</p>
+        </div>
+        <div class="status" role="status" aria-live="polite" data-status hidden></div>
+      </form>
+
+      <aside class="direct" data-reveal style="--d:1">
+        <p class="dt">Lieber direkt?</p>
+        <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+        {site.telefon && <a class="mail" href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a>}
+        <ul class="facts">
+          <li>Unverbindlich, ohne Konto</li>
+          <li>Antwort mit Einschätzung zu Machbarkeit und Aufwand</li>
+          <li>Fotos gern später per E-Mail</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols { display: grid; gap: 20px; }
+  @media (min-width: 1000px) { .cols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; align-items: start; } }
+  .form { display: grid; gap: 22px; padding: clamp(24px, 3.4vw, 44px); }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend, label:not(.cats label) { display: block; font-weight: 600; font-size: 0.9375rem; margin-bottom: 10px; letter-spacing: -0.01em; }
+  em { font-style: normal; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cats label { position: relative; }
+  .cats input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .cats span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 500;
+    background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 200ms, color 200ms, box-shadow 200ms;
+  }
+  .cats label:hover span { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .cats input:checked + span { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .cats input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+  input[type='text'], input[type='email'], input[type='tel'], textarea {
+    width: 100%; min-height: 52px; padding: 14px 16px; border-radius: 14px; border: 0; background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--line); font-size: 1rem; transition: box-shadow 200ms;
+  }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+  input:hover, textarea:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--green); }
+  ::placeholder { color: var(--ink-3); }
+  [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--warn) !important; }
+  .err { margin-top: 8px; color: var(--warn); font-size: var(--fs-small); font-weight: 500; }
+  .two { display: grid; gap: 22px; }
+  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .mat { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--green-soft); font-size: 0.9375rem; }
+  .mat button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; font-size: 0.8rem; }
+  .mat button:hover { background: var(--bg); }
+  .send { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: 4px; }
+  .privacy { flex: 1 1 260px; font-size: var(--fs-small); color: var(--ink-2); }
+  .status { padding: 16px 18px; border-radius: 14px; font-weight: 500; }
+  .status.ok { background: var(--green-soft); }
+  .status.bad { background: color-mix(in srgb, var(--warn) 14%, transparent); }
+  .status ul { margin: 8px 0 0 1.2em; font-weight: 400; }
+
+  .direct { display: grid; gap: 10px; padding: clamp(8px, 2vw, 24px) 0; }
+  .dt { font-size: var(--fs-small); color: var(--ink-2); font-weight: 500; }
+  .mail { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: -0.035em; text-decoration: none; width: max-content; max-width: 100%; overflow-wrap: anywhere; }
+  .mail:hover { color: var(--green-ink); }
+  .facts { list-style: none; display: grid; gap: 10px; margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .facts li { display: flex; gap: 10px; }
+  .facts li::before { content: '✓'; color: var(--green); font-weight: 700; }
+</style>

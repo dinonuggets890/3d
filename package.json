@@ -7,10 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check:contrast": "python3 tools/design/contrast.py tools/design/palettes.json",
-    "brand": "node scripts/brand.mjs",
+    "check": "node scripts/check.mjs",
     "placeholders": "node scripts/placeholders.mjs",
-    "check": "node scripts/check.mjs"
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "astro": "^7.5.0"
