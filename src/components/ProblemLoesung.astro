@@ -1,0 +1,56 @@
+---
+import RepairVisual from './RepairVisual.astro';
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+const probleme = [
+  'Der Hersteller liefert das Teil nicht mehr.',
+  'Ersatz gibt es nur im teuren Paket oder gar nicht.',
+  'Wegen eines kleinen Teils steht ein ganzes Gerät still.',
+];
+const loesung = [
+  ['Vermessen', 'Scan und Messschieber statt Schätzen.'],
+  ['Konstruieren', 'Sauber im CAD, Schwachstellen verstärkt.'],
+  ['Drucken', 'Im Material, das zum Einsatz passt.'],
+];
+---
+<section class="section" aria-labelledby="pl-h">
+  <div class="wrap grid">
+    <div class="txt">
+      <p class="eyebrow">Das Problem</p>
+      <h2 id="pl-h" class="print">Ein kleines Teil bricht. Und plötzlich geht nichts mehr.</h2>
+      <ul class="cons">
+        {probleme.map((p) => <li class="rise"><span class="x" aria-hidden="true"></span>{p}</li>)}
+      </ul>
+      <p class="eyebrow sol">Die Lösung</p>
+      <ol class="pros">
+        {loesung.map(([t, d], i) => (
+          <li class="rise"><span class="n mono">{String(i + 1).padStart(2, '0')}</span><strong>{t}</strong><span>{d}</span></li>
+        ))}
+      </ol>
+      <a class="link-arrow" href={u('/ersatzteile-nachbauen')}>Mehr zum Nachbau <Icon name="arrow" /></a>
+    </div>
+    <div class="vis rise">
+      <RepairVisual />
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 980px) { .grid { grid-template-columns: .95fr 1.05fr; gap: 64px; } }
+  h2 { font-size: var(--fs-3); max-width: 18ch; }
+  .cons, .pros { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 10px; }
+  .cons li { display: flex; gap: 14px; align-items: flex-start; font-size: var(--fs-1); }
+  .x { flex: none; width: 22px; height: 22px; margin-top: .2em; border-radius: 6px; background: color-mix(in srgb, var(--red) 14%, transparent); position: relative; }
+  .x::before, .x::after { content: ''; position: absolute; left: 5px; right: 5px; top: 10px; height: 2px; background: var(--red-text); rotate: 45deg; }
+  .x::after { rotate: -45deg; }
+  .sol { margin-top: 12px; }
+  .pros li {
+    display: grid; grid-template-columns: auto auto 1fr; gap: 6px 14px; align-items: baseline; padding: 14px 16px;
+    border-radius: 12px; background: var(--surface); border: 1px solid var(--hair);
+  }
+  .pros .n { color: var(--green-text); font-weight: 700; }
+  .pros strong { font-stretch: 115%; }
+  .pros span:last-child { color: var(--muted); }
+  @media (max-width: 520px) { .pros li { grid-template-columns: auto 1fr; } .pros span:last-child { grid-column: 2; } }
+</style>

@@ -1,0 +1,51 @@
+# Live-Deploy auf Strato per SFTP. Läuft nur von Hand (Actions > Strato > Run workflow).
+# Benötigte Secrets (Repository > Settings > Secrets and variables > Actions):
+#   STRATO_SFTP_HOST       z. B. ssh.strato.de
+#   STRATO_SFTP_USER       SFTP-Benutzer aus dem Strato-Kundenbereich
+#   STRATO_SFTP_PASSWORD   zugehöriges Passwort
+#   STRATO_SFTP_PATH       Zielordner auf dem Webspace, z. B. /zirbelwerk
+#   STRATO_KNOWN_HOSTS     optional: Ausgabe von "ssh-keyscan ssh.strato.de", sonst wird der Hostschlüssel beim ersten Mal akzeptiert
+name: Strato
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strato
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: strato
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Website bauen (live)
+        run: npm run build
+      - name: Hochladen per SFTP
+        env:
+          HOST: ${{ secrets.STRATO_SFTP_HOST }}
+          USER: ${{ secrets.STRATO_SFTP_USER }}
+          PASS: ${{ secrets.STRATO_SFTP_PASSWORD }}
+          ZIEL: ${{ secrets.STRATO_SFTP_PATH }}
+          KNOWN: ${{ secrets.STRATO_KNOWN_HOSTS }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          mkdir -p ~/.ssh
+          if [ -n "$KNOWN" ]; then
+            printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+            CONFIRM=no
+          else
+            CONFIRM=yes
+          fi
+          lftp -c "set sftp:auto-confirm $CONFIRM; set net:max-retries 3; \
+            open -u \"$USER\",\"$PASS\" sftp://$HOST; \
+            mirror --reverse --delete --verbose --exclude-glob api/.data/ dist/ \"$ZIEL\""

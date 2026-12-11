@@ -1,0 +1,53 @@
+---
+/** Schematische Karte des Einzugsgebiets. Kein eingebetteter Kartendienst, nur ein Link zu OpenStreetMap. */
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+// Grobe Lage relativ zur Innenstadt, schematisch
+const lage: Record<string, [number, number]> = {
+  Innenstadt: [300, 210], Lechhausen: [372, 168], Göggingen: [262, 280], Haunstetten: [312, 338], Pfersee: [228, 214], Oberhausen: [258, 150], Hochzoll: [398, 236],
+  Neusäß: [150, 160], Stadtbergen: [158, 232], Gersthofen: [262, 66], Friedberg: [486, 226], Königsbrunn: [318, 432],
+};
+const teile = site.einzugsgebiet.stadtteile.filter((s) => lage[s]);
+const umland = site.einzugsgebiet.umland.filter((s) => lage[s]);
+---
+<figure class="map">
+  <svg viewBox="80 30 480 440" role="img" aria-label={`Schematische Karte: Augsburg mit ${teile.join(', ')} und Umland ${umland.join(', ')}.`}>
+    <path d="M352 30C340 90 352 130 344 180S330 260 340 320S352 400 336 470" class="lech" />
+    <path d="M190 470C204 410 214 350 226 300S250 230 262 180S270 90 262 30" class="wertach" />
+    <text x="360" y="104" class="river">Lech</text>
+    <text x="196" y="410" class="river">Wertach</text>
+    <circle cx="300" cy="226" r="118" class="city" />
+    {umland.map((s) => (
+      <g class="pl umland">
+        <circle cx={lage[s][0]} cy={lage[s][1]} r="6" />
+        <text x={lage[s][0]} y={lage[s][1] + 22} text-anchor="middle">{s}</text>
+      </g>
+    ))}
+    {teile.map((s) => (
+      <g class:list={['pl', { core: s === 'Innenstadt' }]}>
+        <circle cx={lage[s][0]} cy={lage[s][1]} r={s === 'Innenstadt' ? 11 : 6} />
+        <text x={lage[s][0]} y={lage[s][1] - 14} text-anchor="middle">{s}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>
+    <span class="mono">Schematische Darstellung, nicht maßstäblich</span>
+    <a class="link-arrow" href="https://www.openstreetmap.org/search?query=Augsburg" rel="noopener" target="_blank">Augsburg auf OpenStreetMap <Icon name="arrow" /></a>
+  </figcaption>
+</figure>
+
+<style>
+  .map { margin: 0; border-radius: 22px; border: 1px solid var(--hair); background: var(--surface); padding: 14px; }
+  svg { width: 100%; height: auto; display: block; }
+  .lech, .wertach { fill: none; stroke: #4F8FC0; stroke-width: 6; stroke-linecap: round; opacity: .55; }
+  .wertach { stroke-width: 4; }
+  .river { font: 600 10px var(--font-mono), monospace; fill: #4F8FC0; letter-spacing: .08em; }
+  .city { fill: color-mix(in srgb, var(--leaf) 10%, transparent); stroke: color-mix(in srgb, var(--leaf) 55%, transparent); stroke-dasharray: 6 5; }
+  .pl circle { fill: var(--leaf); stroke: var(--surface); stroke-width: 2.5; }
+  .pl text { font: 700 12px var(--font-sans), sans-serif; fill: var(--ink); font-stretch: 108%; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+  .umland circle { fill: var(--brass); }
+  .umland text { font-weight: 600; fill: var(--muted); }
+  .core circle { fill: var(--red); }
+  figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 6px 2px; }
+  figcaption .mono { font-size: .6rem; color: var(--muted); }
+</style>

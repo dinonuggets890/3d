@@ -1,0 +1,98 @@
+---
+/** Datenblatt eines Materials: Charakter, Stärken, Schwächen, typische Teile. */
+import MatTexture from './MatTexture.astro';
+import { ACHSEN, span, wort } from '../lib/material';
+import type { Material } from '../lib/content';
+interface Props { m: Material; i: number }
+const { m, i } = Astro.props;
+---
+<article class:list={['sheet', { flip: i % 2 === 1 }]} id={m.id} aria-labelledby={`ms-${m.id}`}>
+  <div class="id rise">
+    <div class="spool" aria-hidden="true">
+      <MatTexture textur={m.textur} farbe={m.farbe} class="wind" />
+      <span class="hub"></span>
+    </div>
+    <p class="nr mono">{String(i + 1).padStart(2, '0')} / Material</p>
+    <h3 id={`ms-${m.id}`} class="nm">{m.name}</h3>
+    <p class="lang">{m.langname}</p>
+    <p class="kurz">{m.kurz}</p>
+    <ul class="bars">
+      {ACHSEN.map((a) => {
+        const [lo, hi] = span(m.werte[a.key]);
+        return (
+          <li>
+            <span class="mono">{a.label}</span>
+            <span class="bar" style={`--lo:${lo};--hi:${hi}`} data-q={m.werte[a.key] === null ? '' : undefined}><i></i><b></b></span>
+            <span class="w">{wort(m.werte[a.key])}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="meta mono"><span>Aufwand: {m.aufwand}</span><span>Preis: {m.preis}</span></p>
+  </div>
+  <div class="facts rise">
+    <div class="col plus">
+      <h4 class="mono">Stärken</h4>
+      <ul>{m.vorteile.map((t) => <li>{t}</li>)}</ul>
+    </div>
+    <div class="col minus">
+      <h4 class="mono">Schwächen</h4>
+      <ul>{m.nachteile.map((t) => <li>{t}</li>)}</ul>
+    </div>
+    <div class="typ">
+      <h4 class="mono">Typisch dafür</h4>
+      <ul class="chips">{m.typisch.map((t) => <li class="chip">{t}</li>)}</ul>
+    </div>
+    {m.hinweis && <p class="hinweis">{m.hinweis}</p>}
+  </div>
+</article>
+
+<style>
+  .sheet { display: grid; gap: 28px; padding-block: clamp(40px, 6vw, 72px); border-top: 1px solid var(--hair); scroll-margin-top: 90px; }
+  @media (min-width: 980px) {
+    .sheet { grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: start; }
+    .flip .id { order: 2; }
+  }
+  .id { position: relative; }
+  .spool {
+    position: relative; width: clamp(120px, 16vw, 168px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; margin-bottom: 22px;
+    background: #3a3f44; box-shadow: inset 0 0 0 7px #555b61, 0 20px 40px -20px rgb(0 0 0 / .5);
+  }
+  .spool :global(.wind) { width: 82%; height: 82%; border-radius: 50%; }
+  .hub { position: absolute; width: 28%; height: 28%; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 6px #555b61; }
+  .sheet:hover .spool { animation: matsheet-turn 1.6s var(--ease-out); }
+  @keyframes matsheet-turn { to { rotate: 1turn; } }
+  .nr { font-size: .64rem; color: var(--muted); margin: 0 0 4px; }
+  .nm { font-size: clamp(2.6rem, 6vw, 4.8rem); margin: 0; line-height: .95; font-stretch: 125%; }
+  .lang { margin: 8px 0 0; color: var(--muted); }
+  .kurz { font-size: var(--fs-1); margin: 14px 0 22px; max-width: 40ch; }
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 460px; }
+  .bars li { display: grid; grid-template-columns: 8.6em 1fr 9.5em; gap: 12px; align-items: center; }
+  .bars .mono { font-size: .6rem; color: var(--muted); }
+  .w { font-size: .8rem; color: var(--muted); }
+  .bar { position: relative; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+  .bar i, .bar b { position: absolute; inset: 0 auto 0 0; border-radius: 99px; transform-origin: left; }
+  .bar b { width: calc(var(--lo) / 3 * 100%); background: var(--leaf); }
+  .bar i { width: calc(var(--hi) / 3 * 100%); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--leaf) 40%, transparent) 0 6px, transparent 6px 9px); }
+  .bar[data-q] b { width: 0; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not(.paused)) .bar b, :global(html:not(.paused)) .bar i { animation: matsheet-fill linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    }
+  }
+  @keyframes matsheet-fill { from { transform: scaleX(0); } }
+  .meta { display: flex; gap: 18px; font-size: .66rem; color: var(--muted); margin: 18px 0 0; }
+  .facts { display: grid; gap: 22px; }
+  @media (min-width: 620px) { .facts { grid-template-columns: 1fr 1fr; } .typ, .hinweis { grid-column: 1 / -1; } }
+  .col { padding: 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--hair); }
+  h4 { font-size: .68rem; margin: 0 0 12px; font-weight: 700; }
+  .plus h4 { color: var(--green-text); }
+  .minus h4 { color: var(--red-text); }
+  .col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .col li { position: relative; padding-left: 26px; }
+  .col li::before { position: absolute; left: 0; top: .05em; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8rem; line-height: 1; }
+  .plus li::before { content: '+'; background: color-mix(in srgb, var(--leaf) 18%, transparent); color: var(--green-text); }
+  .minus li::before { content: '−'; background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-text); }
+  .typ h4 { color: var(--muted); }
+  .hinweis { margin: 0; padding: 16px 18px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--brass) 70%, transparent); background: color-mix(in srgb, var(--brass) 8%, transparent); font-size: .95rem; }
+</style>

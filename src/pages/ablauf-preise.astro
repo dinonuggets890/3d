@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Icon from '../components/Icon.astro';
+import Ph from '../components/Ph.astro';
+import Ablauf from '../components/Ablauf.astro';
+import Mixer from '../components/Mixer.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { preise, lieferzeit, faktoren } from '../config/preise';
+import { site } from '../config/site';
+import { betrieb, breadcrumbs } from '../lib/seo';
+import { u } from '../lib/url';
+
+const trail = [{ name: 'Start', path: '/' }, { name: 'Ablauf & Preise', path: '/ablauf-preise' }];
+---
+<Base path="/ablauf-preise" schema={[betrieb(), breadcrumbs(trail)]}>
+  <section class="section phero">
+    <div class="wrap">
+      <Crumbs trail={trail} />
+      <div class="top">
+        <div>
+          <p class="eyebrow">Ablauf und Preise</p>
+          <h1 class="print">Ablauf und Preise für 3D-Druck in Augsburg</h1>
+        </div>
+        <p class="lead">Sechs Schritte vom kaputten Teil bis zur Passprobe. Dazu eine ehrliche Orientierung, wovon der Preis abhängt. Eine Festpreisliste gibt es nicht, weil kein Teil wie das andere ist.</p>
+      </div>
+      <ul class="facts">
+        <li><span class="mono">Anfrage</span><b>per Formular, ohne Upload</b></li>
+        <li><span class="mono">Übergabe</span><b>{site.uebergabe ?? <Ph>Übergabe: persönlich oder Versand</Ph>}</b></li>
+        <li><span class="mono">Dauer</span><b>{lieferzeit ?? <Ph>typische Dauer</Ph>}</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <Ablauf id="ablauf" titel="So läuft ein Auftrag ab" />
+
+  <section class="section" id="preise" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="head split">
+        <div>
+          <p class="eyebrow">Preise</p>
+          <h2 id="pr-h" class="print">Was kostet das?</h2>
+        </div>
+        <p class="lead">Den genauen Preis nenne ich nach der Einschätzung. Damit Sie vorher wissen, woran Sie sind, hier die Einstiegspreise.</p>
+      </div>
+      <ul class="tickets">
+        {preise.map((p, i) => (
+          <li class="tk rise" style={`--i:${i}`}>
+            <span class="mono nr">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.titel}</h3>
+            <p class="amount"><small>ab</small> {p.ab ?? '[PREIS]'} <small>€</small></p>
+            <p class="muted">{p.text}</p>
+          </li>
+        ))}
+      </ul>
+      {site.kleinunternehmer && <p class="ust mono">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>}
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="mx-h">
+    <div class="wrap">
+      <div class="head split">
+        <div>
+          <p class="eyebrow">Wovon der Preis abhängt</p>
+          <h2 id="mx-h" class="print">Vier Regler bestimmen den Preis.</h2>
+        </div>
+        <p class="lead">Schieben Sie die Regler und sehen Sie, was den Aufwand treibt. Der Zeiger zeigt eine Richtung, keinen Betrag.</p>
+      </div>
+      <Mixer />
+      <div class="factors">
+        {faktoren.map((f, i) => (
+          <article class="fac">
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{f.titel}</h3>
+            <p>{f.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface" aria-labelledby="af-h">
+    <div class="wrap faqwrap">
+      <div>
+        <p class="eyebrow">Häufige Fragen</p>
+        <h2 id="af-h" class="print">Kosten und Zeit.</h2>
+        <a class="link-arrow" href={u('/faq')}>Alle Fragen <Icon name="arrow" /></a>
+      </div>
+      <FaqList thema="Kosten & Zeit" />
+    </div>
+  </section>
+
+  <CtaBand titel="Den Preis kläre ich vorab." text="Erst die Einschätzung, dann der Auftrag. Sie wissen vorher, womit Sie rechnen können." />
+</Base>
+
+<style>
+  .phero { padding-bottom: clamp(40px, 6vw, 80px); }
+  .top { display: grid; gap: 20px; }
+  @media (min-width: 980px) { .top { grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: end; } }
+  h1 { font-size: clamp(2.3rem, 5vw, 4.6rem); margin: 0; max-width: 15ch; }
+  .facts { list-style: none; margin: clamp(32px, 5vw, 56px) 0 0; padding: 0; display: grid; gap: 10px; }
+  @media (min-width: 760px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  .facts li { padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--hair); display: grid; gap: 6px; }
+  .facts .mono { font-size: .62rem; color: var(--muted); }
+  .tickets { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  @media (min-width: 900px) { .tickets { grid-template-columns: repeat(3, 1fr); } }
+  .tk {
+    position: relative; padding: 28px 26px 26px; border-radius: 18px; background: var(--surface); border: 1px solid var(--hair); display: grid; gap: 8px; align-content: start;
+    background-image: linear-gradient(90deg, transparent 0 calc(100% - 1px), var(--hair) 0), radial-gradient(circle at 0 50%, var(--sec-bg) 10px, transparent 10.5px), radial-gradient(circle at 100% 50%, var(--sec-bg) 10px, transparent 10.5px);
+    background-size: 100% 100%, 100% 100%, 100% 100%;
+  }
+  .nr { font-size: .62rem; color: var(--muted); }
+  .tk h3 { margin: 0; font-size: var(--fs-2); }
+  .amount { margin: 10px 0 4px; font-size: clamp(2.4rem, 5vw, 3.4rem); font-weight: 800; font-stretch: 125%; line-height: 1; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .amount small { font-size: .9rem; font-weight: 600; font-stretch: 100%; color: var(--muted); }
+  .tk .muted { margin: 0; }
+  .ust { font-size: .66rem; color: var(--muted); margin: 20px 0 0; }
+  .factors { display: grid; gap: 14px; margin-top: 28px; }
+  @media (min-width: 900px) { .factors { grid-template-columns: repeat(4, 1fr); } }
+  .fac { padding: 20px; border-radius: var(--radius); border: 1px solid var(--hair); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .fac .mono { font-size: .62rem; color: var(--muted); }
+  .fac h3 { font-size: 1.15rem; margin: 6px 0 8px; }
+  .fac p { margin: 0; font-size: .94rem; color: var(--muted); }
+  .faqwrap { display: grid; gap: 36px; }
+  @media (min-width: 960px) { .faqwrap { grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; } .faqwrap > div:first-child { position: sticky; top: 100px; } }
+</style>

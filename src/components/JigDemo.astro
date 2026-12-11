@@ -1,0 +1,112 @@
+---
+/** Bohrvorrichtung: einlegen, spannen, bohren. Zeigt, warum eine Vorrichtung Zeit und Ausschuss spart. */
+import Icon from './Icon.astro';
+const schritte = ['Einlegen', 'Spannen', 'Bohren', 'Prüfen'];
+---
+<div class="jig" data-island="jig" data-step="3">
+  <div class="stage">
+    <svg viewBox="0 0 480 300" role="img" aria-label="Schematische Bohrvorrichtung: Anschlag, Spanner und Bohrbuchse führen den Bohrer immer an dieselbe Stelle.">
+      <defs>
+        <pattern id="jg-layers" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" class="pl" /><rect y="3.9" width="8" height="1.1" class="pl2" /></pattern>
+        <pattern id="jg-flute" width="8" height="10" patternUnits="userSpaceOnUse" patternTransform="skewY(-30)"><rect width="8" height="10" fill="#B9BFC4" /><rect width="8" height="4" fill="#8C939A" /></pattern>
+        <linearGradient id="jg-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9CED2" /><stop offset="1" stop-color="#8E959B" /></linearGradient>
+      </defs>
+      <!-- Grundplatte und Brücke: gedruckt -->
+      <rect x="30" y="212" width="420" height="42" rx="6" fill="url(#jg-layers)" />
+      <rect x="54" y="140" width="40" height="72" rx="4" fill="url(#jg-layers)" />
+      <path d="M140 212V96H316V212H296V116H160V212Z" fill="url(#jg-layers)" />
+      <rect x="216" y="86" width="24" height="34" rx="3" class="bush" />
+      <text x="74" y="132" text-anchor="middle" class="lbl">Anschlag</text>
+      <path d="M252 78L241 89" class="ldr" />
+      <text x="255" y="76" class="lbl">Bohrbuchse</text>
+      <!-- Werkstück -->
+      <g class="work">
+        <rect x="96" y="172" width="250" height="40" rx="3" fill="url(#jg-metal)" />
+        <g class="holes">
+          <rect x="222" y="172" width="12" height="40" class="hole" />
+          <path d="M222 172v40M234 172v40" class="hole-edge" />
+        </g>
+      </g>
+      <!-- Spanner -->
+      <g class="clamp">
+        <rect x="380" y="150" width="46" height="62" rx="4" fill="url(#jg-layers)" />
+        <g class="push"><rect x="348" y="178" width="34" height="28" rx="3" class="pad" /><rect x="380" y="186" width="20" height="12" class="rod" /></g>
+        <g class="lever"><rect x="398" y="96" width="12" height="70" rx="6" class="handle" /><circle cx="404" cy="166" r="9" class="pivot" /></g>
+      </g>
+      <!-- Bohrer -->
+      <g class="drill">
+        <rect x="208" y="-60" width="40" height="56" rx="6" class="chuck" />
+        <rect x="223" y="-6" width="10" height="96" fill="url(#jg-flute)" class="bit" />
+        <path d="M223 90L228 100L233 90Z" fill="#8C939A" />
+      </g>
+      <g class="ok"><circle cx="420" cy="54" r="22" /><path d="M409 54l8 8 14-16" /></g>
+    </svg>
+  </div>
+  <div class="side">
+    <ol class="steps" aria-label="Arbeitsschritte">
+      {schritte.map((s, i) => <li data-i={i}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
+    </ol>
+    <div class="row">
+      <button type="button" class="btn btn-primary btn-small" data-next><Icon name="play" size={16} /> <span data-label>Nächstes Teil</span></button>
+    </div>
+    <dl class="count">
+      <div><dt class="mono">Teile gebohrt</dt><dd data-count>1</dd></div>
+      <div><dt class="mono">Bohrung</dt><dd>immer an derselben Stelle</dd></div>
+    </dl>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+</div>
+
+<style>
+  .jig { display: grid; gap: 22px; }
+  @media (min-width: 900px) { .jig { grid-template-columns: 1.4fr 1fr; gap: 36px; align-items: center; } }
+  .stage {
+    border-radius: 20px; border: 1px solid var(--hair); padding: 18px; overflow: hidden;
+    background: linear-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--bg);
+  }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .pl { fill: #D9A93A; }
+  .pl2 { fill: #B98C2C; }
+  .bush { fill: #6E7479; }
+  .lbl { font: 600 10px var(--font-mono), monospace; fill: var(--muted); letter-spacing: .06em; }
+  .ldr { stroke: var(--muted); stroke-width: 1.2; fill: none; opacity: .7; }
+  .hole { fill: #3B3F43; }
+  .hole-edge { stroke: #24272A; stroke-width: 1; }
+  .pad { fill: #A8301A; }
+  .rod { fill: #8C939A; }
+  .handle { fill: #A8301A; }
+  .pivot { fill: #6E7479; }
+  .chuck { fill: #4A5057; }
+  .ok circle { fill: var(--leaf); }
+  .ok path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .work, .push, .lever, .drill, .ok, .holes { transition: transform 650ms var(--ease-out), opacity 300ms; }
+  .lever { transform-box: view-box; transform-origin: 404px 166px; }
+  .ok { transform-box: fill-box; transform-origin: center; }
+  /* Grundzustand je Schritt */
+  .jig[data-step='0'] .work { transform: translateX(520px); }
+  .jig .push { transform: translateX(14px); }
+  .jig .lever { transform: rotate(28deg); }
+  .jig[data-step='2'] .push, .jig[data-step='3'] .push { transform: none; }
+  .jig[data-step='2'] .lever, .jig[data-step='3'] .lever { transform: none; }
+  .jig .holes { opacity: 0; }
+  .jig[data-step='3'] .holes { opacity: 1; transition-delay: 500ms; }
+  .jig .ok { transform: scale(0); }
+  .jig[data-step='3'] .ok { transform: none; transition-delay: 900ms; }
+  .jig[data-out] .work { transform: translateX(-560px); transition-duration: 500ms; }
+  .jig[data-drilling] .drill { transform: translateY(112px); }
+  .jig[data-drilling] .bit { animation: jigdemo-spin 120ms linear infinite; }
+  @keyframes jigdemo-spin { to { transform: translateY(10px); } }
+  .side { display: grid; gap: 18px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .steps li { padding: 10px 8px; border-radius: 12px; border: 1px solid var(--hair); background: var(--surface); font-weight: 700; font-size: .88rem; display: grid; gap: 2px; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
+  .steps li span { font-size: .62rem; color: var(--muted); }
+  .steps li[aria-current='step'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .steps li[aria-current='step'] span { color: inherit; opacity: .7; }
+  :global(html:not(.js)) .row { display: none; }
+  .count { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin: 0; }
+  .count div { padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--hair); }
+  .count dt { font-size: .62rem; color: var(--muted); }
+  .count dd { margin: 4px 0 0; font-weight: 800; font-stretch: 112%; font-size: 1.05rem; }
+  .count div:first-child dd { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+</style>

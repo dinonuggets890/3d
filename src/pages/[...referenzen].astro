@@ -1,0 +1,49 @@
+---
+/**
+ * Referenzen. Die Seite entsteht nur, wenn site.flags.referenzen an ist,
+ * und zeigt nur Projekte mit entwurf: false. Keine erfundenen Projekte.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { betrieb, breadcrumbs } from '../lib/seo';
+import { u } from '../lib/url';
+
+export async function getStaticPaths() {
+  return site.flags.referenzen ? [{ params: { referenzen: 'referenzen' } }] : [];
+}
+
+const projekte = (await getCollection('projekte')).filter((p) => !p.data.entwurf);
+const inhalte = await Promise.all(projekte.map(async (p) => ({ p, Content: (await render(p)).Content })));
+const trail = [{ name: 'Start', path: '/' }, { name: 'Referenzen', path: '/referenzen' }];
+---
+<Base path="/referenzen" schema={[betrieb(), breadcrumbs(trail)]}>
+  <section class="section">
+    <div class="wrap">
+      <Crumbs trail={trail} />
+      <p class="eyebrow">Aus der Werkstatt</p>
+      <h1 class="print">Referenzen</h1>
+      {inhalte.length === 0 && <p class="lead">Hier erscheinen bald ausgewählte Projekte.</p>}
+      <div class="list">
+        {inhalte.map(({ p, Content }) => (
+          <article class="card proj" id={p.id}>
+            <p class="mono meta">{p.data.material.toUpperCase()} · <a href={u(`/${p.data.leistung}`)}>Leistung ansehen</a></p>
+            <h2>{p.data.titel}</h2>
+            <p class="lead">{p.data.kurz}</p>
+            <div class="prose"><Content /></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand titel="Ihr Teil als nächstes?" text="Beschreiben Sie, worum es geht. Ich melde mich mit einer ehrlichen Einschätzung." />
+</Base>
+
+<style>
+  h1 { font-size: clamp(2.4rem, 5vw, 4.4rem); margin: 0 0 24px; }
+  .list { display: grid; gap: 24px; margin-top: 32px; }
+  .proj h2 { font-size: var(--fs-3); margin: 6px 0 10px; }
+  .meta { font-size: .66rem; color: var(--muted); margin: 0; }
+</style>

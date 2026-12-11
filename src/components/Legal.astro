@@ -1,0 +1,34 @@
+---
+/** Rahmen für Rechtstexte: ruhig, gut lesbar, mit Inhaltsverzeichnis. */
+import Crumbs from './Crumbs.astro';
+interface Props { titel: string; path: string; label: string; stand: string; toc: { id: string; t: string }[] }
+const { titel, path, label, stand, toc } = Astro.props;
+---
+<section class="section legal">
+  <div class="wrap">
+    <Crumbs trail={[{ name: 'Start', path: '/' }, { name: label, path }]} />
+    <h1>{titel}</h1>
+    <p class="mono stand">Stand: {stand}</p>
+    <div class="cols">
+      <nav class="toc" aria-label="Inhalt">
+        <p class="mono">Inhalt</p>
+        <ol>{toc.map((x) => <li><a href={`#${x.id}`}>{x.t}</a></li>)}</ol>
+      </nav>
+      <div class="prose txt"><slot /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  h1 { font-size: clamp(2.2rem, 5vw, 4rem); margin: 0; }
+  .stand { font-size: .66rem; color: var(--muted); margin: 10px 0 40px; }
+  .cols { display: grid; gap: 32px; }
+  @media (min-width: 980px) { .cols { grid-template-columns: 260px minmax(0, 1fr); gap: 64px; align-items: start; } .toc { position: sticky; top: 100px; } }
+  .toc .mono { font-size: .62rem; color: var(--muted); margin: 0 0 10px; }
+  .toc ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: .92rem; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .txt :global(h2) { scroll-margin-top: 100px; font-size: var(--fs-2); }
+  .txt :global(address) { font-style: normal; }
+  .txt :global(p), .txt :global(li) { overflow-wrap: anywhere; }
+</style>

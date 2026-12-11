@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { faqs } from '../lib/content';
+import { betrieb, breadcrumbs, faqPage } from '../lib/seo';
+
+const trail = [{ name: 'Start', path: '/' }, { name: 'FAQ', path: '/faq' }];
+// Antworten mit offenen Platzhaltern kommen erst in die Strukturdaten, wenn sie ausgefüllt sind
+const fertig = (await faqs()).filter((f) => !/\[(TODO|PREIS|BEISPIEL)/.test(f.antwort));
+---
+<Base path="/faq" schema={[betrieb(), breadcrumbs(trail), faqPage(fertig)]}>
+  <section class="section fhero">
+    <div class="wrap">
+      <Crumbs trail={trail} />
+      <div class="top">
+        <div>
+          <p class="eyebrow">Häufige Fragen</p>
+          <h1 class="print">Häufige Fragen zum 3D-Druck in Augsburg</h1>
+        </div>
+        <p class="lead">Was geht, was nicht, was kostet es und wie lange dauert es? Suchen Sie nach einem Stichwort oder blättern Sie nach Thema.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section fsec" aria-label="Fragen und Antworten">
+    <div class="wrap narrow">
+      <FaqList gruppiert suche />
+    </div>
+  </section>
+  <CtaBand titel="Ihre Frage war nicht dabei?" text="Dann schreiben Sie sie einfach ins Anfrageformular. Ich antworte persönlich." />
+</Base>
+
+<style>
+  .fhero { padding-bottom: 24px; }
+  .top { display: grid; gap: 20px; }
+  @media (min-width: 980px) { .top { grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: end; } }
+  h1 { font-size: clamp(2.3rem, 5vw, 4.4rem); margin: 0; max-width: 15ch; }
+  .fsec { padding-top: 24px; }
+  .narrow { max-width: 900px; }
+</style>

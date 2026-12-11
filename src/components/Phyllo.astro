@@ -1,0 +1,41 @@
+---
+/** Goldener Winkel: Mit 137,5 Grad entsteht das Schuppenmuster der Zirbelnuss. */
+const N = 260;
+const GOLD = 137.508;
+const pts = (deg: number) => Array.from({ length: N }, (_, i) => {
+  const a = (i * deg * Math.PI) / 180, r = 8.6 * Math.sqrt(i + 0.6);
+  return { x: 150 + Math.cos(a) * r, y: 150 + Math.sin(a) * r, s: 2.2 + Math.sqrt(i) * 0.36, i };
+});
+const start = pts(GOLD);
+---
+<div class="ph" data-island="phyllo" data-n={N}>
+  <div class="disc">
+    <svg viewBox="0 0 300 300" role="img" aria-label="Punkte, die im eingestellten Winkel um die Mitte gedreht sind. Beim goldenen Winkel entstehen Spiralen wie bei einer Zirbelnuss." data-svg>
+      {start.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.s.toFixed(2)} style={`--i:${p.i}`} />)}
+    </svg>
+  </div>
+  <div class="ctrl">
+    <label for="ph-a"><span>Drehwinkel je Schuppe</span><output data-out>137,5°</output></label>
+    <input id="ph-a" type="range" min="130" max="145" step="0.01" value={GOLD} data-a />
+    <div class="row">
+      <button type="button" class="btn btn-small btn-ghost" data-gold>Goldener Winkel</button>
+      <button type="button" class="btn btn-small btn-ghost" data-even>Glatte 135°</button>
+    </div>
+    <p class="say" data-say aria-live="polite">Goldener Winkel: Jede Schuppe sitzt so, dass keine genau über einer anderen liegt. Es entstehen zwei gegenläufige Spiralen.</p>
+  </div>
+</div>
+
+<style>
+  .ph { display: grid; gap: 24px; align-items: center; }
+  @media (min-width: 900px) { .ph { grid-template-columns: 1fr 1fr; gap: 48px; } }
+  .disc { aspect-ratio: 1; border-radius: 50%; padding: 6%; background: radial-gradient(closest-side, color-mix(in srgb, var(--leaf) 18%, transparent), transparent); }
+  svg { width: 100%; height: auto; overflow: visible; }
+  circle { fill: var(--leaf); transition: cx 400ms var(--ease-out), cy 400ms var(--ease-out); }
+  circle:nth-child(8n), circle:nth-child(13n) { fill: var(--brass); }
+  .ctrl { display: grid; gap: 14px; }
+  :global(html:not(.js)) .ctrl label, :global(html:not(.js)) .ctrl input, :global(html:not(.js)) .ctrl .row { display: none; }
+  label { display: flex; justify-content: space-between; font-weight: 700; }
+  output { font-family: var(--font-mono), monospace; color: var(--green-text); }
+  input[type='range'] { width: 100%; accent-color: var(--leaf); }
+  .say { margin: 0; color: var(--muted); min-height: 4.5em; }
+</style>

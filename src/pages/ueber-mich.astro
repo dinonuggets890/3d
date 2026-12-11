@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Icon from '../components/Icon.astro';
+import Ph from '../components/Ph.astro';
+import Foto from '../components/Foto.astro';
+import Typenschild from '../components/Typenschild.astro';
+import Phyllo from '../components/Phyllo.astro';
+import AreaMap from '../components/AreaMap.astro';
+import Maschinen from '../components/Maschinen.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { betrieb, person, breadcrumbs } from '../lib/seo';
+import { u } from '../lib/url';
+
+const trail = [{ name: 'Start', path: '/' }, { name: 'Über mich', path: '/ueber-mich' }];
+const weg = [
+  { k: 'Augsburg', t: 'Geboren und aufgewachsen', x: 'Hier kenne ich die Wege, und hier steht die Werkstatt.' },
+  { k: 'TH Augsburg', t: 'Interaktive Medien, Abschluss mit 1,0', x: 'Gestaltung, Technik und Programmierung in einem Studium. Seitdem denke ich in Systemen.' },
+  { k: 'Seit 2021', t: 'Selbstständig', x: '3D und CGI, Motion Design, Video, Foto und Grafik für Kundinnen und Kunden.' },
+  { k: 'Rund vier Jahre', t: 'Intensiver 3D-Druck', x: 'Aus dem Gestalten in 3D wurde das Drucken. Viele Materialien, auch technische, und viele Versuche, aus denen ich gelernt habe.' },
+  { k: 'Heute', t: site.name, x: 'Scan, Konstruktion und Druck aus einer Hand. Für Teile, die es nicht mehr gibt, und für Teile, die es noch nicht gibt.' },
+];
+---
+<Base path="/ueber-mich" schema={[betrieb(), person(), breadcrumbs(trail)]}>
+  <section class="section uhero">
+    <div class="wrap grid">
+      <div>
+        <Crumbs trail={trail} />
+        <p class="eyebrow">Über mich</p>
+        <h1 class="print">Ich bin Diyar Bozoglu. Ich löse Probleme.</h1>
+        <p class="lead">Meistens aus Kunststoff. Ein Teil ist gebrochen, ein Halter fehlt, eine Vorrichtung würde die Arbeit leichter machen: Ich vermesse, konstruiere und drucke, bis es passt.</p>
+        <div class="row">
+          <a class="btn btn-primary" href={u('/anfrage')}>Teil anfragen <Icon name="arrow" /></a>
+          {site.makerworld
+            ? <a class="btn btn-ghost" href={site.makerworld} rel="noopener" target="_blank">Meine Modelle auf MakerWorld</a>
+            : <span class="mw">Meine Modelle auf MakerWorld: <Ph>MakerWorld-Profil</Ph></span>}
+        </div>
+      </div>
+      <div class="vis">
+        <div class="pic"><Foto name="portrait" alt="Diyar Bozoglu in der Werkstatt" ratio="4/5" hinweis="Porträt in der Werkstatt" eager /></div>
+        <div class="plate"><Typenschild /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface" aria-labelledby="weg-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Werdegang</p>
+        <h2 id="weg-h" class="print">Vom Gestalten zum Bauen.</h2>
+      </div>
+      <ol class="weg">
+        {weg.map((w, i) => (
+          <li class="rise" style={`--i:${i}`}>
+            <span class="layer" aria-hidden="true"></span>
+            <p class="mono k">{w.k}</p>
+            <h3>{w.t}</h3>
+            <p>{w.x}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="zw-h">
+    <div class="wrap">
+      <div class="head split">
+        <div>
+          <p class="eyebrow">Der Name</p>
+          <h2 id="zw-h" class="print">Warum Zirbelwerk?</h2>
+        </div>
+        <p class="lead">Die Zirbelnuss ist das Augsburger Symbol. Ihre Schuppen wachsen in Spiralen, jede um den goldenen Winkel versetzt. Genau so entsteht ein Druck: Schicht für Schicht, nach einer klaren Regel. Drehen Sie selbst am Winkel.</p>
+      </div>
+      <Phyllo />
+    </div>
+  </section>
+
+  <Maschinen />
+
+  <section class="section" aria-labelledby="ort-h">
+    <div class="wrap grid2">
+      <div>
+        <p class="eyebrow">Einzugsgebiet</p>
+        <h2 id="ort-h" class="print">Augsburg und Umgebung.</h2>
+        <p class="lead">Die Werkstatt ist in Augsburg. Kurze Wege heißt: Ein Teil lässt sich oft vorbeibringen statt verschicken. <Ph>Übergabe: persönlich oder Versand bestätigen</Ph></p>
+        <p><strong>Stadtteile:</strong> {site.einzugsgebiet.stadtteile.join(', ')} und alle anderen.</p>
+        <p><strong>Umland:</strong> {site.einzugsgebiet.umland.join(', ')}.</p>
+      </div>
+      <AreaMap />
+    </div>
+  </section>
+
+  <CtaBand titel="Was ist bei Ihnen kaputt?" text="Beschreiben Sie mir das Teil. Ich sage Ihnen ehrlich, ob und wie ich es nachbauen kann." />
+</Base>
+
+<style>
+  .uhero { padding-top: clamp(36px, 5vw, 72px); }
+  .grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 980px) { .grid { grid-template-columns: 1.1fr 1fr; gap: 72px; } }
+  h1 { font-size: clamp(2.3rem, 5vw, 4.6rem); margin: 0 0 .4em; max-width: 14ch; }
+  .lead { margin-bottom: 26px; }
+  .mw { font-size: .95rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .vis { position: relative; display: grid; max-width: 560px; justify-self: center; width: 100%; }
+  .pic { width: 78%; }
+  .plate { position: relative; z-index: 1; width: min(88%, 420px); margin: -150px 0 0 auto; }
+  @media (max-width: 600px) { .pic { width: 100%; } .plate { width: 100%; margin-top: -40px; } }
+  .weg { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: w; }
+  @media (min-width: 900px) { .weg { grid-template-columns: repeat(5, 1fr); align-items: end; } }
+  .weg li { position: relative; padding: 22px 20px 20px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--hair); overflow: hidden; }
+  @media (min-width: 900px) { .weg li { min-height: calc(220px + var(--i) * 34px); } }
+  .layer { position: absolute; inset: 0 0 auto; height: 6px; background: repeating-linear-gradient(90deg, var(--leaf) 0 22px, var(--brass) 22px 30px); }
+  .k { font-size: .64rem; color: var(--green-text); margin: 0 0 8px; }
+  .weg h3 { font-size: 1.2rem; margin: 0 0 8px; }
+  .weg p { margin: 0; color: var(--muted); font-size: .94rem; }
+  .weg .k { color: var(--green-text); }
+  .grid2 { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 980px) { .grid2 { grid-template-columns: 1fr 1.1fr; gap: 64px; } }
+</style>

@@ -1,0 +1,82 @@
+---
+/** Vorher und nachher: gebrochenes Original gegen gedruckten Nachbau. */
+const part = 'M140 300H270V120A100 100 0 0 1 470 120V190L452 206L430 190V120A60 60 0 0 0 310 120V300H460V330H140Z';
+const neu = 'M140 300H270V120A100 100 0 0 1 470 120V192L450 210L426 192V120A56 56 0 0 0 314 120V300H460V330H140Z';
+const holes = 'M190 306a9 9 0 1 0 0.1 0ZM410 306a9 9 0 1 0 0.1 0Z';
+const crack = '420,112 433,104 440,113 448,103 456,112 463,105 482,108';
+---
+<figure class="repair" data-island="repair">
+  <div class="frame" style="--split: 50%">
+    <svg viewBox="40 0 520 360" role="img" aria-label="Links ein gebrochener Halteclip in Grau, rechts der gedruckte Nachbau in Grün mit verstärkter Bruchstelle.">
+      <defs>
+        <pattern id="rp-grau" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="6" fill="#9AA0A6" /><rect y="4.6" width="10" height="1.4" fill="#7E858C" /></pattern>
+        <pattern id="rp-gruen" width="10" height="5" patternUnits="userSpaceOnUse"><rect width="10" height="5" fill="#2E8B47" /><rect y="3.9" width="10" height="1.1" fill="#24703A" /></pattern>
+        <clipPath id="rp-rest" clip-rule="evenodd"><path clip-rule="evenodd" d={`M0 0H600V380H0Z M${crack.split(' ').join(' L')} L482 240 L420 240Z`} /></clipPath>
+        <clipPath id="rp-tip"><path d={`M${crack.split(' ').join(' L')} L482 240 L420 240Z`} /></clipPath>
+        <linearGradient id="rp-shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".28" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+      </defs>
+      <g class="old">
+        <path d={part + holes} fill="url(#rp-grau)" fill-rule="evenodd" clip-path="url(#rp-rest)" />
+        <g transform="translate(18 46) rotate(14 452 160)">
+          <path d={part} fill="url(#rp-grau)" clip-path="url(#rp-tip)" />
+        </g>
+        <polyline points={crack} fill="none" stroke="#3B3F43" stroke-width="2.5" />
+      </g>
+      <g class="new">
+        <path d={neu + holes} fill="url(#rp-gruen)" fill-rule="evenodd" />
+        <path d="M270 300L238 300L270 268ZM314 300L346 300L314 268Z" fill="url(#rp-gruen)" />
+        <path class="shine" d={neu} fill="url(#rp-shine)" />
+        <g class="callout">
+          <circle cx="452" cy="104" r="22" fill="none" stroke="#D9A93A" stroke-width="2.5" stroke-dasharray="5 4" />
+          <path d="M434 118L408 146" stroke="#D9A93A" stroke-width="2" />
+          <text x="370" y="168" text-anchor="middle" class="lbl">verstärkt</text>
+          <circle cx="330" cy="286" r="24" fill="none" stroke="#D9A93A" stroke-width="2.5" stroke-dasharray="5 4" />
+          <path d="M350 272L372 254" stroke="#D9A93A" stroke-width="2" />
+          <text x="376" y="252" class="lbl">neue Rippen</text>
+        </g>
+      </g>
+    </svg>
+    <div class="handle" aria-hidden="true"><span></span></div>
+    <span class="tag tl mono">Original, gebrochen</span>
+    <span class="tag tr mono">Nachbau, gedruckt</span>
+  </div>
+  <label class="sr-only" for="rp-range">Vergleich zwischen Original und Nachbau verschieben</label>
+  <input id="rp-range" class="range" type="range" min="0" max="100" value="50" />
+  <figcaption class="muted">Schematische Darstellung eines Halteclips.</figcaption>
+</figure>
+
+<style>
+  .repair { margin: 0; position: relative; }
+  .frame {
+    position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 520 / 360;
+    background: radial-gradient(80% 80% at 50% 40%, var(--surface), var(--surface-2)); border: 1px solid var(--hair);
+  }
+  .frame::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .new { clip-path: inset(0 0 0 var(--split)); }
+  .lbl { font: 700 20px var(--font-sans), sans-serif; fill: var(--ink); font-stretch: 112%; }
+  .shine { mix-blend-mode: soft-light; animation: repairvisu-shine 4s ease-in-out infinite; }
+  @keyframes repairvisu-shine { 0%, 100% { transform: translateX(-120px); opacity: 0; } 50% { opacity: 1; } 60% { transform: translateX(120px); opacity: 0; } }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--split); width: 0; pointer-events: none; }
+  .handle::before { content: ''; position: absolute; inset: 0 -1px; background: var(--ink); opacity: .6; }
+  .handle span {
+    position: absolute; top: 50%; left: 0; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 6px 20px rgb(0 0 0 / .3);
+  }
+  .handle span::before, .handle span::after {
+    content: ''; position: absolute; top: 50%; width: 0; height: 0; border: 6px solid transparent; translate: 0 -50%;
+  }
+  .handle span::before { left: 7px; border-right-color: var(--bg); }
+  .handle span::after { right: 7px; border-left-color: var(--bg); }
+  .tag { position: absolute; top: 12px; padding: 5px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--hair); font-size: .66rem; }
+  .tl { left: 12px; }
+  .tr { right: 12px; }
+  .range { position: absolute; inset: 0 0 auto 0; width: 100%; aspect-ratio: 520 / 360; height: auto; opacity: 0; cursor: ew-resize; margin: 0; }
+  .range:focus-visible + figcaption { outline: none; }
+  .frame:has(+ label + .range:focus-visible) { outline: 3px solid var(--red); outline-offset: 3px; }
+  figcaption { font-size: .82rem; margin-top: 10px; }
+</style>

@@ -1,0 +1,150 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { leistungen, page } from '../config/pages';
+import { u } from '../lib/url';
+import { getCollection } from 'astro:content';
+interface Props { path: string }
+const { path } = Astro.props;
+const daten = await getCollection('leistungen');
+const icon = (p: string) => daten.find((d) => `/${d.data.slug}` === p)?.data.icon ?? 'arrow';
+const teaser = (p: string) => daten.find((d) => `/${d.data.slug}` === p)?.data.teaser ?? '';
+const nav = ['/materialien', '/ablauf-preise', '/ueber-mich', '/faq'].map(page);
+const cur = (p: string) => (path === p ? 'page' : undefined);
+const inLeistung = leistungen.some((l) => l.path === path);
+---
+<header class="hdr">
+  <div class="wrap bar">
+    <a href={u('/')} class="home" aria-label="Zur Startseite">
+      <Logo height={38} />
+    </a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <button class="nav-btn" popovertarget="mega" aria-current={inLeistung ? 'true' : undefined}>
+        Leistungen <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </button>
+      {nav.map((n) => <a href={u(n.path)} aria-current={cur(n.path)}>{n.label}</a>)}
+    </nav>
+    <div class="tools">
+      <button class="tool" data-theme-toggle type="button" aria-label="Farbschema: automatisch" title="Farbschema">
+        <Icon name="auto" class="i-auto" /><Icon name="sun" class="i-light" /><Icon name="moon" class="i-dark" />
+      </button>
+      <button class="tool" data-motion-toggle type="button" aria-pressed="false" aria-label="Animationen anhalten" title="Animationen anhalten">
+        <Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" />
+      </button>
+      <a class="btn btn-primary btn-small cta" href={u('/anfrage')} aria-current={cur('/anfrage')}><span>Anfrage<span class="hide-mobile"> stellen</span></span></a>
+      <button class="tool burger" popovertarget="mnav" aria-label="Menü öffnen"><Icon name="menu" /></button>
+    </div>
+  </div>
+
+  <div id="mega" popover class="mega">
+    <div class="wrap mega-in">
+      <p class="eyebrow">Leistungen</p>
+      <ul class="mega-grid">
+        {leistungen.map((l, i) => (
+          <li style={`--i:${i}`}>
+            <a href={u(l.path)} aria-current={cur(l.path)}>
+              <span class="mi"><Icon name={icon(l.path)} size={28} /></span>
+              <span><strong>{l.label}</strong><small>{teaser(l.path)}</small></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <nav id="mnav" popover class="mnav" aria-label="Menü">
+    <div class="mnav-top">
+      <Logo height={34} />
+      <button class="tool" popovertarget="mnav" popovertargetaction="hide" aria-label="Menü schließen"><Icon name="close" /></button>
+    </div>
+    <p class="eyebrow">Leistungen</p>
+    <ul>
+      {leistungen.map((l, i) => <li style={`--i:${i}`}><a href={u(l.path)} aria-current={cur(l.path)}>{l.label}</a></li>)}
+    </ul>
+    <p class="eyebrow">Mehr</p>
+    <ul>
+      {nav.map((n, i) => <li style={`--i:${i + 6}`}><a href={u(n.path)} aria-current={cur(n.path)}>{n.label}</a></li>)}
+    </ul>
+    <a class="btn btn-primary" href={u('/anfrage')}>Anfrage stellen <Icon name="arrow" /></a>
+  </nav>
+</header>
+
+<style>
+  .hdr {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 93%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--hair) 70%, transparent);
+  }
+  .bar { display: flex; align-items: center; gap: 20px; min-height: 68px; }
+  .home { text-decoration: none; color: var(--ink); display: inline-flex; flex: none; }
+  .home :global(.word) { font-size: 1.2rem; }
+  .main { display: none; gap: 4px; margin-left: auto; align-items: center; }
+  .main a, .nav-btn {
+    position: relative; padding: 10px 12px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: .95rem;
+    background: none; border: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--ink);
+  }
+  .main a::after, .nav-btn::after {
+    content: ''; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--leaf), var(--brass)); transform: scaleX(0); transform-origin: left;
+    transition: transform 220ms var(--ease-out);
+  }
+  .main a:hover::after, .nav-btn:hover::after, .main a[aria-current]::after, .nav-btn[aria-current]::after { transform: none; }
+  .tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .tool {
+    width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; border: 1.5px solid var(--hair);
+    background: var(--surface); color: var(--ink); padding: 0; transition: border-color var(--fast), transform var(--fast);
+  }
+  .tool:hover { border-color: var(--ink); }
+  .tool:active { transform: scale(.94); }
+  .tool :global(svg) { width: 19px; height: 19px; grid-area: 1/1; }
+  .tool :global(.i-light), .tool :global(.i-dark), .tool :global(.i-play) { display: none; }
+  :global(html[data-theme='light']) .tool :global(.i-auto), :global(html[data-theme='dark']) .tool :global(.i-auto) { display: none; }
+  :global(html[data-theme='light']) .tool :global(.i-light) { display: block; }
+  :global(html[data-theme='dark']) .tool :global(.i-dark) { display: block; }
+  :global(html.paused) .tool :global(.i-pause) { display: none; }
+  :global(html.paused) .tool :global(.i-play) { display: block; }
+  :global(html:not(.js)) [data-theme-toggle], :global(html:not(.js)) [data-motion-toggle] { display: none; }
+  .cta { margin-left: 4px; }
+  @media (min-width: 1060px) {
+    .main { display: flex; }
+    .tools { margin-left: 8px; }
+    .burger { display: none; }
+  }
+  @media (max-width: 420px) { [data-motion-toggle] { display: none; } }
+
+  .mega {
+    position: fixed; inset: 68px 0 auto 0; margin: 0; width: 100%; max-width: none; border: 0; padding: 0;
+    background: transparent; overflow: visible;
+  }
+  .mega-in {
+    background: var(--surface); border: 1px solid var(--hair); border-radius: 0 0 22px 22px; padding: 22px 26px 26px;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / .3);
+  }
+  .mega-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mega-grid a {
+    display: flex; gap: 14px; padding: 14px; border-radius: 14px; text-decoration: none; color: var(--ink);
+    transition: background-color var(--fast);
+  }
+  .mega-grid a:hover, .mega-grid a[aria-current] { background: var(--surface-2); }
+  .mega-grid strong { display: block; font-stretch: 112%; }
+  .mega-grid small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.4; margin-top: 2px; }
+  .mi { flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--green); color: var(--on-green); }
+  .mega:popover-open .mega-grid li { animation: header-drop 260ms var(--ease-out) both; animation-delay: calc(var(--i) * 30ms); }
+  @keyframes header-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+  .mnav {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0;
+    padding: 18px var(--pad) 40px; background: var(--bg); color: var(--ink); overflow-y: auto;
+  }
+  .mnav::backdrop { background: rgb(0 0 0 / .4); }
+  .mnav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .mnav ul { list-style: none; padding: 0; margin: 0 0 28px; }
+  .mnav li a {
+    display: block; padding: 10px 0; font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 800; font-stretch: 118%;
+    text-decoration: none; border-bottom: 1px solid var(--hair);
+  }
+  .mnav li a[aria-current] { color: var(--green-text); }
+  .mnav:popover-open li { animation: header-slide 300ms var(--ease-out) both; animation-delay: calc(var(--i) * 35ms); }
+  @keyframes header-slide { from { opacity: 0; transform: translateX(-16px); } }
+</style>

@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Legal from '../components/Legal.astro';
+import Ph from '../components/Ph.astro';
+import { site } from '../config/site';
+import { u } from '../lib/url';
+import { betrieb, breadcrumbs } from '../lib/seo';
+
+const a = site.adresse;
+const mailto = `mailto:${site.email}`;
+const toc = [
+  { id: 'kurz', t: 'Das Wichtigste in Kürze' },
+  { id: 'verantwortlich', t: 'Verantwortlicher' },
+  { id: 'hosting', t: 'Hosting und Server-Logfiles' },
+  { id: 'anfrage', t: 'Anfrageformular und E-Mail' },
+  { id: 'spam', t: 'Schutz vor Missbrauch' },
+  { id: 'browser', t: 'Einstellungen im Browser' },
+  { id: 'inhalte', t: 'Schriften, Bilder und Links' },
+  ...(site.umami ? [{ id: 'reichweite', t: 'Reichweitenmessung' }] : []),
+  { id: 'weitergabe', t: 'Weitergabe von Daten' },
+  { id: 'rechte', t: 'Ihre Rechte' },
+  { id: 'beschwerde', t: 'Beschwerderecht' },
+];
+const trail = [{ name: 'Start', path: '/' }, { name: 'Datenschutz', path: '/datenschutz' }];
+---
+<Base path="/datenschutz" schema={[betrieb(), breadcrumbs(trail)]}>
+  <Legal titel="Datenschutz" path="/datenschutz" label="Datenschutz" stand={site.rechtStand} toc={toc}>
+    <p class="mono"><Ph>Datenschutzerklärung vor Veröffentlichung prüfen lassen</Ph></p>
+
+    <h2 id="kurz">Das Wichtigste in Kürze</h2>
+    <ul>
+      <li>Diese Website setzt keine Cookies und lädt nichts von fremden Servern. Schriften, Bilder und Skripte liegen auf dem eigenen Webspace.</li>
+      <li>{site.umami ? 'Es gibt keine Werbung. Für eine Reichweitenmessung ohne Cookies nutze ich ein selbst betriebenes Umami, siehe unten.' : 'Es gibt kein Tracking, keine Analyse-Werkzeuge und keine Werbung.'}</li>
+      <li>Personenbezogene Daten verarbeite ich nur, wenn Sie mir eine Anfrage schicken, und nur, um diese zu beantworten.</li>
+      <li>Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt.</li>
+    </ul>
+
+    <h2 id="verantwortlich">Verantwortlicher</h2>
+    <p>Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
+    <address>
+      {site.inhaber}, {site.name}<br />
+      {a ? <>{a.strasse}, {a.plz} {a.ort}</> : <><Ph>Straße und Hausnummer</Ph>, <Ph>PLZ</Ph> Augsburg</>}<br />
+      E-Mail: <a href={mailto}>{site.email}</a>
+      {site.telefon && <><br />Telefon: {site.telefon}</>}
+    </address>
+
+    <h2 id="hosting">Hosting und Server-Logfiles</h2>
+    <p>Die Website und das Postfach liegen bei der {site.hoster.name}, {site.hoster.anschrift}. Strato verarbeitet die Daten, die beim Aufruf der Website anfallen, in meinem Auftrag. Mit Strato besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. <Ph>AV-Vertrag im Strato-Kundenbereich abschließen und Postfach bestätigen</Ph></p>
+    <p>Beim Aufruf einer Seite überträgt Ihr Browser automatisch Daten an den Server, die in Logdateien gespeichert werden:</p>
+    <ul>
+      <li>IP-Adresse</li>
+      <li>Datum und Uhrzeit des Abrufs</li>
+      <li>aufgerufene Seite oder Datei, Statuscode und übertragene Datenmenge</li>
+      <li>die zuvor besuchte Seite (Referrer), soweit Ihr Browser sie übermittelt</li>
+      <li>Browser und Betriebssystem (User-Agent)</li>
+    </ul>
+    <p>Zweck ist die Auslieferung der Website sowie ihre Stabilität und Sicherheit, etwa die Abwehr von Angriffen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt im sicheren und fehlerfreien Betrieb. Die Logdateien werden nach <Ph>Speicherdauer laut Strato</Ph> gelöscht oder anonymisiert. Eine Zusammenführung mit anderen Daten findet nicht statt.</p>
+    <p>Die Verbindung zur Website ist per TLS verschlüsselt. Sie erkennen das an „https://“ in der Adresszeile.</p>
+
+    <h2 id="anfrage">Anfrageformular und E-Mail</h2>
+    <p>Wenn Sie das <a href={u('/anfrage')}>Anfrageformular</a> nutzen, verarbeite ich die Angaben, die Sie eintragen: Art der Anfrage, Beschreibung des Teils, Angaben zu Gerät, Maßen, Stückzahl, Einsatz und Wunschtermin, Ihren Namen und Ihre E-Mail-Adresse sowie freiwillig Telefonnummer, Ort und den gewünschten Rückweg. Der Server schickt diese Angaben als E-Mail an <a href={mailto}>{site.email}</a>. Auf dem Webspace selbst werden die Inhalte der Anfrage nicht gespeichert.</p>
+    {site.form.bestaetigungsmail && <p>Sie erhalten außerdem eine kurze Eingangsbestätigung an die angegebene E-Mail-Adresse.</p>}
+    <p>Zweck ist die Beantwortung Ihrer Anfrage und gegebenenfalls ein Angebot. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, weil die Anfrage einen möglichen Auftrag vorbereitet. Bei Anfragen, die nicht auf einen Auftrag zielen, ist es Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse an der Beantwortung. Für E-Mails, die Sie mir direkt schreiben, gilt dasselbe.</p>
+    <p>Sie sind nicht verpflichtet, mir Daten zu geben. Ohne Namen, E-Mail-Adresse und Beschreibung kann ich eine Anfrage aber nicht bearbeiten.</p>
+    <p>Anfragen, aus denen kein Auftrag entsteht, lösche ich, sobald sie erledigt sind, spätestens nach <Ph>Frist</Ph>. Wird ein Auftrag daraus, bewahre ich die Unterlagen so lange auf, wie es handels- und steuerrechtliche Aufbewahrungsfristen verlangen.</p>
+
+    <h2 id="spam">Schutz vor Missbrauch</h2>
+    <p>Damit das Formular nicht für Spam missbraucht wird, zählt der Server die Anfragen je Anschluss und lässt höchstens {site.form.rateLimitPerHour} pro Stunde zu. Dafür speichert er einen Prüfwert, der aus Ihrer IP-Adresse und einem zufälligen Schlüssel berechnet wird. Die IP-Adresse selbst wird dabei nicht gespeichert. Prüfwerte, die älter als zwei Stunden sind, werden automatisch gelöscht. Zusätzlich erkennen ein unsichtbares Feld und die Zeit zwischen Seitenaufruf und Absenden automatisierte Einsendungen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist der Schutz vor Spam und Missbrauch.</p>
+
+    <h2 id="browser">Einstellungen im Browser</h2>
+    <p>Wenn Sie das Farbschema wechseln oder Animationen anhalten, merkt sich die Website diese Wahl im lokalen Speicher Ihres Browsers (localStorage, Einträge „zw-theme“ und „zw-motion“). Die Werte bleiben auf Ihrem Gerät und werden nicht an den Server übertragen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG, weil die Speicherung für die von Ihnen gewünschte Funktion unbedingt erforderlich ist. Sie können die Einträge jederzeit in Ihrem Browser löschen.</p>
+
+    <h2 id="inhalte">Schriften, Bilder und Links</h2>
+    <p>Schriften, Bilder und Skripte kommen ausschließlich von diesem Webspace. Es gibt keine Verbindungen zu Schriftdiensten, Kartendiensten, Videoplattformen oder sozialen Netzwerken. Die Karte auf der Seite <a href={u('/ueber-mich')}>Über mich</a> ist eine eigene Grafik.</p>
+    <p>Links zu anderen Websites, etwa zu OpenStreetMap{site.makerworld ? ' oder MakerWorld' : ''}, öffnen diese erst, wenn Sie darauf klicken. Ab dann gilt die Datenschutzerklärung des jeweiligen Anbieters.</p>
+
+    {site.umami && (
+      <>
+        <h2 id="reichweite">Reichweitenmessung</h2>
+        <p>Um zu sehen, welche Seiten gelesen werden, nutze ich Umami, eine quelloffene Software zur Reichweitenmessung, die ich selbst betreibe. Umami setzt keine Cookies und speichert keine IP-Adressen. Erfasst werden die aufgerufene Seite, die zuvor besuchte Seite, Browser, Betriebssystem, Gerätetyp und Land. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist, die Website zu verbessern. <Ph>Server und Konfiguration prüfen</Ph></p>
+      </>
+    )}
+
+    <h2 id="weitergabe">Weitergabe von Daten</h2>
+    <p>Ich gebe Ihre Daten nicht an Dritte weiter. Ausnahmen sind Strato als Auftragsverarbeiter, Stellen, die für die Erfüllung eines Auftrags nötig sind, etwa ein Versanddienstleister, wenn Sie Versand wünschen, und Fälle, in denen ich gesetzlich dazu verpflichtet bin. Eine Übermittlung in Länder außerhalb der Europäischen Union findet nicht statt.</p>
+
+    <h2 id="rechte">Ihre Rechte</h2>
+    <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21). Eine formlose E-Mail an <a href={mailto}>{site.email}</a> genügt.</p>
+
+    <h2 id="beschwerde">Beschwerderecht</h2>
+    <p>Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für mich ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach. <Ph>prüfen</Ph></p>
+  </Legal>
+</Base>

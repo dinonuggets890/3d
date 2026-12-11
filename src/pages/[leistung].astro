@@ -1,0 +1,241 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Icon from '../components/Icon.astro';
+import RepairVisual from '../components/RepairVisual.astro';
+import DruckLab from '../components/DruckLab.astro';
+import CadParam from '../components/CadParam.astro';
+import PlateFiller from '../components/PlateFiller.astro';
+import JigDemo from '../components/JigDemo.astro';
+import MultiColor from '../components/MultiColor.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import MatMini from '../components/MatMini.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { leistungen, materialien } from '../lib/content';
+import { page } from '../config/pages';
+import { betrieb, service, breadcrumbs } from '../lib/seo';
+import { u } from '../lib/url';
+
+export async function getStaticPaths() {
+  const alle = await leistungen();
+  return alle.map((entry, i) => ({ params: { leistung: entry.data.slug }, props: { entry, nr: i + 1 } }));
+}
+
+const { entry, nr } = Astro.props;
+const d = entry.data;
+const path = `/${d.slug}`;
+const meta = page(path);
+const { Content } = await render(entry);
+const alle = await leistungen();
+const andere = alle.filter((x) => x.data.slug !== d.slug);
+const mats = (await materialien()).filter((m) => d.materialien.includes(m.id));
+const thema: Record<string, string> = { ersatzteil: 'ersatzteil', scan: 'scan', cad: 'cad', serie: 'kleinserie', vorrichtung: 'unternehmen', mehrfarb: 'prototyp' };
+const anfrage = `${u('/anfrage')}?thema=${thema[d.icon]}`;
+const trail = [{ name: 'Start', path: '/' }, { name: meta.label, path }];
+const schema = [betrieb(), service(meta, d.h1.replace(/ in Augsburg$/, ''), d.lead), breadcrumbs(trail)];
+const kurzAblauf = ['Anfrage über das Formular', 'Vermessen und Scannen', 'Konstruktion im CAD', 'Druck und Passprobe'];
+// Kopfbild: Modell und Ansicht je Leistung
+const heroModel: Record<string, { model: string; mode: 'layers' | 'points' | 'wire'; slicer?: boolean; color?: string; tag: string }> = {
+  ersatzteil: { model: 'clip', mode: 'layers', color: '#2E8B47', tag: 'Nachbau · Druck' },
+  scan: { model: 'knopf', mode: 'points', tag: 'Scan · Punktwolke' },
+  cad: { model: 'zahnrad', mode: 'wire', tag: 'CAD · Drahtgitter' },
+  serie: { model: 'zahnrad', mode: 'layers', color: '#D9A93A', tag: 'Funktionsteil · Druck' },
+  vorrichtung: { model: 'clip', mode: 'layers', slicer: true, tag: 'Vorrichtung · Slicer' },
+  mehrfarb: { model: 'zirbel', mode: 'layers', slicer: true, tag: 'Prototyp · Mehrfarbig' },
+};
+const hm = heroModel[d.icon];
+---
+<Base path={path} schema={schema}>
+  <section class="lhero band" aria-labelledby="lh-h1">
+    <div class="wrap grid">
+      <div class="copy">
+        <Crumbs trail={trail} />
+        <p class="eyebrow">Leistung {String(nr).padStart(2, '0')} · {d.kurz}</p>
+        <h1 id="lh-h1" class="print">{d.h1}</h1>
+        <p class="lead">{d.lead}</p>
+        <div class="row">
+          <a class="btn btn-primary" href={anfrage}>Jetzt anfragen <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={u('/ablauf-preise')}>Ablauf und Preise</a>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true" data-island="show" data-eager data-model={hm.model} data-mode={hm.mode} data-slicer={hm.slicer ? '1' : '0'} data-color={hm.color}>
+        <div class="art-in grid-paper">
+          <canvas></canvas>
+          <div class="poster"><Scene name={d.icon} live /></div>
+        </div>
+        <span class="art-tag mono">{hm.tag}</span>
+      </div>
+    </div>
+  </section>
+
+  {d.visual === 'scan' ? (
+    <DruckLab id="visual" model="knopf" mode="points" eyebrow="Interaktiv" titel={d.visualTitel} text={d.visualText} />
+  ) : (
+    <section class="section surface" id="visual" aria-labelledby="vis-h">
+      <div class="wrap">
+        <div class="head split">
+          <div>
+            <p class="eyebrow">Interaktiv</p>
+            <h2 id="vis-h" class="print">{d.visualTitel}</h2>
+          </div>
+          <p class="lead">{d.visualText}</p>
+        </div>
+        <div class="rise">
+          {d.visual === 'repair' && <div class="repair-w"><RepairVisual /></div>}
+          {d.visual === 'cad' && <CadParam />}
+          {d.visual === 'plate' && <PlateFiller />}
+          {d.visual === 'jig' && <JigDemo />}
+          {d.visual === 'multicolor' && <MultiColor />}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="pk-h">
+    <div class="wrap">
+      <h2 id="pk-h" class="sr-only">Worauf es ankommt</h2>
+      <ol class="punkte">
+        {d.punkte.map((p, i) => (
+          <li class="card spot rise">
+            <span class="kicker-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.titel}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section body-sec" aria-label="Ausführlich">
+    <div class="wrap cols">
+      <article class="prose">
+        <Content />
+      </article>
+      <aside class="aside">
+        <div class="box">
+          <p class="eyebrow">Auf einen Blick</p>
+          <ol class="mini">
+            {kurzAblauf.map((s, i) => <li><span class="mono">{i + 1}</span>{s}</li>)}
+          </ol>
+          <a class="btn btn-primary wide" href={anfrage}>Teil beschreiben <Icon name="arrow" /></a>
+          <p class="muted small">Kein Upload, kein Konto. Ich melde mich mit einer ehrlichen Einschätzung.</p>
+        </div>
+        {mats.length > 0 && (
+          <div class="box">
+            <p class="eyebrow">Häufige Materialien</p>
+            <ul class="chips">
+              {mats.map((m) => <li><a class="chip" href={`${u('/materialien')}#${m.id}`}>{m.name}</a></li>)}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  {mats.length > 0 && (
+    <section class="section surface" aria-labelledby="mat-h">
+      <div class="wrap">
+        <div class="head split">
+          <div>
+            <p class="eyebrow">Material</p>
+            <h2 id="mat-h" class="print">Womit ich das meistens drucke.</h2>
+          </div>
+          <p class="lead">Welches Material es am Ende wird, entscheidet der Einsatz. Diese kommen hier besonders oft in Frage.</p>
+        </div>
+        <div class="mats">
+          {mats.map((m) => <MatMini m={m} />)}
+        </div>
+        <a class="link-arrow more" href={u('/materialien')}>Alle Materialien im Vergleich <Icon name="arrow" /></a>
+      </div>
+    </section>
+  )}
+
+  {d.faq.length > 0 && (
+    <section class="section" aria-labelledby="lf-h">
+      <div class="wrap faqwrap">
+        <div>
+          <p class="eyebrow">Häufige Fragen</p>
+          <h2 id="lf-h" class="print">Was oft gefragt wird.</h2>
+          <a class="link-arrow" href={u('/faq')}>Alle Fragen <Icon name="arrow" /></a>
+        </div>
+        <FaqList ids={d.faq} />
+      </div>
+    </section>
+  )}
+
+  <section class="section surface more-sec" aria-labelledby="ws-h">
+    <div class="wrap">
+      <h2 id="ws-h" class="h-small">Weitere Leistungen</h2>
+      <ul class="others">
+        {andere.map((o) => (
+          <li>
+            <a href={u(`/${o.data.slug}`)} class="other spot">
+              <Icon name={o.data.icon} size={26} />
+              <span><b>{o.data.h1.replace(/ in Augsburg$/, '')}</b><small>{o.data.teaser}</small></span>
+              <Icon name="arrow" class="go" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .lhero { padding-block: clamp(48px, 7vw, 110px) clamp(56px, 8vw, 120px); overflow: hidden; }
+  .grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 980px) { .grid { grid-template-columns: 1.1fr 1fr; gap: 56px; } }
+  h1 { font-size: clamp(2.4rem, 5.4vw, 4.8rem); margin: 0 0 .4em; max-width: 14ch; }
+  .copy .lead { margin-bottom: 28px; }
+  .art { position: relative; }
+  .art-in {
+    position: relative; border-radius: 26px; border: 1px solid var(--hair); aspect-ratio: 1 / .86; overflow: hidden;
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: 0 40px 80px -40px rgb(0 0 0 / .6);
+  }
+  .art-in::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 50% at 50% 55%, color-mix(in srgb, var(--leaf) 18%, transparent), transparent 70%); }
+  .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); cursor: grab; touch-action: pan-y; z-index: 1; }
+  .poster { position: absolute; inset: 0; display: grid; place-items: center; padding: 48px; }
+  :global(html.js) .poster { display: none; }
+  .art-tag { position: absolute; left: 18px; top: 16px; font-size: .66rem; color: var(--muted); }
+  .repair-w { max-width: 860px; margin-inline: auto; }
+  .punkte { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  @media (min-width: 860px) { .punkte { grid-template-columns: repeat(3, 1fr); } }
+  .punkte li { padding: 28px; display: grid; gap: 8px; align-content: start; }
+  .punkte h3 { font-size: var(--fs-2); margin: 6px 0 0; }
+  .punkte p { margin: 0; color: var(--muted); }
+  .body-sec { padding-top: 0; }
+  .cols { display: grid; gap: 48px; }
+  @media (min-width: 1040px) { .cols { grid-template-columns: minmax(0, 1fr) 340px; gap: 80px; align-items: start; } .aside { position: sticky; top: 100px; } }
+  .aside { display: grid; gap: 16px; }
+  .box { padding: 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--hair); display: grid; gap: 14px; }
+  .box .eyebrow { margin: 0; }
+  .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .mini li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+  .mini .mono { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--hair); font-size: .7rem; flex: none; }
+  .wide { width: 100%; justify-content: center; }
+  .small { font-size: .85rem; margin: 0; }
+  .mats { display: grid; gap: 16px; }
+  @media (min-width: 860px) { .mats { grid-template-columns: repeat(3, 1fr); } }
+  .more { margin-top: 28px; }
+  .faqwrap { display: grid; gap: 36px; }
+  @media (min-width: 960px) { .faqwrap { grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; } .faqwrap > div:first-child { position: sticky; top: 100px; } }
+  .h-small { font-size: var(--fs-2); margin: 0 0 24px; }
+  .others { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  @media (min-width: 760px) { .others { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .others { grid-template-columns: repeat(3, 1fr); } }
+  .other {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 18px; border-radius: var(--radius);
+    background: var(--bg); border: 1px solid var(--hair); text-decoration: none; color: inherit; height: 100%;
+    transition: border-color var(--fast), transform var(--fast);
+  }
+  .other:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .other b { display: block; font-stretch: 110%; }
+  .other small { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+  .other :global(svg) { color: var(--green-text); }
+  .other :global(.go) { color: var(--ink); transition: transform var(--fast); }
+  .other:hover :global(.go) { transform: translateX(4px); }
+</style>

@@ -1,0 +1,34 @@
+---
+const items = ['Ersatzteile', '3D-Scan', 'CAD-Konstruktion', 'Kleinserien', 'Vorrichtungen', 'Mehrfarbdruck'];
+const mats = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'GF', 'CF', 'PA6-CF'];
+---
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    {[0, 1].map(() => (
+      <div class="seq">
+        {items.map((t, i) => (
+          <span class="item"><span class:list={['big', { out: i % 2 }]}>{t}</span><span class="mat">{mats[i]}</span></span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden; background: var(--leaf); color: #fff; padding-block: 14px;
+    border-block: 1px solid rgb(0 0 0 / .15);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .track { display: flex; width: max-content; animation: marquee-run 38s linear infinite; }
+  .seq { display: flex; flex: none; }
+  .item { display: inline-flex; align-items: center; gap: 14px; padding-right: 34px; }
+  .big { font-weight: 800; font-stretch: 125%; font-size: clamp(1.3rem, 1rem + 1.4vw, 2.1rem); line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+  .big.out { color: transparent; -webkit-text-stroke: 1.2px #fff; }
+  .mat {
+    font-family: var(--font-mono), monospace; font-size: .7rem; padding: 4px 8px; border-radius: 99px;
+    background: rgb(0 0 0 / .22); letter-spacing: .06em;
+  }
+  @keyframes marquee-run { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+</style>

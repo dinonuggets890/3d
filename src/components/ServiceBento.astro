@@ -1,0 +1,59 @@
+---
+import { leistungen } from '../lib/content';
+import Scene from './Scene.astro';
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+const items = await leistungen();
+---
+<section class="section" id="leistungen" aria-labelledby="lst-h">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Leistungen</p>
+        <h2 id="lst-h" class="print">Scan, Konstruktion, Druck. Alles aus einer Werkstatt.</h2>
+      </div>
+      <p class="lead">Sechs Wege zum passenden Teil. Fahren Sie mit der Maus über eine Kachel, dann sehen Sie, was dahinter passiert.</p>
+    </div>
+    <ul class="bento">
+      {items.map((s, i) => (
+        <li class:list={['card spot rise', `c${i + 1}`]}>
+          <a href={u(`/${s.data.slug}`)} class="hit" aria-labelledby={`b-${s.data.slug}`}></a>
+          <span class="num mono">{String(i + 1).padStart(2, '0')}</span>
+          <Scene name={s.data.icon} />
+          <div class="txt">
+            <h3 id={`b-${s.data.slug}`}>{s.data.h1.replace(' in Augsburg', '')}</h3>
+            <p>{s.data.teaser}</p>
+          </div>
+          <span class="go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .bento { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .bento { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) {
+    .bento { grid-template-columns: repeat(6, 1fr); grid-auto-rows: minmax(220px, auto); }
+    .c1 { grid-column: span 3; grid-row: span 2; }
+    .c2, .c3 { grid-column: span 3; }
+    .c4, .c5, .c6 { grid-column: span 2; }
+    .c1 :global(.scene) { max-height: 260px; }
+    .c1 h3 { font-size: var(--fs-3); }
+  }
+  .card { display: flex; flex-direction: column; gap: 14px; overflow: hidden; transition: transform 200ms var(--ease-out), border-color 200ms; }
+  .card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--leaf) 60%, var(--hair)); }
+  .hit { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+  .hit:focus-visible { outline-offset: -3px; }
+  .num { color: var(--muted); }
+  .txt { margin-top: auto; }
+  h3 { margin-bottom: .35em; }
+  .txt p { margin: 0; color: var(--muted); }
+  .go {
+    position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); transition: background-color 200ms, color 200ms, transform 200ms var(--ease-out);
+  }
+  .card:hover .go { background: var(--red); color: var(--on-red); transform: rotate(-45deg); }
+  .c1 { background: linear-gradient(160deg, color-mix(in srgb, var(--leaf) 14%, var(--surface)), var(--surface) 60%); }
+</style>

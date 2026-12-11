@@ -1,0 +1,77 @@
+---
+/**
+ * Augsburger Silhouette, frei gezeichnet: Perlachturm, Rathaus mit den beiden
+ * Zwiebeltürmen und St. Ulrich und Afra. Gefüllt mit Druckschichten.
+ */
+const id = 'sky-schichten';
+const haeuser = [
+  [0, 196, 40], [44, 186, 34], [82, 202, 30], [116, 190, 26], [190, 200, 34], [482, 196, 36], [522, 184, 30], [556, 198, 40],
+  [600, 188, 34], [638, 202, 28], [670, 180, 36], [710, 194, 32], [746, 186, 38], [788, 198, 30], [822, 190, 32],
+  [1108, 192, 34], [1146, 182, 30], [1180, 198, 30],
+];
+const house = ([x, y, w]: number[]) => `M${x} 240V${y}L${x + w / 2} ${y - w * 0.42}L${x + w} ${y}V240Z`;
+const onion = (cx: number, base: number, w: number, top: number) => {
+  const h = base - top;
+  return `M${cx - w / 2} ${base}C${cx - w / 2 - 4} ${base - h * 0.35} ${cx - 8} ${base - h * 0.62} ${cx - 3} ${base - h * 0.8}C${cx - 1} ${base - h * 0.88} ${cx} ${top + 4} ${cx} ${top}C${cx} ${top + 4} ${cx + 1} ${base - h * 0.88} ${cx + 3} ${base - h * 0.8}C${cx + 8} ${base - h * 0.62} ${cx + w / 2 + 4} ${base - h * 0.35} ${cx + w / 2} ${base}Z`;
+};
+const spike = (cx: number, from: number, to: number) => `M${cx - 0.9} ${from}V${to}H${cx + 0.9}V${from}Z`;
+const paths = [
+  // Perlachturm
+  'M150 240V96H147V91H183V96H180V240Z',
+  'M154 91V74H176V91Z',
+  'M152 74C150 64 158 56 165 52C172 56 180 64 178 74Z',
+  'M162 52V44H168V52Z',
+  spike(165, 44, 30),
+  // Rathaus
+  'M230 240V140H310V112H390V140H470V240Z',
+  'M304 112L350 88L396 112Z',
+  'M345.5 88C344.5 82 347 78 350 75C353 78 355.5 82 354.5 88Z',
+  'M270 140V100H302V140Z', onion(286, 100, 34, 70), spike(286, 72, 56),
+  'M398 140V100H430V140Z', onion(414, 100, 34, 70), spike(414, 72, 56),
+  // St. Ulrich und Afra
+  'M850 240V170H1062V240Z',
+  'M842 170L888 140H1024L1068 170Z',
+  'M816 240V196C816 184 828 178 840 178H850V240Z',
+  'M1066 240V82H1102V240Z',
+  'M1070 82V62H1098V82Z',
+  onion(1084, 62, 40, 26),
+  'M1080 27V21H1088V27Z',
+  onion(1084, 21, 12, 10),
+  spike(1084, 11, 2),
+  ...haeuser.map(house),
+];
+---
+<div class="sky" aria-hidden="true">
+  <svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <pattern id={id} width="8" height="6" patternUnits="userSpaceOnUse">
+        <rect width="8" height="4.4" fill="currentColor" />
+      </pattern>
+    </defs>
+    <g class="layers" fill={`url(#${id})`}>
+      {paths.map((d) => <path d={d} />)}
+    </g>
+    <g class="edge">
+      <path d="M345.5 88C344.5 82 347 78 350 75C353 78 355.5 82 354.5 88Z" />
+    </g>
+    <path class="lech" d="M0 232C120 226 220 238 340 232S560 224 700 232 960 240 1200 230" />
+  </svg>
+</div>
+
+<style>
+  .sky { color: #3A4045; height: clamp(110px, 16vw, 210px); overflow: hidden; }
+  .sky svg { width: 100%; height: 100%; }
+  .edge path { fill: var(--brass); }
+  .lech { fill: none; stroke: var(--green-band); stroke-width: 2; stroke-dasharray: 8 10; opacity: .6; }
+  .layers { clip-path: inset(0 0 0 0); }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not(.paused)) .layers {
+        animation: skyline-build linear both; animation-timeline: view(); animation-range: entry 10% cover 45%;
+      }
+      :global(html:not(.paused)) .lech { animation: skyline-flow 3s linear infinite; }
+    }
+  }
+  @keyframes skyline-build { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes skyline-flow { to { stroke-dashoffset: -36; } }
+</style>

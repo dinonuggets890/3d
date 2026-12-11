@@ -1,0 +1,71 @@
+---
+/** Berater: vier Fragen, eine erste Richtung. Läuft im Browser, ohne JavaScript bleibt die Tabelle. */
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+import type { Material } from '../lib/content';
+interface Props { mats: Material[] }
+const { mats } = Astro.props;
+const data = mats.map((m) => ({ id: m.id, name: m.name, kurz: m.kurz, werte: m.werte, filter: m.filter, aufwand: m.aufwand, preis: m.preis, farbe: m.farbe, hinweis: m.hinweis ?? '' }));
+const fragen = [
+  { id: 'ort', frage: 'Wo wird das Teil eingesetzt?', opt: [['innen', 'Drinnen'], ['draussen', 'Draußen, Sonne und Regen']] },
+  { id: 'waerme', frage: 'Wird es warm?', opt: [['nein', 'Nein'], ['warm', 'Warm, etwa im Auto im Sommer'], ['heiss', 'Heiß, nahe Motor oder Heizung']] },
+  { id: 'flex', frage: 'Soll es nachgeben?', opt: [['nein', 'Nein, formstabil'], ['ja', 'Ja, gummiartig']] },
+  { id: 'prio', frage: 'Was ist am wichtigsten?', opt: [['zaeh', 'Bricht nicht'], ['steif', 'Biegt sich nicht'], ['genau', 'Passt genau'], ['preis', 'Günstig']] },
+];
+---
+<div class="adv" data-island="materials" data-mats={JSON.stringify(data)}>
+  <form class="qs" aria-label="Fragen zum Einsatz">
+    {fragen.map((f, i) => (
+      <fieldset>
+        <legend><span class="mono">{String(i + 1).padStart(2, '0')}</span>{f.frage}</legend>
+        <div class="opts">
+          {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === 0} /><span>{l}</span></label>)}
+        </div>
+      </fieldset>
+    ))}
+  </form>
+  <div class="res" aria-live="polite">
+    <p class="mono kick">Erste Richtung</p>
+    <div class="pick">
+      <span class="dot" data-dot></span>
+      <p class="big" data-pick>PETG</p>
+    </div>
+    <p class="why" data-why>Wählen Sie oben aus, was Ihr Teil aushalten muss.</p>
+    <p class="alt" data-alt></p>
+    <p class="mono fine">Eine erste Richtung, keine Freigabe. Welches Material es wird, entscheide ich nach der Vermessung.</p>
+    <a class="btn btn-primary btn-small" href={u('/anfrage')}>Teil anfragen <Icon name="arrow" size={16} /></a>
+  </div>
+</div>
+
+<style>
+  .adv { display: grid; gap: 22px; }
+  :global(html:not(.js)) .adv { display: none; }
+  @media (min-width: 980px) { .adv { grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: stretch; } }
+  .qs { display: grid; gap: 18px; padding: 24px; border-radius: 22px; background: var(--surface); border: 1px solid var(--hair); }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-weight: 800; font-stretch: 110%; font-size: 1.08rem; margin-bottom: 10px; display: flex; gap: 10px; align-items: baseline; }
+  legend .mono { font-size: .62rem; color: var(--muted); }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { position: relative; cursor: pointer; }
+  .opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opts span { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 15px; border-radius: 99px; border: 1.5px solid var(--hair); background: var(--bg); font-weight: 600; font-size: .94rem; transition: background-color var(--fast), color var(--fast), border-color var(--fast); }
+  .opts label:hover span { border-color: var(--ink); }
+  .opts input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .opts input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+  .res {
+    position: relative; overflow: hidden; display: grid; align-content: start; gap: 12px; padding: 28px; border-radius: 22px; color: #F4F1EB;
+    background: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--c, #2E8B47) 55%, transparent), transparent 70%), #16181A;
+  }
+  .res::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: repeating-linear-gradient(0deg, rgb(255 255 255 / .04) 0 1px, transparent 1px 6px); pointer-events: none; }
+  .kick { font-size: .64rem; color: #A9B0B6; margin: 0; }
+  .pick { display: flex; align-items: center; gap: 14px; }
+  .dot { width: 30px; height: 30px; border-radius: 50%; background: var(--c, #2E8B47); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .25); flex: none; }
+  .big { margin: 0; font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 800; font-stretch: 125%; line-height: 1; }
+  .big.swap { animation: matadvisor-swap 300ms var(--ease-out); }
+  @keyframes matadvisor-swap { from { opacity: 0; transform: translateY(12px); } }
+  .why { margin: 0; font-size: 1.05rem; }
+  .alt { margin: 0; color: #C9CED2; }
+  .alt :global(a) { color: #fff; font-weight: 700; }
+  .fine { font-size: .62rem; color: #A9B0B6; margin: 6px 0 8px; line-height: 1.5; }
+  .res .btn { justify-self: start; position: relative; z-index: 1; }
+</style>

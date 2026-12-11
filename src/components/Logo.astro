@@ -1,0 +1,32 @@
+---
+import { signet } from '../lib/zirbel';
+import { site } from '../config/site';
+interface Props { height?: number; detail?: boolean; wordmark?: boolean; class?: string; mono?: boolean }
+const { height = 40, detail = false, wordmark = true, class: cls = '', mono = false } = Astro.props;
+const g = signet();
+const vb = '12.4 1.2 39.2 61.8';
+const w = (39.2 / 61.8) * height;
+const cut = site.name.toLowerCase().lastIndexOf('werk');
+const [a, b] = cut > 0 ? [site.name.slice(0, cut), site.name.slice(cut)] : [site.name, ''];
+---
+<span class:list={['logo', cls, { mono }]}>
+  <svg viewBox={vb} width={w.toFixed(1)} height={height} aria-hidden="true" focusable="false" class="signet">
+    {g.pills.map((p) => <rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.h / 2} fill={mono ? 'currentColor' : p.fill} />)}
+    {detail && !mono && g.pills.map((p) => <rect x={p.x + 0.9} y={p.y + 0.55} width={Math.max(0, p.w - 1.8)} height={p.h * 0.28} rx={p.h * 0.14} fill={p.hl} opacity=".5" />)}
+    {g.volutes.map((v) => <>
+      <circle cx={v.cx} cy={v.cy} r={v.r} fill={mono ? 'currentColor' : '#B98C2C'} />
+      <circle cx={v.cx} cy={v.cy} r={v.r * 0.42} fill={mono ? 'var(--sec-bg, #fff)' : '#F4D27A'} />
+    </>)}
+  </svg>
+  {wordmark && <span class="word">{a}{b && <span>{b}</span>}</span>}
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: .55em; line-height: 1; }
+  .signet { flex: none; }
+  .word {
+    font-weight: 800; font-stretch: 125%; letter-spacing: -.01em; font-size: 1.28em;
+  }
+  .word span { color: var(--gold); }
+  :global(.band) .word span { color: var(--gold-band); }
+</style>

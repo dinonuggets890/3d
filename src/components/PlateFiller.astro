@@ -1,0 +1,72 @@
+---
+/** Kleinserie planen: wie viele Teile passen auf eine Druckplatte von 256 × 256 mm? */
+import { anordnen } from '../lib/platte';
+const PLATTE = 256, ABSTAND = 5;
+const start = { n: 24, l: 40, b: 30 };
+const erg = anordnen(start, PLATTE, ABSTAND);
+const proPlatte = erg.pro, laeufe = erg.laeufe;
+const felder = [
+  { id: 'n', label: 'Stückzahl', min: 1, max: 200, wert: start.n, einheit: 'Stück' },
+  { id: 'l', label: 'Länge des Teils', min: 10, max: 250, wert: start.l, einheit: 'mm' },
+  { id: 'b', label: 'Breite des Teils', min: 10, max: 250, wert: start.b, einheit: 'mm' },
+];
+---
+<div class="pf" data-island="plate" data-platte={PLATTE} data-abstand={ABSTAND}>
+  <div class="stage">
+    <div class="stack" aria-hidden="true" data-stack></div>
+    <svg viewBox="-8 -8 272 272" class="plate" role="img" aria-label="Druckplatte von oben mit den angeordneten Teilen" data-svg>
+      <defs>
+        <pattern id="pf-pei" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" class="pei" /><circle cx="3" cy="3" r=".7" class="pei-dot" /></pattern>
+      </defs>
+      <rect x="-6" y="-6" width="268" height="268" rx="10" class="rim" />
+      <rect width="256" height="256" rx="4" fill="url(#pf-pei)" />
+      <g data-parts set:html={erg.svg}></g>
+      <text x="128" y="-12" text-anchor="middle" class="lbl">256 mm</text>
+    </svg>
+  </div>
+  <div class="ctrl">
+    {felder.map((f) => (
+      <div class="field">
+        <label for={`pf-${f.id}`}><span>{f.label}</span><output data-out={f.id}>{f.wert} {f.einheit}</output></label>
+        <input id={`pf-${f.id}`} type="range" min={f.min} max={f.max} value={f.wert} step="1" data-p={f.id} data-unit={f.einheit} />
+      </div>
+    ))}
+    <dl class="res">
+      <div><dt class="mono">Pro Platte</dt><dd data-pro>{proPlatte}</dd></div>
+      <div><dt class="mono">Druckläufe</dt><dd data-laeufe>{laeufe}</dd></div>
+    </dl>
+    <p class="note" data-note>Schematisch, mit {ABSTAND} mm Abstand zwischen den Teilen. Wie viele Teile wirklich auf eine Platte passen, hängt auch von Höhe, Material und Stützstruktur ab.</p>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+</div>
+
+<style>
+  .pf { display: grid; gap: 22px; }
+  @media (min-width: 900px) { .pf { grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center; } }
+  .stage { position: relative; padding: 18px 18px 28px; }
+  .plate { position: relative; width: 100%; max-width: 520px; display: block; margin-inline: auto; transform: perspective(1200px) rotateX(24deg); transform-origin: 50% 80%; filter: drop-shadow(0 26px 30px rgb(0 0 0 / .22)); }
+  .rim { fill: #2A2E33; }
+  .pei { fill: #3A3F45; }
+  .pei-dot { fill: #4A5057; }
+  .lbl { font: 700 9px var(--font-mono), monospace; fill: var(--muted); }
+  .plate :global(.part) { fill: var(--leaf); stroke: color-mix(in srgb, #000 30%, var(--leaf)); stroke-width: .8; transform-box: fill-box; transform-origin: 50% 50%; animation: platefille-pop 420ms var(--ease-out) both; animation-delay: calc(min(var(--i), 40) * 12ms); }
+  .plate :global(.part.alt) { fill: var(--brass); stroke: color-mix(in srgb, #000 30%, var(--brass)); }
+  .plate :global(.part.ghost) { fill: none; stroke: color-mix(in srgb, #fff 35%, transparent); stroke-dasharray: 3 3; animation: none; }
+  @keyframes platefille-pop { from { transform: scale(.2); opacity: 0; } }
+  .stack { position: absolute; inset: 18px 18px 28px; display: grid; pointer-events: none; }
+  .stack :global(i) {
+    grid-area: 1 / 1; display: block; width: min(100%, 520px); aspect-ratio: 1; margin-inline: auto; border-radius: 12px; background: #2A2E33;
+    transform: perspective(1200px) rotateX(24deg) translateY(calc(var(--k) * -14px)) scale(calc(1 - var(--k) * .03)); transform-origin: 50% 80%; opacity: calc(.5 - var(--k) * .1);
+  }
+  .ctrl { display: grid; gap: 16px; padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--hair); }
+  :global(html:not(.js)) .ctrl .field { display: none; }
+  .field label { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; margin-bottom: 6px; }
+  output { font-family: var(--font-mono), monospace; font-size: .85rem; color: var(--green-text); font-weight: 700; }
+  input[type='range'] { width: 100%; accent-color: var(--leaf); }
+  .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .res div { padding: 14px 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--hair); }
+  .res dt { font-size: .64rem; color: var(--muted); }
+  .res dd { margin: 4px 0 0; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; font-stretch: 118%; line-height: 1; font-variant-numeric: tabular-nums; }
+  .note { margin: 0; font-size: .88rem; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .plate { transform: none; } .stack { display: none; } }
+</style>

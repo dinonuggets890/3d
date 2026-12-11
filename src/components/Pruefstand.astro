@@ -1,0 +1,96 @@
+---
+/** Materialprüfstand: zwei Proben, drei Prüfungen. Schematisch aus den Stufen, keine Messwerte. */
+import { bahn, TESTS, type Probe, type Test } from '../lib/pruefstand';
+import type { Material } from '../lib/content';
+interface Props { mats: Material[] }
+const { mats } = Astro.props;
+const probes: Probe[] = mats.map((m) => ({ id: m.id, name: m.name, farbe: m.farbe, werte: m.werte }));
+const a0 = probes.find((p) => p.id === 'pla') ?? probes[0];
+const b0 = probes.find((p) => p.id === 'petg') ?? probes[1];
+const L0 = 0.55;
+const A = bahn(a0, 'biegen', L0, 74), B = bahn(b0, 'biegen', L0, 214);
+const tests = Object.entries(TESTS) as [Test, (typeof TESTS)[Test]][];
+---
+<div class="ps" data-island="lab" data-mats={JSON.stringify(probes)} data-test="biegen">
+  <div class="rig">
+    <svg viewBox="0 0 520 340" role="img" aria-label="Schematischer Prüfstand mit zwei eingespannten Materialproben" data-svg>
+      <defs>
+        <radialGradient id="ps-heat" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#FF6A3D" stop-opacity=".55" /><stop offset="1" stop-color="#FF6A3D" stop-opacity="0" /></radialGradient>
+      </defs>
+      <g class="bg-heat" data-heat><rect x="0" y="0" width="520" height="340" fill="url(#ps-heat)" /><path d="M40 326h20l8-10 8 20 8-20 8 20 8-20 8 20 8-20 8 20 8-10h340" class="coil" /></g>
+      <g class="bg-sun" data-sun><circle cx="470" cy="44" r="22" /><g class="rays">{Array.from({ length: 10 }, (_, i) => <line x1="470" y1="10" x2="470" y2="0" transform={`rotate(${i * 36} 470 44)`} />)}</g></g>
+      <g data-a set:html={A.svg}></g>
+      <g data-b set:html={B.svg}></g>
+    </svg>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Prüfung wählen">
+      {tests.map(([id, t], i) => <button type="button" data-t={id} aria-pressed={String(i === 0)}>{t.titel}</button>)}
+    </div>
+    <div class="two">
+      <label>
+        <span class="mono">Probe A</span>
+        <select data-sel="a">{probes.map((p) => <option value={p.id} selected={p.id === a0.id}>{p.name}</option>)}</select>
+      </label>
+      <label>
+        <span class="mono">Probe B</span>
+        <select data-sel="b">{probes.map((p) => <option value={p.id} selected={p.id === b0.id}>{p.name}</option>)}</select>
+      </label>
+    </div>
+    <div class="slider">
+      <label for="ps-l"><span data-rlabel>Last</span><output data-rout>mittel</output></label>
+      <input id="ps-l" type="range" min="0" max="100" value={Math.round(L0 * 100)} data-l />
+      <div class="ticks mono" aria-hidden="true" data-ticks><span>gering</span><span>mittel</span><span>hoch</span></div>
+    </div>
+    <ul class="out" aria-live="polite">
+      <li><b>A</b> <span data-out="a">{A.text}</span></li>
+      <li><b>B</b> <span data-out="b">{B.text}</span></li>
+    </ul>
+    <p class="fine mono">Schematisch, abgeleitet aus den Stufen in der Tabelle. Keine Messwerte.</p>
+  </div>
+</div>
+
+<style>
+  .ps { display: grid; gap: 22px; }
+  :global(html:not(.js)) .ps { display: none; }
+  @media (min-width: 980px) { .ps { grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: stretch; } }
+  .rig {
+    border-radius: 22px; border: 1px solid var(--hair); overflow: hidden; display: grid; align-items: center;
+    background: linear-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 26px 26px, linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg);
+  }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.beam) { stroke: rgb(0 0 0 / .25); stroke-width: 1; transition: fill 300ms; }
+  svg :global(.ghost) { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1.2; }
+  svg :global(.clamp) { fill: #4A5057; }
+  svg :global(.rope) { stroke: var(--muted); stroke-width: 1.5; }
+  svg :global(.weight) { fill: #6E7479; }
+  svg :global(.crack) { fill: none; stroke: #1B1D1F; stroke-width: 1.6; stroke-linejoin: round; }
+  svg :global(.pl) { font: 700 11px var(--font-mono), monospace; fill: var(--ink); }
+  svg :global(.fall) { animation: pruefstand-fall 700ms cubic-bezier(.5, 0, .9, .6) forwards; }
+  @keyframes pruefstand-fall { to { transform: translateY(90px) rotate(28deg); opacity: .85; } }
+  .bg-heat, .bg-sun { opacity: 0; transition: opacity 300ms; }
+  .ps[data-test='waerme'] .bg-heat { opacity: var(--k, .5); }
+  .ps[data-test='sonne'] .bg-sun { opacity: calc(.35 + var(--k, .5) * .65); }
+  .coil { fill: none; stroke: #FF6A3D; stroke-width: 3; stroke-linejoin: round; }
+  .bg-sun circle { fill: #F4B73A; }
+  .bg-sun line { stroke: #F4B73A; stroke-width: 3; stroke-linecap: round; }
+  .rays { transform-origin: 470px 44px; animation: pruefstand-rays 12s linear infinite; }
+  @keyframes pruefstand-rays { to { rotate: 1turn; } }
+  .ctrl { display: grid; gap: 18px; align-content: start; padding: 24px; border-radius: 22px; background: var(--surface); border: 1px solid var(--hair); }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { border: 1.5px solid var(--hair); background: var(--bg); border-radius: 99px; padding: 9px 16px; font-weight: 700; min-height: 44px; transition: background-color var(--fast), color var(--fast), border-color var(--fast); }
+  .seg button:hover { border-color: var(--ink); }
+  .seg button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two label { display: grid; gap: 6px; }
+  .two .mono { font-size: .62rem; color: var(--muted); }
+  select { font: inherit; font-weight: 700; padding: 10px 12px; min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+  .slider label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+  output { font-family: var(--font-mono), monospace; font-size: .82rem; color: var(--green-text); }
+  input[type='range'] { width: 100%; accent-color: var(--red); }
+  .ticks { display: flex; justify-content: space-between; font-size: .58rem; color: var(--muted); margin-top: 4px; }
+  .out { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .out li { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--hair); }
+  .out b { font-family: var(--font-mono), monospace; font-size: .7rem; color: var(--muted); }
+  .fine { font-size: .6rem; color: var(--muted); margin: 0; line-height: 1.5; }
+</style>

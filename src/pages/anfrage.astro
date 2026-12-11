@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Ph from '../components/Ph.astro';
+import { kategorien, einsatz, original } from '../config/anfrage';
+import { site } from '../config/site';
+import { betrieb, breadcrumbs } from '../lib/seo';
+import { u, PREVIEW } from '../lib/url';
+
+const icons: Record<string, string> = { ersatzteil: 'ersatzteil', scan: 'scan', cad: 'cad', kleinserie: 'serie', unternehmen: 'vorrichtung', prototyp: 'mehrfarb', sonstiges: 'plus' };
+const trail = [{ name: 'Start', path: '/' }, { name: 'Anfrage', path: '/anfrage' }];
+const schritte = ['Worum es geht', 'Das Teil', 'Der Einsatz', 'Kontakt'];
+---
+<Base path="/anfrage" schema={[betrieb(), breadcrumbs(trail)]}>
+  <section class="section ahero">
+    <div class="wrap">
+      <Crumbs trail={trail} />
+      <div class="top">
+        <div>
+          <p class="eyebrow">Anfrage</p>
+          <h1 class="print">Erzählen Sie mir von Ihrem Teil.</h1>
+        </div>
+        <p class="lead">Vier kurze Schritte, kein Upload, kein Konto. Ich lese jede Anfrage selbst und melde mich mit einer ehrlichen Einschätzung zu Machbarkeit, Material und Aufwand.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section form-sec" aria-label="Anfrageformular">
+    <div class="wrap cols">
+      <form class="af" method="post" action={PREVIEW ? '#' : u('/api/anfrage.php')} data-island="form" data-eager data-preview={PREVIEW ? "" : undefined}>
+        <ol class="progress" aria-hidden="true">
+          {schritte.map((s, i) => <li data-i={i}><span class="mono">{String(i + 1).padStart(2, '0')}</span><b>{s}</b></li>)}
+        </ol>
+        <p class="sr-only" aria-live="polite" data-step-live></p>
+
+        <fieldset class="step" data-step="0">
+          <legend><span class="mono">Schritt 1 von 4</span>Worum geht es?</legend>
+          <div class="cats" role="radiogroup" aria-required="true">
+            {kategorien.map((k, i) => (
+              <label class="cat">
+                <input type="radio" name="kategorie" value={k.id} required={i === 0} />
+                <span class="cat-in">
+                  <Icon name={icons[k.id]} size={28} />
+                  <b>{k.label}</b>
+                  <small>{k.text}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="err" data-err="kategorie" hidden>Bitte wählen Sie aus, worum es geht.</p>
+        </fieldset>
+
+        <fieldset class="step" data-step="1">
+          <legend><span class="mono">Schritt 2 von 4</span>Das Teil</legend>
+          <div class="field">
+            <label for="f-beschreibung">Was ist es, wo sitzt es, was ist passiert? <em>Pflicht</em></label>
+            <textarea id="f-beschreibung" name="beschreibung" rows="6" minlength="20" maxlength="4000" required placeholder="Zum Beispiel: Halteclip der Schublade im Kühlschrank ist abgebrochen. Das Original habe ich noch, in zwei Teilen."></textarea>
+            <p class="hint"><span data-count>0</span> Zeichen. Je genauer, desto besser die Einschätzung.</p>
+            <p class="err" data-err="beschreibung" hidden>Bitte beschreiben Sie Ihr Teil in ein paar Sätzen (mindestens 20 Zeichen).</p>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-original">Liegt das Original vor?</span>
+            <div class="pills" role="radiogroup" aria-labelledby="l-original">
+              {original.map((o) => <label class="pill"><input type="radio" name="original" value={o.id} /><span>{o.label}</span></label>)}
+            </div>
+            <p class="hint">Für ein passgenaues Teil brauche ich das Original oder das Gegenstück. Ein Foto allein reicht nicht.</p>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="f-geraet">Gerät, Hersteller oder Modell</label>
+              <input id="f-geraet" name="geraet" type="text" maxlength="200" autocomplete="off" placeholder="falls bekannt" />
+            </div>
+            <div class="field">
+              <label for="f-masse">Ungefähre Größe</label>
+              <input id="f-masse" name="masse" type="text" maxlength="200" autocomplete="off" placeholder="z. B. 60 × 20 × 15 mm" />
+            </div>
+          </div>
+          <div class="field narrow">
+            <label for="f-stueck">Stückzahl</label>
+            <div class="stepper">
+              <button type="button" data-dec aria-label="Eins weniger"><Icon name="minus" size={18} /></button>
+              <input id="f-stueck" name="stueckzahl" type="number" min="1" max="100000" value="1" inputmode="numeric" />
+              <button type="button" data-inc aria-label="Eins mehr"><Icon name="plus" size={18} /></button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="2">
+          <legend><span class="mono">Schritt 3 von 4</span>Der Einsatz</legend>
+          <div class="field">
+            <span class="lbl" id="l-einsatz">Was muss das Teil aushalten? Mehrfachauswahl möglich.</span>
+            <div class="uses" role="group" aria-labelledby="l-einsatz">
+              {einsatz.map((e) => <label class="use"><input type="checkbox" name="einsatz[]" value={e.id} /><span>{e.label}</span></label>)}
+            </div>
+            <p class="hint" data-mat-hint>Daraus ergibt sich das Material. Wenn Sie unsicher sind, lassen Sie es einfach leer.</p>
+          </div>
+          <div class="field">
+            <label for="f-termin">Bis wann brauchen Sie es?</label>
+            <input id="f-termin" name="termin" type="text" maxlength="200" autocomplete="off" placeholder="z. B. kein Zeitdruck, oder bis Ende des Monats" />
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="3">
+          <legend><span class="mono">Schritt 4 von 4</span>Kontakt</legend>
+          <div class="two">
+            <div class="field">
+              <label for="f-name">Name <em>Pflicht</em></label>
+              <input id="f-name" name="name" type="text" maxlength="120" autocomplete="name" required />
+              <p class="err" data-err="name" hidden>Bitte geben Sie Ihren Namen an.</p>
+            </div>
+            <div class="field">
+              <label for="f-email">E-Mail <em>Pflicht</em></label>
+              <input id="f-email" name="email" type="email" maxlength="200" autocomplete="email" required inputmode="email" />
+              <p class="err" data-err="email" hidden>Bitte prüfen Sie Ihre E-Mail-Adresse.</p>
+            </div>
+            <div class="field">
+              <label for="f-telefon">Telefon</label>
+              <input id="f-telefon" name="telefon" type="tel" maxlength="40" autocomplete="tel" />
+            </div>
+            <div class="field">
+              <label for="f-ort">Ort oder Stadtteil</label>
+              <input id="f-ort" name="ort" type="text" maxlength="120" autocomplete="address-level2" placeholder="z. B. Augsburg-Pfersee" />
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-rueck">Wie soll ich antworten?</span>
+            <div class="pills" role="radiogroup" aria-labelledby="l-rueck">
+              <label class="pill"><input type="radio" name="rueckweg" value="email" checked /><span>Per E-Mail</span></label>
+              <label class="pill"><input type="radio" name="rueckweg" value="telefon" /><span>Per Telefon</span></label>
+            </div>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Website nicht ausfüllen</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="t" value="" data-t />
+          <p class="privacy">Ihre Angaben verwende ich nur, um Ihre Anfrage zu beantworten. Mehr dazu in der <a href={u('/datenschutz')}>Datenschutzerklärung</a>.</p>
+        </fieldset>
+
+        <div class="nav">
+          <button type="button" class="btn btn-ghost" data-back hidden><Icon name="arrow" class="flip" /> Zurück</button>
+          <button type="button" class="btn btn-primary" data-next hidden>Weiter <Icon name="arrow" /></button>
+          <button type="submit" class="btn btn-primary" data-submit>Anfrage senden <Icon name="arrow" /></button>
+        </div>
+        <div class="status" role="status" aria-live="polite" data-status hidden></div>
+      </form>
+
+      <aside class="side">
+        <div class="ticket" data-ticket aria-hidden="true">
+          <div class="tk-head mono"><span>Auftragszettel</span><span data-tk-nr>Nr. 0001</span></div>
+          <dl>
+            <div><dt class="mono">Thema</dt><dd data-tk="kategorie">noch offen</dd></div>
+            <div><dt class="mono">Teil</dt><dd data-tk="beschreibung">noch offen</dd></div>
+            <div><dt class="mono">Original</dt><dd data-tk="original">noch offen</dd></div>
+            <div><dt class="mono">Stück</dt><dd data-tk="stueckzahl">1</dd></div>
+            <div><dt class="mono">Einsatz</dt><dd data-tk="einsatz">noch offen</dd></div>
+            <div><dt class="mono">Von</dt><dd data-tk="name">noch offen</dd></div>
+          </dl>
+          <div class="tk-foot mono">Zirbelwerk · Augsburg</div>
+        </div>
+        <div class="box">
+          <p class="eyebrow">Lieber direkt?</p>
+          <p><a class="mail" href={`mailto:${site.email}`}><Icon name="mail" size={18} /> {site.email}</a></p>
+          {site.telefon ? <p><a class="mail" href={`tel:${site.telefon.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> {site.telefon}</a></p> : <p><Icon name="phone" size={18} /> <Ph>Telefon</Ph></p>}
+          <p class="muted small">Antwort in der Regel innerhalb von <Ph>Antwortzeit</Ph>.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ahero { padding-bottom: 24px; }
+  .top { display: grid; gap: 20px; }
+  @media (min-width: 960px) { .top { grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: end; } }
+  h1 { font-size: var(--fs-5); margin: 0; max-width: 13ch; }
+  .form-sec { padding-top: 24px; }
+  .cols { display: grid; gap: 40px; }
+  @media (min-width: 1040px) { .cols { grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; } .side { position: sticky; top: 96px; } }
+  .af { display: grid; gap: 28px; }
+  .progress { list-style: none; margin: 0; padding: 0; display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .af[data-ready] .progress { display: grid; }
+  .progress li { position: relative; padding-top: 14px; font-size: .84rem; color: var(--muted); }
+  .progress li::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .progress li::after { content: ''; position: absolute; inset: 0 0 auto; height: 5px; border-radius: 99px; background: var(--leaf); transform: scaleX(0); transform-origin: left; transition: transform 300ms var(--ease-out); }
+  .progress li.done::after, .progress li.on::after { transform: none; }
+  .progress li.on { color: var(--ink); }
+  .progress span { display: block; font-size: .62rem; }
+  .progress b { display: block; font-weight: 700; }
+  @media (max-width: 600px) { .progress b { display: none; } }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 20px; }
+  legend { font-size: var(--fs-3); font-weight: 800; font-stretch: 115%; line-height: 1.1; margin-bottom: 18px; padding: 0; }
+  legend .mono { display: block; font-size: .66rem; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+  .af[data-ready] .step:not(.on) { display: none; }
+  .af[data-ready] .step.on { animation: anfrage-step-in 260ms var(--ease-out); }
+  @keyframes anfrage-step-in { from { opacity: 0; transform: translateX(18px); } }
+  .cats { display: grid; gap: 10px; }
+  @media (min-width: 620px) { .cats { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1200px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+  .cat { position: relative; cursor: pointer; }
+  .cat input, .pill input, .use input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .cat-in {
+    display: grid; gap: 4px; height: 100%; padding: 18px; border-radius: 16px; border: 1.5px solid var(--hair); background: var(--surface);
+    transition: border-color var(--fast), background-color var(--fast), transform var(--fast);
+  }
+  .cat-in :global(svg) { color: var(--green-text); margin-bottom: 6px; }
+  .cat-in b { font-stretch: 110%; }
+  .cat-in small { color: var(--muted); font-size: .86rem; }
+  .cat:hover .cat-in { border-color: var(--ink); }
+  .cat input:checked + .cat-in { border-color: var(--leaf); background: color-mix(in srgb, var(--leaf) 10%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 30%, transparent); }
+  .cat input:focus-visible + .cat-in, .pill input:focus-visible + span, .use input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+  .field { display: grid; gap: 8px; }
+  .field label, .lbl { font-weight: 700; }
+  .field em { font-style: normal; font-size: .7rem; font-family: var(--font-mono), monospace; color: var(--muted); font-weight: 500; margin-left: 6px; }
+  input[type='text'], input[type='email'], input[type='tel'], input[type='number'], textarea {
+    width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; min-height: 50px;
+    transition: border-color var(--fast), box-shadow var(--fast);
+  }
+  textarea { resize: vertical; min-height: 150px; line-height: 1.5; }
+  input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 30%, transparent); }
+  [aria-invalid='true'] { border-color: var(--red) !important; }
+  ::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+  .hint { margin: 0; font-size: .86rem; color: var(--muted); }
+  .err { margin: 0; font-size: .9rem; color: var(--red-text); font-weight: 600; }
+  .two { display: grid; gap: 20px; }
+  @media (min-width: 700px) { .two { grid-template-columns: 1fr 1fr; } }
+  .narrow { max-width: 260px; }
+  .pills, .uses { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill, .use { position: relative; cursor: pointer; }
+  .pill span, .use span { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 99px; border: 1.5px solid var(--hair); background: var(--surface); font-weight: 600; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
+  .use span::before { content: ''; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--line); transition: background-color var(--fast); }
+  .pill:hover span, .use:hover span { border-color: var(--ink); }
+  .pill input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .use input:checked + span { border-color: var(--leaf); background: color-mix(in srgb, var(--leaf) 12%, var(--surface)); }
+  .use input:checked + span::before { background: var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat; border-color: var(--leaf); }
+  .stepper { display: grid; grid-template-columns: 50px 1fr 50px; gap: 6px; }
+  .stepper button { border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+  .stepper button:hover { border-color: var(--ink); }
+  .stepper input { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .privacy { margin: 0; font-size: .88rem; color: var(--muted); }
+  .privacy a { color: var(--green-text); font-weight: 600; }
+  .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  .nav :global(.flip) { transform: scaleX(-1); }
+  .nav [data-next], .nav [data-submit] { margin-left: auto; }
+  .status { padding: 20px 22px; border-radius: 16px; border: 1px solid var(--hair); background: var(--surface); }
+  .status :global(h2) { margin: 0 0 6px; font-size: var(--fs-3); }
+  .status :global(p) { margin: 0; }
+  .status.ok { border-color: var(--leaf); background: color-mix(in srgb, var(--leaf) 10%, var(--surface)); }
+  .status.bad { border-color: var(--red); }
+  .side { display: grid; gap: 16px; }
+  .ticket {
+    position: relative; padding: 22px 22px 18px; border-radius: 6px; background: #FBF8F1; color: #1E2124; box-shadow: 0 30px 50px -30px rgb(0 0 0 / .45);
+    transform: rotate(1.2deg); background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgb(46 139 71 / .12) 27px 28px);
+  }
+  :global(html:not(.js)) .ticket { display: none; }
+  .ticket::before, .ticket::after { content: ''; position: absolute; left: 0; right: 0; height: 10px; background: radial-gradient(circle at 5px -1px, transparent 6px, #FBF8F1 6.5px) 0 0 / 14px 10px repeat-x; }
+  .ticket::before { top: -9px; transform: rotate(180deg); }
+  .ticket::after { bottom: -9px; }
+  .tk-head { display: flex; justify-content: space-between; font-size: .66rem; padding-bottom: 12px; border-bottom: 2px dashed rgb(0 0 0 / .25); color: #3A3F44; }
+  .ticket dl { margin: 10px 0 0; display: grid; gap: 0; }
+  .ticket dl div { display: grid; grid-template-columns: 5.6em 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgb(0 0 0 / .08); }
+  .ticket dt { font-size: .6rem; color: #5A6066; padding-top: .3em; }
+  .ticket dd { margin: 0; font-weight: 700; font-size: .92rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ticket dd.set { animation: anfrage-stamp 260ms var(--ease-out); }
+  @keyframes anfrage-stamp { from { color: #2E8B47; transform: translateY(-3px); } }
+  .tk-foot { margin-top: 12px; font-size: .6rem; text-align: right; color: #5A6066; letter-spacing: .12em; }
+  .box { padding: 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--hair); }
+  .box p { margin: 0 0 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .box .eyebrow { margin-bottom: 12px; }
+  .mail { font-weight: 700; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+  .small { font-size: .86rem; }
+</style>

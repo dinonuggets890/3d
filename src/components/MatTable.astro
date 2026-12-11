@@ -1,0 +1,115 @@
+---
+/** Vergleichstabelle. Filter funktionieren ohne JavaScript (Radio-Buttons und :has). */
+import { ACHSEN, span, wort, type Stufe } from '../lib/material';
+import { u } from '../lib/url';
+import type { Material } from '../lib/content';
+interface Props { mats: Material[] }
+const { mats } = Astro.props;
+const filter = [
+  { id: 'alle', label: 'Alle' },
+  { id: 'aussen', label: 'Für draußen' },
+  { id: 'hitze', label: 'Hält Wärme aus' },
+  { id: 'flexibel', label: 'Flexibel' },
+  { id: 'fest', label: 'Besonders fest' },
+];
+const dots = (v: Stufe) => {
+  const [lo, hi] = span(v);
+  return [1, 2, 3].map((i) => (v === null ? 'q' : i <= lo ? 'on' : i <= hi ? 'mid' : 'off'));
+};
+---
+<div class="mt">
+  <div class="filters" role="radiogroup" aria-label="Materialien filtern">
+    {filter.map((f, i) => (
+      <label class="fchip">
+        <input type="radio" name="mt-filter" value={f.id} id={`mt-${f.id}`} checked={i === 0} />
+        <span>{f.label}</span>
+      </label>
+    ))}
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="sr-only">Materialien im Vergleich, Stufen niedrig, mittel und hoch</caption>
+      <thead>
+        <tr>
+          <th scope="col">Material</th>
+          {ACHSEN.map((a) => <th scope="col">{a.label}</th>)}
+          <th scope="col">Aufwand</th>
+          <th scope="col">Preis</th>
+        </tr>
+      </thead>
+      <tbody>
+        {mats.map((m) => (
+          <tr class:list={m.filter.map((f) => `f-${f}`)} data-id={m.id}>
+            <th scope="row">
+              <a href={`#${m.id}`}><i class="sw" style={`--c:${m.farbe}`}></i><b>{m.name}</b></a>
+              <small>{m.kurz}</small>
+            </th>
+            {ACHSEN.map((a) => {
+              const v = m.werte[a.key] as Stufe;
+              return (
+                <td data-label={a.label}>
+                  <span class="dots" aria-hidden="true">{dots(v).map((d) => <i class={d}></i>)}</span>
+                  <span class="w">{wort(v)}</span>
+                </td>
+              );
+            })}
+            <td data-label="Aufwand"><span class="tag">{m.aufwand}</span></td>
+            <td data-label="Preis"><span class="tag">{m.preis}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="legend mono"><span><i class="on"></i> sicher</span><span><i class="mid"></i> je nach Sorte</span><span><i class="q"></i> hängt vom Grundmaterial ab</span></p>
+</div>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .fchip { position: relative; cursor: pointer; }
+  .fchip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .fchip span { display: inline-flex; min-height: 44px; align-items: center; padding: 10px 16px; border-radius: 99px; border: 1.5px solid var(--hair); background: var(--surface); font-weight: 650; transition: background-color var(--fast), color var(--fast), border-color var(--fast); }
+  .fchip:hover span { border-color: var(--ink); }
+  .fchip input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .fchip input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+  .mt:has(#mt-aussen:checked) tbody tr:not(.f-aussen),
+  .mt:has(#mt-hitze:checked) tbody tr:not(.f-hitze),
+  .mt:has(#mt-flexibel:checked) tbody tr:not(.f-flexibel),
+  .mt:has(#mt-fest:checked) tbody tr:not(.f-fest) { display: none; }
+  table { width: 100%; border-collapse: collapse; min-width: 980px; }
+  th, td { padding: 14px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--hair); }
+  thead th { font-family: var(--font-mono), monospace; font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tbody th { min-width: 230px; font-family: var(--font-sans), sans-serif; text-transform: none; letter-spacing: normal; font-size: 1rem; color: var(--ink); font-weight: 400; }
+  tbody th a { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 1.1rem; font-stretch: 112%; }
+  tbody th a:hover b { text-decoration: underline; }
+  tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: .82rem; margin-top: 4px; max-width: 30ch; }
+  .sw { width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); flex: none; }
+  tbody tr { transition: background-color var(--fast); }
+  tbody tr:hover { background: color-mix(in srgb, var(--leaf) 6%, transparent); }
+  tbody tr:target, tbody tr.hl { background: color-mix(in srgb, var(--brass) 14%, transparent); }
+  .dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .dots i, .legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid var(--leaf); }
+  .dots .on, .legend .on { background: var(--leaf); }
+  .dots .mid, .legend .mid { background: color-mix(in srgb, var(--leaf) 35%, transparent); border-style: dashed; }
+  .dots .off { border-color: var(--hair); }
+  .dots .q, .legend .q { border-style: dotted; border-color: var(--muted); }
+  .w { display: block; font-size: .74rem; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+  .tag { display: inline-block; padding: 4px 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--hair); font-size: .8rem; font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .64rem; color: var(--muted); margin: 14px 0 0; }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+  /* Mobil: Zeilen werden zu Karten */
+  @media (max-width: 860px) {
+    .table-wrap { border: 0; background: none; overflow: visible; }
+    table { min-width: 0; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table, tbody, tr, th, td { display: block; }
+    tbody { display: grid; gap: 12px; }
+    tbody tr { border: 1px solid var(--hair); border-radius: var(--radius); background: var(--surface); padding: 6px 16px 14px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+    .mt:has(#mt-aussen:checked) tbody tr:not(.f-aussen),
+    .mt:has(#mt-hitze:checked) tbody tr:not(.f-hitze),
+    .mt:has(#mt-flexibel:checked) tbody tr:not(.f-flexibel),
+    .mt:has(#mt-fest:checked) tbody tr:not(.f-fest) { display: none; }
+    tbody th { grid-column: 1 / -1; min-width: 0; padding: 12px 0; }
+    td { padding: 10px 0; border-bottom: 1px dashed var(--hair); }
+    td::before { content: attr(data-label); display: block; font-family: var(--font-mono), monospace; font-size: .6rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+  }
+</style>

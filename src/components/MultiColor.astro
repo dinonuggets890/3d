@@ -1,0 +1,118 @@
+---
+/** Mehrfarbdruck: Farben je Bereich wählen, Werkzeugwechsel zählen, Druck abspielen. */
+import Icon from './Icon.astro';
+import { signet } from '../lib/zirbel';
+
+const g = signet();
+const topLayer = Math.max(...g.pills.map((p) => p.layer));
+type Item = { k: number; layer: number; x: number; w: number; y: number; h: number; region: 'cone' | 'cap' | 'accent'; circle?: boolean };
+const roh: Omit<Item, 'k'>[] = [
+  ...g.pills.map((p) => ({ layer: p.layer, x: p.x, w: p.w, y: p.y, h: p.h, region: (p.kind === 'cap' ? 'cap' : p.layer >= topLayer - 1 ? 'accent' : 'cone') as Item['region'] })),
+  ...g.volutes.map((v) => ({ layer: v.layer, x: v.cx - v.r, w: v.r * 2, y: v.cy - v.r, h: v.r * 2, region: 'accent' as const, circle: true })),
+];
+// Druckreihenfolge: Schicht für Schicht, Richtung wechselt je Schicht
+const items: Item[] = roh
+  .sort((a, b) => a.layer - b.layer || (a.layer % 2 === 0 ? a.x - b.x : b.x - a.x))
+  .map((it, k) => ({ ...it, k }));
+const farben = [
+  { id: 'gruen', name: 'Waldgrün', c: '#2E8B47' },
+  { id: 'gold', name: 'Messing', c: '#D9A93A' },
+  { id: 'rot', name: 'Signalrot', c: '#C8371F' },
+  { id: 'anthrazit', name: 'Anthrazit', c: '#33383D' },
+  { id: 'weiss', name: 'Weiß', c: '#F1EFEA' },
+  { id: 'blau', name: 'Himmelblau', c: '#2F6DB5' },
+];
+const bereiche = [
+  { id: 'cone', name: 'Zapfen', start: 'gruen' },
+  { id: 'cap', name: 'Kapitell', start: 'gold' },
+  { id: 'accent', name: 'Spitze und Voluten', start: 'rot' },
+] as const;
+const cOf = (id: string) => farben.find((f) => f.id === id)!.c;
+const style = bereiche.map((b) => `--c-${b.id}:${cOf(b.start)}`).join(';');
+---
+<div class="mc" data-island="multicolor" style={style}>
+  <div class="stage">
+    <svg viewBox="6 -6 52 72" role="img" aria-label="Das Zirbelwerk-Signet als Mehrfarbdruck, Schicht für Schicht" data-svg>
+      <rect x="10" y="61.2" width="44" height="2.4" rx="1.2" class="bed" />
+      <g data-items>
+        {items.map((it) => it.circle
+          ? <circle data-k={it.k} data-r={it.region} cx={it.x + it.w / 2} cy={it.y + it.h / 2} r={it.w / 2} class="it" />
+          : <rect data-k={it.k} data-r={it.region} data-dir={it.layer % 2 === 0 ? 'l' : 'r'} x={it.x} y={it.y} width={it.w} height={it.h} rx={it.h / 2} class="it" />)}
+      </g>
+      <g class="noz" data-noz><rect x="-2.2" y="-6.4" width="4.4" height="3.6" rx=".6" class="nb" /><path d="M-1.2 -2.8h2.4L0 -.6z" class="nt" data-tip /></g>
+    </svg>
+    <div class="dock" aria-hidden="true" data-dock></div>
+  </div>
+  <div class="ctrl">
+    {bereiche.map((b) => (
+      <fieldset>
+        <legend class="mono">{b.name}</legend>
+        <div class="sw">
+          {farben.map((f) => (
+            <label title={f.name}>
+              <input type="radio" name={`mc-${b.id}`} value={f.c} data-region={b.id} checked={f.id === b.start} />
+              <i style={`--sw:${f.c}`}></i><span class="sr-only">{f.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <dl class="res">
+      <div><dt class="mono">Farben im Druck</dt><dd data-colors>3</dd></div>
+      <div><dt class="mono">Werkzeugwechsel</dt><dd data-swaps>0</dd></div>
+    </dl>
+    <div class="row">
+      <button type="button" class="btn btn-primary btn-small" data-run><Icon name="play" size={16} /> Drucken</button>
+    </div>
+    <p class="note">Jeder Farbwechsel ist ein Werkzeugwechsel, den der P3C automatisch erledigt. Die Zahl oben zählt die Wechsel genau für dieses Modell: Je öfter die Farbe innerhalb einer Schicht springt, desto mehr Wechsel.</p>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+</div>
+
+<style>
+  .mc { display: grid; gap: 22px; }
+  @media (min-width: 900px) { .mc { grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; } }
+  .stage {
+    position: relative; border-radius: 20px; border: 1px solid var(--hair); padding: 18px 18px 74px; min-height: 360px; display: grid; place-items: center;
+    background: radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--brass) 14%, transparent), transparent 70%), var(--bg);
+  }
+  svg { width: min(100%, 360px); height: auto; overflow: visible; }
+  .bed { fill: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .it { transition: fill 200ms; transform-box: fill-box; }
+  .it[data-r='cone'] { fill: var(--c-cone); }
+  .it[data-r='cap'] { fill: var(--c-cap); }
+  .it[data-r='accent'] { fill: var(--c-accent); }
+  .it { stroke: rgb(0 0 0 / .18); stroke-width: .25; }
+  .mc[data-printing] .it { transform: scaleX(0); opacity: 0; }
+  .mc[data-printing] .it[data-dir='l'] { transform-origin: 0 50%; }
+  .mc[data-printing] .it[data-dir='r'] { transform-origin: 100% 50%; }
+  .mc[data-printing] circle.it { transform-origin: 50% 50%; }
+  .mc[data-printing] .it.on { transform: none; opacity: 1; transition: transform 70ms linear, opacity 40ms; }
+  .noz { opacity: 0; transition: opacity 200ms, transform 70ms linear; }
+  .mc[data-printing] .noz { opacity: 1; }
+  .nb { fill: #6E7479; }
+  .nt { fill: var(--tool, var(--hot)); }
+  .dock { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; gap: 8px; justify-content: center; }
+  .dock :global(span) {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; font: 600 .7rem var(--font-mono), monospace;
+    background: var(--surface); border: 1.5px solid var(--hair); transition: border-color 150ms, transform 150ms;
+  }
+  .dock :global(span i) { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); }
+  .dock :global(span.on) { border-color: var(--ink); transform: translateY(-3px); }
+  .ctrl { display: grid; gap: 16px; padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--hair); }
+  :global(html:not(.js)) .ctrl fieldset, :global(html:not(.js)) .ctrl .row { display: none; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-size: .68rem; color: var(--muted); margin-bottom: 8px; }
+  .sw { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw label { position: relative; cursor: pointer; }
+  .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .sw i { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2); transition: transform var(--fast); }
+  .sw input:checked + i { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2), 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+  .sw input:focus-visible + i { outline: 3px solid var(--red); outline-offset: 4px; }
+  .sw label:hover i { transform: scale(1.08); }
+  .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .res div { padding: 14px 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--hair); }
+  .res dt { font-size: .62rem; color: var(--muted); }
+  .res dd { margin: 4px 0 0; font-size: 2rem; font-weight: 800; font-stretch: 118%; line-height: 1; font-variant-numeric: tabular-nums; }
+  .note { margin: 0; font-size: .88rem; color: var(--muted); }
+</style>

@@ -1,0 +1,100 @@
+---
+import { materialien } from '../lib/content';
+import Icon from './Icon.astro';
+import MatTexture from './MatTexture.astro';
+import { ACHSEN, span, radarPoints } from '../lib/material';
+import { u } from '../lib/url';
+const mats = await materialien();
+const data = mats.map((m) => ({
+  id: m.id, name: m.name, lang: m.langname, kurz: m.kurz,
+  lo: ACHSEN.map((a) => span(m.werte[a.key])[0]),
+  hi: ACHSEN.map((a) => span(m.werte[a.key])[1]),
+  pro: m.vorteile.slice(0, 2), con: m.nachteile.slice(0, 2), farbe: m.farbe,
+}));
+const first = data[0];
+const axisLabel = (i: number) => {
+  const a = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+  return { x: 150 + Math.cos(a) * 128, y: 150 + Math.sin(a) * 128 + 4, anchor: Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end' };
+};
+---
+<section class="section" id="material" aria-labelledby="mr-h">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Material</p>
+        <h2 id="mr-h" class="print">Das Material entscheidet, ob ein Teil hält.</h2>
+      </div>
+      <p class="lead">Acht Materialien, acht Charaktere. Wählen Sie eine Spule und sehen Sie, wo das Material glänzt und wo es an Grenzen kommt.</p>
+    </div>
+    <div class="radar" data-island="radar" data-mats={JSON.stringify(data)}>
+      <div class="spools" role="group" aria-label="Material wählen">
+        {data.map((m, i) => (
+          <button type="button" class="spool" data-m={m.id} aria-pressed={String(i === 0)} style={`--c:${m.farbe}`}>
+            <span class="reel" aria-hidden="true"><MatTexture textur={mats[i].textur} farbe={m.farbe} class="wind" /></span>
+            <span class="nm">{m.name}</span>
+          </button>
+        ))}
+      </div>
+      <div class="chart">
+        <svg viewBox="0 0 300 300" role="img" aria-labelledby="mr-desc">
+          <desc id="mr-desc" data-desc>{`${first.name}: ${ACHSEN.map((a, i) => `${a.label} ${first.lo[i]}${first.hi[i] !== first.lo[i] ? ' bis ' + first.hi[i] : ''} von 3`).join(', ')}`}</desc>
+          {[1, 2, 3].map((v) => <polygon class="ring" points={radarPoints([v, v, v, v, v, v])} />)}
+          {ACHSEN.map((_, i) => { const p = radarPoints([3, 3, 3, 3, 3, 3]).split(' ')[i].split(','); return <line class="ax" x1="150" y1="150" x2={p[0]} y2={p[1]} />; })}
+          <polygon class="hi" points={radarPoints(first.hi)} data-hi />
+          <polygon class="lo" points={radarPoints(first.lo)} data-lo />
+          {ACHSEN.map((a, i) => { const l = axisLabel(i); return <text x={l.x} y={l.y} text-anchor={l.anchor}>{a.label}</text>; })}
+        </svg>
+        <p class="legend mono"><i class="l1"></i> sicher <i class="l2"></i> je nach Sorte oder Grundmaterial</p>
+      </div>
+      <div class="info" aria-live="polite">
+        <h3><span data-name>{first.name}</span> <small class="muted" data-lang>{first.lang}</small></h3>
+        <p data-kurz>{first.kurz}</p>
+        <div class="pc">
+          <div><p class="mono plus">Stärken</p><ul data-pro>{first.pro.map((t) => <li>{t}</li>)}</ul></div>
+          <div><p class="mono minus">Schwächen</p><ul data-con>{first.con.map((t) => <li>{t}</li>)}</ul></div>
+        </div>
+        <a class="link-arrow" href={u('/materialien')}>Alle Materialien im Vergleich <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .radar { display: grid; gap: 28px; align-items: center; }
+  @media (min-width: 1000px) { .radar { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 56px; } .spools { grid-column: 1 / -1; } }
+  .spools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (min-width: 720px) { .spools { grid-template-columns: repeat(8, 1fr); } }
+  .spool {
+    display: grid; justify-items: center; gap: 8px; padding: 12px 6px 10px; border-radius: 16px; border: 1.5px solid var(--hair);
+    background: var(--surface); transition: transform 200ms var(--ease-out), border-color 200ms, box-shadow 200ms;
+  }
+  .spool:hover { transform: translateY(-3px); }
+  .spool[aria-pressed='true'] { border-color: var(--leaf); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--leaf) 70%, transparent); }
+  .reel { position: relative; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #3a3f44; box-shadow: inset 0 0 0 4px #555b61; }
+  .reel::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px #555b61; }
+  .reel :global(.wind) { width: 46px; height: 46px; border-radius: 50%; }
+  .spool[aria-pressed='true'] .reel { animation: materialra-unspool 1.4s var(--ease-out); }
+  @keyframes materialra-unspool { from { rotate: -200deg; } }
+  .nm { font-weight: 700; font-size: .86rem; font-stretch: 110%; }
+  .chart svg { width: 100%; max-width: 420px; margin-inline: auto; overflow: visible; }
+  .ring { fill: none; stroke: var(--hair); }
+  .ax { stroke: var(--hair); }
+  .hi { fill: color-mix(in srgb, var(--leaf) 16%, transparent); stroke: var(--leaf); stroke-dasharray: 4 3; stroke-width: 1.2; }
+  .lo { fill: color-mix(in srgb, var(--leaf) 42%, transparent); stroke: var(--leaf); stroke-width: 2; }
+  text { font: 600 11px var(--font-mono), monospace; fill: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .legend { display: flex; justify-content: center; gap: 8px; align-items: center; font-size: .64rem; color: var(--muted); margin: 8px 0 0; }
+  .legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+  .l1 { background: color-mix(in srgb, var(--leaf) 42%, transparent); border: 2px solid var(--leaf); }
+  .l2 { background: color-mix(in srgb, var(--leaf) 16%, transparent); border: 1.5px dashed var(--leaf); }
+  .info h3 { font-size: var(--fs-3); margin-bottom: .2em; }
+  .info h3 small { font-size: .9rem; font-weight: 500; font-stretch: 100%; display: block; margin-top: 6px; }
+  .pc { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin: 18px 0 22px; }
+  @media (max-width: 520px) { .pc { grid-template-columns: 1fr; } }
+  .pc ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .pc li { padding-left: 22px; position: relative; font-size: .95rem; }
+  .pc li::before { position: absolute; left: 0; top: 0; font-weight: 800; }
+  [data-pro] li::before { content: '+'; color: var(--green-text); }
+  [data-con] li::before { content: '−'; color: var(--red-text); }
+  .plus { color: var(--green-text); margin-bottom: 8px; }
+  .minus { color: var(--red-text); margin-bottom: 8px; }
+</style>

@@ -1,0 +1,61 @@
+---
+/** Animierte Drucker-Illustration. variante: p1s | p3c | scanner */
+interface Props { variante: 'p1s' | 'p3c' | 'scanner' }
+const { variante } = Astro.props;
+---
+<svg class:list={['pr', `pr-${variante}`]} viewBox="0 0 200 170" aria-hidden="true">
+  {variante !== 'scanner' ? (
+    <g>
+      <rect class="frame" x="20" y="10" width="160" height="150" rx="10" />
+      <rect class="glass" x="32" y="26" width="136" height="112" rx="4" />
+      <g class="gantry">
+        <rect class="rail" x="36" y="40" width="128" height="5" rx="2" />
+        <g class="head"><rect x="-11" y="-8" width="22" height="18" rx="3" class="hb" /><path d="M-3 10h6l-3 5z" class="tip" /><circle cx="0" cy="17" r="2.4" class="hot" /></g>
+      </g>
+      <g class="bed"><rect x="44" y="120" width="112" height="6" rx="2" class="plate" />
+        <rect class="part" x="84" y="104" width="32" height="16" rx="2" />
+      </g>
+      {variante === 'p3c' && (
+        <g class="dock">{[0, 1, 2, 3].map((i) => <rect x={146} y={52 + i * 16} width="14" height="12" rx="2" class:list={['tool', `t${i}`]} />)}</g>
+      )}
+      <rect class="foot" x="34" y="160" width="20" height="6" rx="2" /><rect class="foot" x="146" y="160" width="20" height="6" rx="2" />
+    </g>
+  ) : (
+    <g>
+      <ellipse class="turn" cx="100" cy="140" rx="58" ry="12" />
+      <path class="obj" d="M78 138c0-26 6-58 22-58s22 32 22 58z" />
+      <g class="scanner"><rect x="142" y="40" width="40" height="22" rx="6" class="hb" /><circle cx="152" cy="51" r="4" class="lens" /><circle cx="172" cy="51" r="4" class="lens" /></g>
+      <path class="beam" d="M146 56L84 86L84 132L146 62Z" />
+      {Array.from({ length: 24 }, (_, i) => <circle class="pt" cx={80 + (i % 6) * 8} cy={92 + Math.floor(i / 6) * 11} r="1.3" style={`--k:${i}`} />)}
+    </g>
+  )}
+</svg>
+
+<style>
+  .pr { width: 100%; height: auto; }
+  .frame { fill: #2A2F33; stroke: #3E454B; stroke-width: 2; }
+  .glass { fill: rgb(124 203 126 / .08); stroke: rgb(255 255 255 / .1); }
+  .rail { fill: #50575D; }
+  .hb { fill: #6E7479; }
+  .tip { fill: #C9CDD1; }
+  .hot { fill: #FF6A3D; filter: drop-shadow(0 0 3px #FF6A3D); }
+  .plate { fill: #B98C2C; }
+  .part { fill: #2E8B47; transform-box: fill-box; transform-origin: 50% 100%; animation: printer-grow 6s steps(12, end) infinite; }
+  .foot { fill: #1C2023; }
+  .head { animation: printer-move 1.6s ease-in-out infinite alternate; }
+  .gantry { animation: printer-lift 6s steps(12, end) infinite; }
+  .tool { fill: #50575D; stroke: rgb(255 255 255 / .15); }
+  .t0 { fill: #2E8B47; } .t1 { fill: #D9A93A; } .t2 { fill: #C93A1C; } .t3 { fill: #ECE8E1; }
+  .pr-p3c .head .hb { animation: printer-swap 6s steps(1, end) infinite; }
+  @keyframes printer-move { from { transform: translate(84px, 46px); } to { transform: translate(116px, 46px); } }
+  @keyframes printer-lift { from { transform: translateY(58px); } to { transform: translateY(42px); } }
+  @keyframes printer-grow { 0% { transform: scaleY(0); } 85%, 100% { transform: scaleY(1); } }
+  @keyframes printer-swap { 0% { fill: #2E8B47; } 33% { fill: #D9A93A; } 66% { fill: #C93A1C; } }
+  .turn { fill: #2A2F33; stroke: #3E454B; }
+  .obj { fill: #9AA0A6; opacity: .35; }
+  .lens { fill: #1B1D1F; stroke: #7CCB7E; stroke-width: 1.4; }
+  .beam { fill: rgb(124 203 126 / .14); animation: printer-sweep 2.8s ease-in-out infinite alternate; transform-origin: 146px 59px; }
+  .pt { fill: #7CCB7E; opacity: 0; animation: printer-pt 2.8s linear infinite; animation-delay: calc(var(--k) * .1s); }
+  @keyframes printer-sweep { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+  @keyframes printer-pt { 20%, 70% { opacity: 1; } 100% { opacity: .2; } }
+</style>
