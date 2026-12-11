@@ -9,31 +9,34 @@ const store = {
 };
 
 // Farbschema: automatisch → hell → dunkel
-const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+const themeBtns = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
 const themeLabel = { '': 'automatisch', light: 'hell', dark: 'dunkel' } as Record<string, string>;
-const setThemeLabel = () => themeBtn?.setAttribute('aria-label', `Farbschema: ${themeLabel[d.dataset.theme ?? '']}. Wechseln`);
+const setThemeLabel = () =>
+  themeBtns.forEach((b) => b.setAttribute('aria-label', `Farbschema: ${themeLabel[d.dataset.theme ?? '']}. Wechseln`));
 setThemeLabel();
-themeBtn?.addEventListener('click', () => {
+themeBtns.forEach((b) => b.addEventListener('click', () => {
   const next = { '': 'light', light: 'dark', dark: '' }[d.dataset.theme ?? ''] ?? '';
   if (next) d.dataset.theme = next; else delete d.dataset.theme;
   store.set('zw-theme', next || null);
   setThemeLabel();
-});
+}));
 
 // Animationen anhalten (WCAG 2.2.2)
-const motionBtn = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+const motionBtns = document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]');
 const syncMotion = () => {
   const p = d.classList.contains('paused');
-  motionBtn?.setAttribute('aria-pressed', String(p));
-  motionBtn?.setAttribute('aria-label', p ? 'Animationen fortsetzen' : 'Animationen anhalten');
+  motionBtns.forEach((b) => {
+    b.setAttribute('aria-pressed', String(p));
+    b.setAttribute('aria-label', p ? 'Animationen fortsetzen' : 'Animationen anhalten');
+  });
 };
 syncMotion();
-motionBtn?.addEventListener('click', () => {
+motionBtns.forEach((b) => b.addEventListener('click', () => {
   d.classList.toggle('paused');
   store.set('zw-motion', d.classList.contains('paused') ? 'paused' : null);
   syncMotion();
   dispatchEvent(new Event('zw:motion'));
-});
+}));
 
 // Erscheinen ohne scroll-gesteuerte Animationen
 if (!CSS.supports('animation-timeline: view()')) {

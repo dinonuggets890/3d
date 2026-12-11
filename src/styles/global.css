@@ -218,7 +218,7 @@ button { cursor: pointer; }
 mark.ph, .ph {
   background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--brass) 26%, transparent) 0 6px, color-mix(in srgb, var(--brass) 12%, transparent) 6px 12px);
   color: inherit; border: 1.5px dashed var(--gold); border-radius: 6px; padding: 0 .3em;
-  font-family: var(--font-mono), monospace; font-size: .86em; font-stretch: 100%; white-space: normal;
+  font-family: var(--font-mono), monospace; font-size: .86em; font-stretch: 100%; white-space: normal; overflow-wrap: anywhere;
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
 

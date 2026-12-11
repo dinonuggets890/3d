@@ -12,7 +12,7 @@ export const preise = [
 export const lieferzeit = null as string | null;
 
 export const faktoren = [
-  { id: 'konstruktion', titel: 'Konstruktionsaufwand', stufen: ['Datei vorhanden', 'Anpassen', 'Neu konstruieren'], text: 'Den größten Unterschied macht die Konstruktion. Liegt ein fertiges Modell vor, fällt sie weg. Ein gebrochenes Teil mit Rastnasen und Passungen braucht mehr Zeit im CAD.' },
+  { id: 'konstruktion', titel: 'Konstruktionsaufwand', kurz: 'Konstruktion', stufen: ['Datei vorhanden', 'Anpassen', 'Neu konstruieren'], text: 'Den größten Unterschied macht die Konstruktion. Liegt ein fertiges Modell vor, fällt sie weg. Ein gebrochenes Teil mit Rastnasen und Passungen braucht mehr Zeit im CAD.' },
   { id: 'material', titel: 'Material', stufen: ['PLA, PETG', 'ABS, ASA, TPU', 'GF, CF, PA6-CF'], text: 'Technische und faserverstärkte Materialien kosten mehr und brauchen mehr Sorgfalt beim Druck, etwa Trocknung und verschleißfeste Düsen.' },
   { id: 'groesse', titel: 'Größe', stufen: ['Handgroß', 'Mittel', 'Über 256 mm, geteilt'], text: 'Größere Teile brauchen mehr Material und Druckzeit. Was nicht auf die Druckplatte passt, teile ich und verschraube oder verklebe es.' },
   { id: 'menge', titel: 'Stückzahl', stufen: ['Ein Stück', 'Einige', 'Kleinserie'], text: 'Konstruktion und Einrichtung fallen nur einmal an. Bei mehreren Stück verteilt sich das, der Preis pro Teil sinkt meist.' },

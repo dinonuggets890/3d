@@ -3,6 +3,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { leistungen, page } from '../config/pages';
 import { u } from '../lib/url';
+import { site } from '../config/site';
 import { getCollection } from 'astro:content';
 interface Props { path: string }
 const { path } = Astro.props;
@@ -15,7 +16,7 @@ const inLeistung = leistungen.some((l) => l.path === path);
 ---
 <header class="hdr">
   <div class="wrap bar">
-    <a href={u('/')} class="home" aria-label="Zur Startseite">
+    <a href={u('/')} class="home" aria-label={`${site.name}, zur Startseite`}>
       <Logo height={38} />
     </a>
     <nav class="main" aria-label="Hauptnavigation">
@@ -66,6 +67,14 @@ const inLeistung = leistungen.some((l) => l.path === path);
       {nav.map((n, i) => <li style={`--i:${i + 6}`}><a href={u(n.path)} aria-current={cur(n.path)}>{n.label}</a></li>)}
     </ul>
     <a class="btn btn-primary" href={u('/anfrage')}>Anfrage stellen <Icon name="arrow" /></a>
+    <div class="mnav-tools">
+      <button class="tool wide" data-theme-toggle type="button" aria-label="Farbschema: automatisch">
+        <Icon name="auto" class="i-auto" /><Icon name="sun" class="i-light" /><Icon name="moon" class="i-dark" /><span>Farbschema</span>
+      </button>
+      <button class="tool wide" data-motion-toggle type="button" aria-pressed="false" aria-label="Animationen anhalten">
+        <Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" /><span>Animationen</span>
+      </button>
+    </div>
   </nav>
 </header>
 
@@ -111,7 +120,10 @@ const inLeistung = leistungen.some((l) => l.path === path);
     .tools { margin-left: 8px; }
     .burger { display: none; }
   }
-  @media (max-width: 420px) { [data-motion-toggle] { display: none; } }
+  @media (max-width: 420px) { .tools [data-motion-toggle], .tools [data-theme-toggle] { display: none; } }
+  .mnav-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .tool.wide { width: auto; padding: 0 16px 0 12px; gap: 8px; display: inline-flex; align-items: center; font: inherit; font-size: .9rem; }
+  .tool.wide :global(svg) { grid-area: auto; }
 
   .mega {
     position: fixed; inset: 68px 0 auto 0; margin: 0; width: 100%; max-width: none; border: 0; padding: 0;

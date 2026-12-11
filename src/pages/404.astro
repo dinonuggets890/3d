@@ -9,30 +9,40 @@ import { u } from '../lib/url';
 function rng(seed: number) {
   return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
-function strang(seed: number, n: number, cx: number, cy: number, spread: number) {
+/** Ein Strang: wandert locker über das Bett und kringelt sich dabei wie Filament, das ins Leere läuft. */
+function strang(seed: number, loops: number, cx: number, cy: number, spread: number) {
   const r = rng(seed);
-  const pts: [number, number][] = [[240, 52]];
-  let x = cx, y = cy;
-  for (let i = 0; i < n; i++) {
-    const t = i / n;
-    x = cx + Math.sin(i * 0.9 + r() * 2) * spread * (0.5 + r()) + (r() - 0.5) * 30;
-    y = cy - 34 + t * 120 + Math.cos(i * 1.3 + r() * 2) * 34 * (0.4 + r());
-    pts.push([x, Math.min(y, 236)]);
+  const guide: [number, number][] = [];
+  for (let i = 0; i < 6; i++) guide.push([cx + (r() - 0.5) * spread * 2, cy - 60 + i * 26 + (r() - 0.5) * 24]);
+  const cr = (a: number, b: number, c: number, d: number, f: number) =>
+    0.5 * (2 * b + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f * f * f);
+  const pts: [number, number][] = [[240, 54], [238 + (r() - 0.5) * 20, 80]];
+  const per = 7;
+  const n = loops * per;
+  for (let s = 0; s <= n; s++) {
+    const t = (s / n) * (guide.length - 1);
+    const i = Math.min(guide.length - 2, Math.floor(t));
+    const f = t - i;
+    const g = (k: number) => guide[Math.max(0, Math.min(guide.length - 1, k))];
+    const gx = cr(g(i - 1)[0], g(i)[0], g(i + 1)[0], g(i + 2)[0], f);
+    const gy = cr(g(i - 1)[1], g(i)[1], g(i + 1)[1], g(i + 2)[1], f);
+    const rad = 9 + 9 * Math.abs(Math.sin(s * 0.17 + seed));
+    const ang = (s / per) * Math.PI * 2 * (seed % 2 ? 1 : -1);
+    pts.push([gx + Math.cos(ang) * rad, Math.min(238, gy + Math.sin(ang) * rad * 0.75)]);
   }
-  let d = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1];
-    const [x1, y1] = pts[i];
-    const mx = (x0 + x1) / 2 + (r() - 0.5) * 60;
-    const my = (y0 + y1) / 2 + (r() - 0.5) * 60;
-    d += ` Q${mx.toFixed(1)} ${my.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  // Catmull-Rom als kubische Bézierkurven: weich wie echtes Filament
+  const q = (v: number) => v.toFixed(1);
+  let d = `M${q(pts[0][0])} ${q(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    d += `C${q(p1[0] + (p2[0] - p0[0]) / 6)} ${q(p1[1] + (p2[1] - p0[1]) / 6)} ${q(p2[0] - (p3[0] - p1[0]) / 6)} ${q(p2[1] - (p3[1] - p1[1]) / 6)} ${q(p2[0])} ${q(p2[1])}`;
   }
   return d;
 }
 const straenge = [
-  { d: strang(7, 22, 236, 150, 96), c: 'a' },
-  { d: strang(19, 18, 250, 160, 120), c: 'b' },
-  { d: strang(42, 14, 222, 170, 80), c: 'c' },
+  { d: strang(7, 13, 236, 160, 92), c: 'a' },
+  { d: strang(18, 11, 252, 168, 118), c: 'b' },
+  { d: strang(41, 9, 226, 176, 74), c: 'c' },
 ];
 const ziele = (await leistungen()).map((l) => ({ name: l.data.kurz, path: `/${l.data.slug}` }));
 ---
@@ -112,7 +122,7 @@ const ziele = (await leistungen()).map((l) => ({ name: l.data.kurz, path: `/${l.
   .hd { fill: #4A5055; }
   .nz { fill: #D9A93A; }
   .led { fill: #FF6A3D; }
-  .str { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .str { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
   .s-a { stroke: #3FA35B; }
   .s-b { stroke: #2E8B47; opacity: .85; }
   .s-c { stroke: #57B872; opacity: .7; }

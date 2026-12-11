@@ -30,6 +30,8 @@ jobs:
       - run: npm ci
       - name: Website bauen (live)
         run: npm run build
+      - name: Seiten prüfen (h1, Titel, Strukturdaten, Links)
+        run: npm run check
       - name: Hochladen per SFTP
         env:
           HOST: ${{ secrets.STRATO_SFTP_HOST }}

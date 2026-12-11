@@ -26,7 +26,7 @@ const { titel = 'Vom kaputten Teil zum passenden Ersatz', id = 'ablauf' } = Astr
         {schritte.map((s, i) => (
           <li class="step" data-step={s.id} data-i={i}>
             <div class="card">
-              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="n" aria-hidden="true" data-n={String(i + 1).padStart(2, '0')}></span>
               <h3><Icon name={s.icon} size={26} /> {s.titel}</h3>
               <p>{s.text}</p>
             </div>
@@ -72,10 +72,11 @@ const { titel = 'Vom kaputten Teil zum passenden Ersatz', id = 'ablauf' } = Astr
   .step:last-child { min-height: 48vh; }
   .card {
     position: relative; padding: 26px 26px 22px; border-radius: 18px; background: rgb(255 255 255 / .03); border: 1px solid var(--hair);
-    transition: background-color 300ms, border-color 300ms, transform 300ms var(--ease-out); opacity: .55;
+    transition: background-color 300ms, border-color 300ms, transform 300ms var(--ease-out), opacity 300ms; opacity: .8;
   }
   .step.on .card { opacity: 1; background: rgb(255 255 255 / .06); border-color: color-mix(in srgb, var(--leaf) 60%, transparent); transform: translateX(6px); }
   :global(html:not(.js)) .card { opacity: 1; }
+  .n::before { content: attr(data-n); }
   .n { position: absolute; right: 18px; top: 8px; font-weight: 800; font-stretch: 125%; font-size: 3.4rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .22); }
   h3 { display: flex; gap: 12px; align-items: center; margin-bottom: .5em; }
   h3 :global(svg) { color: var(--green-band); flex: none; }

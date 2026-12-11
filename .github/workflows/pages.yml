@@ -34,6 +34,10 @@ jobs:
         env:
           ASTRO_BASE: /3d
           PUBLIC_PREVIEW: "1"
+      - name: Seiten prüfen (h1, Titel, Strukturdaten, Links)
+        run: npm run check
+        env:
+          ASTRO_BASE: /3d
       - name: Konzept neu erzeugen (prüft dabei alle Kontraste)
         run: python3 tools/design/build_concept.py
       - name: Seite zusammenstellen

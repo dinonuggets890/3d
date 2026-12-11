@@ -22,7 +22,7 @@ const { titel, path, label, stand, toc } = Astro.props;
 <style>
   h1 { font-size: clamp(2.2rem, 5vw, 4rem); margin: 0; }
   .stand { font-size: .66rem; color: var(--muted); margin: 10px 0 40px; }
-  .cols { display: grid; gap: 32px; }
+  .cols { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 980px) { .cols { grid-template-columns: 260px minmax(0, 1fr); gap: 64px; align-items: start; } .toc { position: sticky; top: 100px; } }
   .toc .mono { font-size: .62rem; color: var(--muted); margin: 0 0 10px; }
   .toc ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: .92rem; }

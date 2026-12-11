@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check:contrast": "python3 tools/design/contrast.py tools/design/palettes.json",
     "brand": "node scripts/brand.mjs",
-    "placeholders": "node scripts/placeholders.mjs"
+    "placeholders": "node scripts/placeholders.mjs",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "astro": "^7.5.0"

@@ -79,9 +79,9 @@ const ansichten = [
 
 <style>
   .lab { display: grid; gap: 18px; }
-  @media (min-width: 980px) { .lab { grid-template-columns: 1.45fr 1fr; gap: 28px; align-items: stretch; } }
+  @media (min-width: 980px) { .lab { grid-template-columns: 1.45fr 1fr; gap: 28px; align-items: stretch; } .view { min-height: 380px; aspect-ratio: 4 / 3.2; } }
   .view {
-    position: relative; min-height: 380px; aspect-ratio: 4 / 3.2; border-radius: 22px; overflow: hidden; border: 1px solid var(--hair);
+    position: relative; min-width: 0; aspect-ratio: 4 / 3.5; border-radius: 22px; overflow: hidden; border: 1px solid var(--hair);
     background:
       radial-gradient(60% 55% at 50% 42%, color-mix(in srgb, var(--leaf) 16%, transparent), transparent 70%),
       linear-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
