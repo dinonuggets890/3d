@@ -1,0 +1,58 @@
+{
+  "bereiche": [
+    {
+      "id": "laufband",
+      "aktiv": true,
+      "nav": "",
+      "inNav": false
+    },
+    {
+      "id": "leistungen",
+      "aktiv": true,
+      "nav": "Leistungen",
+      "inNav": true
+    },
+    {
+      "id": "material",
+      "aktiv": true,
+      "nav": "Material",
+      "inNav": true
+    },
+    {
+      "id": "berater",
+      "aktiv": true,
+      "nav": "Materialberater",
+      "inNav": false
+    },
+    {
+      "id": "projekte",
+      "aktiv": false,
+      "nav": "Projekte",
+      "inNav": true
+    },
+    {
+      "id": "stimmen",
+      "aktiv": false,
+      "nav": "Bewertungen",
+      "inNav": false
+    },
+    {
+      "id": "ueber-mich",
+      "aktiv": true,
+      "nav": "Über mich",
+      "inNav": true
+    },
+    {
+      "id": "faq",
+      "aktiv": true,
+      "nav": "FAQ",
+      "inNav": true
+    },
+    {
+      "id": "anfrage",
+      "aktiv": true,
+      "nav": "Anfrage",
+      "inNav": false
+    }
+  ]
+}

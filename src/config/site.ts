@@ -1,44 +1,59 @@
 /**
- * Zentrale Angaben. Felder mit null sind noch offen und erscheinen in Impressum
- * und Datenschutz als markierter Platzhalter [TODO]. Siehe docs/platzhalter.md.
+ * Zentrale Angaben. Die Inhalte stehen in inhalte/*.json und werden im Editor
+ * gepflegt (npm run editor). Hier werden sie nur in eine feste Form gebracht.
+ * Leere Felder gelten als "nicht gesetzt" und erscheinen in Impressum und
+ * Datenschutz als markierter Platzhalter [TODO]. Siehe docs/platzhalter.md.
  */
+import allgemein from '../../inhalte/allgemein.json' with { type: 'json' };
+import recht from '../../inhalte/rechtliches.json' with { type: 'json' };
+import anfrage from '../../inhalte/anfrage.json' with { type: 'json' };
+
+const leer = (s?: string | null) => (s ?? '').trim() || null;
+const zahl = (n: unknown, fallback: number) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Number(n) : fallback);
+const url = (leer(allgemein.url) ?? 'https://zirbelwerk.de').replace(/\/+$/, '');
+const adr = allgemein.adresse ?? { strasse: '', plz: '', ort: '' };
+const stadt = leer(allgemein.stadt) ?? leer(adr.ort) ?? '';
+
 export const site = {
-  name: 'Zirbelwerk',
-  domain: 'zirbelwerk.de',
-  url: 'https://zirbelwerk.de',
-  title: 'Zirbelwerk | 3D-Druck, 3D-Scan und Konstruktion in Augsburg',
-  beschreibung:
-    'Ersatzteile nachbauen, 3D-Scan, CAD-Konstruktion, Kleinserien und Prototypen aus Augsburg. Jetzt unverbindlich anfragen.',
-  inhaber: 'Diyar Bozoglu',
-  email: 'info@zirbelwerk.de',
+  name: leer(allgemein.name) ?? 'Zirbelwerk',
+  domain: new URL(url).host,
+  url,
+  title: allgemein.seo.titel,
+  beschreibung: allgemein.seo.beschreibung,
+  inhaber: allgemein.inhaber,
+  email: allgemein.email,
   /** Telefonnummer im Format "+49 821 …" oder null */
-  telefon: null as string | null,
-  /** Postanschrift für Impressum und Strukturdaten */
-  adresse: null as null | { strasse: string; plz: string; ort: string },
-  stadt: 'Augsburg',
+  telefon: leer(allgemein.telefon),
+  /** Postanschrift für Impressum und Strukturdaten, null solange Straße oder PLZ fehlen */
+  adresse: leer(adr.strasse) && leer(adr.plz) ? { strasse: adr.strasse.trim(), plz: adr.plz.trim(), ort: leer(adr.ort) ?? stadt } : null,
+  stadt,
   /** Druckbares Volumen in Millimetern (Breite × Tiefe × Höhe) */
-  druckvolumen: { x: 256, y: 256, z: 256 },
+  druckvolumen: {
+    x: zahl(allgemein.druckvolumen?.x, 256),
+    y: zahl(allgemein.druckvolumen?.y, 256),
+    z: zahl(allgemein.druckvolumen?.z, 256),
+  },
   /** Hinweis nach § 19 UStG im Impressum */
-  kleinunternehmer: true,
+  kleinunternehmer: recht.kleinunternehmer !== false,
   /** Umsatzsteuer-Identifikationsnummer nach § 27a UStG, falls vorhanden */
-  ustId: null as string | null,
+  ustId: leer(recht.ustId),
   /** Wirtschafts-Identifikationsnummer nach § 139c AO, falls vorhanden */
-  wirtschaftsId: null as string | null,
+  wirtschaftsId: leer(recht.wirtschaftsId),
   /** Stand von Impressum und Datenschutzerklärung */
-  rechtStand: 'Dezember 2026',
+  rechtStand: recht.stand,
   /** Hosting und Postfach, für die Datenschutzerklärung */
-  hoster: { name: 'STRATO GmbH', anschrift: 'Otto-Ostrowski-Straße 7, 10249 Berlin' },
+  hoster: recht.hoster,
   flags: {
     /** Platzhalter [TODO …] auf der Seite sichtbar markieren */
-    platzhalterSichtbar: true,
+    platzhalterSichtbar: allgemein.platzhalterSichtbar !== false,
   },
   form: {
     /** Anfragen je IP und Stunde */
-    rateLimitPerHour: 5,
+    rateLimitPerHour: zahl(anfrage.technik?.anfragenProStunde, 5),
     /** Mindestzeit in Sekunden zwischen Seitenaufruf und Absenden */
-    minSeconds: 4,
+    minSeconds: zahl(anfrage.technik?.mindestSekunden, 4),
     /** Kurze Eingangsbestätigung an den Absender senden */
-    bestaetigungsmail: false,
+    bestaetigungsmail: anfrage.technik?.bestaetigungsmail === true,
   },
   /** 301-Weiterleitungen alter Adressen für .htaccess, Pfade ohne Domain */
   redirects: [
@@ -59,6 +74,6 @@ export const site = {
   ] as { from: string; to: string }[],
   /** Erzwingt https://zirbelwerk.de ohne www */
   forceHttps: true,
-} as const;
+};
 
 export type Site = typeof site;

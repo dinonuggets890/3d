@@ -1,11 +1,13 @@
 ---
 /** Laufband mit allen Materialien unter dem Hero. Rein dekorativ. */
 import { alleVarianten } from '../data/materialien';
+import { material } from '../lib/inhalte';
+import { plain } from '../lib/text';
 const namen = alleVarianten.map((v) => v.name);
 ---
 <div class="mq loop" aria-hidden="true">
   <div class="wrap row">
-    <p class="cap">Gedruckt in</p>
+    {material.laufband?.trim() && <p class="cap">{plain(material.laufband)}</p>}
     <div class="track">
       <div class="belt">
         {[0, 1].map(() => <ul>{namen.map((n) => <li>{n}</li>)}</ul>)}

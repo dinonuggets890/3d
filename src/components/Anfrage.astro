@@ -3,29 +3,33 @@ import Title from './Title.astro';
 import { kategorien } from '../config/anfrage';
 import { site } from '../config/site';
 import { u, PREVIEW } from '../lib/url';
+import { anfrage as A } from '../lib/inhalte';
+import { plain, line } from '../lib/text';
+const F = A.felder;
+const E = A.fehler;
 ---
 <section class="section" id="anfrage" aria-labelledby="a-h">
   <div class="wrap">
     <div class="head split">
-      <p class="eyebrow" data-reveal>Anfrage</p>
-      <Title id="a-h" lead="Unverbindlich anfragen" />
-      <p class="lead" data-reveal style="--d:2">Beschreiben Sie kurz, worum es geht. Ich melde mich mit einer ehrlichen Einschätzung zu Machbarkeit und Aufwand.</p>
+      {A.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(A.eyebrow)}</p>}
+      <Title id="a-h" lead={plain(A.titel)} />
+      {A.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(A.text)} />}
     </div>
 
     <div class="cols">
-      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-preview={PREVIEW ? '' : undefined} novalidate data-reveal>
+      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate data-reveal>
         <fieldset class="field">
-          <legend>Worum geht es?</legend>
+          <legend>{plain(F.kategorie)}</legend>
           <div class="cats">
             {kategorien.map((k, i) => <label><input type="radio" name="kategorie" value={k.id} required={i === 0} /><span>{k.label}</span></label>)}
           </div>
-          <p class="err" data-err="kategorie" hidden>Bitte wählen Sie aus, worum es geht.</p>
+          <p class="err" data-err="kategorie" hidden>{plain(E.kategorie)}</p>
         </fieldset>
 
         <div class="field">
-          <label for="f-text">Ihre Nachricht</label>
-          <textarea id="f-text" name="beschreibung" rows="5" minlength="10" maxlength="4000" required placeholder="Zum Beispiel: Der Halteclip unserer Kühlschrankschublade ist abgebrochen. Das Original habe ich noch."></textarea>
-          <p class="err" data-err="beschreibung" hidden>Bitte beschreiben Sie Ihr Anliegen in ein paar Worten.</p>
+          <label for="f-text">{plain(F.nachricht)}</label>
+          <textarea id="f-text" name="beschreibung" rows="5" minlength="10" maxlength="4000" required placeholder={plain(F.platzhalter) || undefined}></textarea>
+          <p class="err" data-err="beschreibung" hidden>{plain(E.nachricht)}</p>
         </div>
 
         <p class="mat" data-mat hidden>
@@ -36,18 +40,18 @@ import { u, PREVIEW } from '../lib/url';
 
         <div class="two">
           <div class="field">
-            <label for="f-name">Name</label>
+            <label for="f-name">{plain(F.name)}</label>
             <input id="f-name" name="name" type="text" maxlength="120" autocomplete="name" required />
-            <p class="err" data-err="name" hidden>Bitte geben Sie Ihren Namen an.</p>
+            <p class="err" data-err="name" hidden>{plain(E.name)}</p>
           </div>
           <div class="field">
-            <label for="f-mail">E-Mail</label>
+            <label for="f-mail">{plain(F.email)}</label>
             <input id="f-mail" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required />
-            <p class="err" data-err="email" hidden>Bitte prüfen Sie Ihre E-Mail-Adresse.</p>
+            <p class="err" data-err="email" hidden>{plain(E.email)}</p>
           </div>
         </div>
         <div class="field">
-          <label for="f-tel">Telefon <em>optional</em></label>
+          <label for="f-tel">{plain(F.telefon)} {F.optional?.trim() && <em>{plain(F.optional)}</em>}</label>
           <input id="f-tel" name="telefon" type="tel" maxlength="40" autocomplete="tel" />
         </div>
 
@@ -58,21 +62,19 @@ import { u, PREVIEW } from '../lib/url';
         <input type="hidden" name="t" value="" data-t />
 
         <div class="send">
-          <button class="btn btn-primary" type="submit" data-submit>Anfrage senden <span class="arr" aria-hidden="true">→</span></button>
-          <p class="privacy">Ihre Angaben nutze ich nur, um Ihre Anfrage zu beantworten. Mehr in der <a href={u('/datenschutz')}>Datenschutzerklärung</a>.</p>
+          <button class="btn btn-primary" type="submit" data-submit>{plain(F.senden)} <span class="arr" aria-hidden="true">→</span></button>
+          {A.datenschutz?.trim() && <p class="privacy" set:html={line(A.datenschutz)} />}
         </div>
         <div class="status" role="status" aria-live="polite" data-status hidden></div>
       </form>
 
       <aside class="direct" data-reveal style="--d:1">
-        <p class="dt">Lieber direkt?</p>
+        {A.direkt?.titel?.trim() && <p class="dt">{plain(A.direkt.titel)}</p>}
         <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
         {site.telefon && <a class="mail" href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a>}
-        <ul class="facts">
-          <li>Unverbindlich, ohne Konto</li>
-          <li>Antwort mit Einschätzung zu Machbarkeit und Aufwand</li>
-          <li>Fotos gern später per E-Mail</li>
-        </ul>
+        {A.direkt?.punkte?.some((p) => p.trim()) && (
+          <ul class="facts">{A.direkt.punkte.filter((p) => p.trim()).map((p) => <li set:html={line(p)} />)}</ul>
+        )}
       </aside>
     </div>
   </div>

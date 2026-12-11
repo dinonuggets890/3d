@@ -7,11 +7,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "editor": "node editor/server.mjs",
     "check": "node scripts/check.mjs",
     "placeholders": "node scripts/placeholders.mjs",
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {
     "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "basic-ftp": "^6.2.6",
+    "ssh2-sftp-client": "^13.0.1"
   }
 }

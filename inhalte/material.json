@@ -1,0 +1,334 @@
+{
+  "eyebrow": "Material",
+  "titel": "Material",
+  "rest": "Jedes hat seinen Charakter.",
+  "text": "Sechs Grundmaterialien, manche davon auch mit Fasern. **CF** steht für Kohlefaser, **GF** für Glasfaser: Sie machen ein Material steifer und maßhaltiger.",
+  "standard": "PETG",
+  "fussnote": "Richtwerte im Vergleich untereinander. Je nach Hersteller und Sorte weichen sie ab.",
+  "laufband": "Gedruckt in",
+  "berater": {
+    "titel": "Welches Material passt?",
+    "rest": "Fünf Fragen, eine Empfehlung.",
+    "hinweis": "Eine erste Orientierung. Welches Material es am Ende wird, besprechen wir nach Ihrer Anfrage.",
+    "fragen": [
+      {
+        "frage": "Wo wird das Teil eingesetzt?",
+        "hinweis": "",
+        "antworten": [
+          "Drinnen",
+          "Draußen"
+        ]
+      },
+      {
+        "frage": "Wie warm wird es?",
+        "hinweis": "Warm: etwa im Auto im Sommer. Heiß: nahe Motor oder Heizung.",
+        "antworten": [
+          "Normal",
+          "Warm, bis 80 °C",
+          "Heiß, über 100 °C"
+        ]
+      },
+      {
+        "frage": "Wie stark wird es belastet?",
+        "hinweis": "Kaum: Abdeckung, Deko. Normal: Halter, Clip. Stark: tragend, Zahnrad.",
+        "antworten": [
+          "Kaum",
+          "Normal",
+          "Stark"
+        ]
+      },
+      {
+        "frage": "Starr oder flexibel?",
+        "hinweis": "",
+        "antworten": [
+          "Starr",
+          "Flexibel wie Gummi"
+        ]
+      },
+      {
+        "frage": "Was ist am wichtigsten?",
+        "hinweis": "",
+        "antworten": [
+          "Ausgewogen",
+          "Günstig",
+          "Passgenau",
+          "Optik"
+        ]
+      }
+    ],
+    "knopfDatenblatt": "Im Datenblatt ansehen",
+    "knopfAnfrage": "Damit anfragen"
+  },
+  "familien": [
+    {
+      "name": "PLA",
+      "varianten": [
+        {
+          "name": "PLA",
+          "lang": "Polylactid",
+          "kurz": "Der Klassiker für Modelle und Teile ohne Hitze.",
+          "werte": {
+            "steif": 4,
+            "zaeh": 2,
+            "waerme": 1,
+            "wetter": 1,
+            "flex": 1,
+            "mass": 5
+          },
+          "temp": 55,
+          "preis": 1,
+          "aufwand": 1,
+          "optik": 2,
+          "gutFuer": [
+            "Prototypen und Modelle",
+            "Halter für innen",
+            "Passproben"
+          ],
+          "beachten": "Wird schon bei mäßiger Wärme weich, etwa im Auto im Sommer.",
+          "farbe": "#43a35e"
+        }
+      ]
+    },
+    {
+      "name": "PETG",
+      "varianten": [
+        {
+          "name": "PETG",
+          "lang": "Polyethylenterephthalat-Glykol",
+          "kurz": "Zäher Allrounder für Teile, die etwas aushalten müssen.",
+          "werte": {
+            "steif": 3,
+            "zaeh": 4,
+            "waerme": 2,
+            "wetter": 3,
+            "flex": 2,
+            "mass": 4
+          },
+          "temp": 70,
+          "preis": 1,
+          "aufwand": 1,
+          "optik": 2,
+          "gutFuer": [
+            "Ersatzteile für Haushalt und Garten",
+            "Clips und Halter",
+            "Kontakt mit Wasser"
+          ],
+          "beachten": "Für Dauereinsatz in praller Sonne nicht die erste Wahl.",
+          "farbe": "#3a86c8"
+        },
+        {
+          "name": "PETG-CF",
+          "lang": "PETG mit Kohlefaser",
+          "kurz": "Steifer als PETG, matt und sehr maßhaltig.",
+          "werte": {
+            "steif": 4,
+            "zaeh": 3,
+            "waerme": 2,
+            "wetter": 3,
+            "flex": 1,
+            "mass": 5
+          },
+          "temp": 75,
+          "preis": 2,
+          "aufwand": 2,
+          "optik": 3,
+          "gutFuer": [
+            "Steife Halter und Rahmen",
+            "Maßhaltige Funktionsteile",
+            "Sichtteile"
+          ],
+          "beachten": "Etwas spröder als reines PETG.",
+          "farbe": "#2f3236"
+        }
+      ]
+    },
+    {
+      "name": "ABS",
+      "varianten": [
+        {
+          "name": "ABS",
+          "lang": "Acrylnitril-Butadien-Styrol",
+          "kurz": "Bewährter Technikkunststoff für warme Umgebungen.",
+          "werte": {
+            "steif": 3,
+            "zaeh": 4,
+            "waerme": 4,
+            "wetter": 2,
+            "flex": 2,
+            "mass": 3
+          },
+          "temp": 95,
+          "preis": 1,
+          "aufwand": 2,
+          "optik": 1,
+          "gutFuer": [
+            "Teile nahe Wärmequellen",
+            "Gehäuse für Elektronik",
+            "Auto-Innenraum"
+          ],
+          "beachten": "Vergilbt und versprödet auf Dauer in der Sonne.",
+          "farbe": "#9aa0a6"
+        },
+        {
+          "name": "ABS-CF",
+          "lang": "ABS mit Kohlefaser",
+          "kurz": "Steifer und formstabiler als ABS, mit matter Oberfläche.",
+          "werte": {
+            "steif": 4,
+            "zaeh": 3,
+            "waerme": 4,
+            "wetter": 2,
+            "flex": 1,
+            "mass": 4
+          },
+          "temp": 100,
+          "preis": 2,
+          "aufwand": 2,
+          "optik": 3,
+          "gutFuer": [
+            "Steife Teile bei Wärme",
+            "Vorrichtungen",
+            "Halter im Innenraum"
+          ],
+          "beachten": "Weniger schlagzäh als reines ABS.",
+          "farbe": "#2f3236"
+        }
+      ]
+    },
+    {
+      "name": "ASA",
+      "varianten": [
+        {
+          "name": "ASA",
+          "lang": "Acrylnitril-Styrol-Acrylat",
+          "kurz": "Wie ABS, aber für draußen gemacht.",
+          "werte": {
+            "steif": 3,
+            "zaeh": 4,
+            "waerme": 4,
+            "wetter": 5,
+            "flex": 2,
+            "mass": 3
+          },
+          "temp": 95,
+          "preis": 2,
+          "aufwand": 2,
+          "optik": 2,
+          "gutFuer": [
+            "Balkon und Garten",
+            "Anbauteile an Auto und Fahrrad",
+            "Abdeckungen im Freien"
+          ],
+          "beachten": "Etwas teurer als ABS.",
+          "farbe": "#d8d2c4"
+        },
+        {
+          "name": "ASA-CF",
+          "lang": "ASA mit Kohlefaser",
+          "kurz": "Wetterfest und steif, mit matter Kohlefaser-Optik.",
+          "werte": {
+            "steif": 4,
+            "zaeh": 3,
+            "waerme": 4,
+            "wetter": 5,
+            "flex": 1,
+            "mass": 4
+          },
+          "temp": 100,
+          "preis": 3,
+          "aufwand": 2,
+          "optik": 3,
+          "gutFuer": [
+            "Steife Außenteile",
+            "Halter unter Last im Freien",
+            "Sichtteile draußen"
+          ],
+          "beachten": "Weniger schlagzäh als reines ASA.",
+          "farbe": "#2f3236"
+        }
+      ]
+    },
+    {
+      "name": "PA6",
+      "varianten": [
+        {
+          "name": "PA6-CF",
+          "lang": "Polyamid 6 mit Kohlefaser",
+          "kurz": "Das Schwergewicht für Teile, die richtig arbeiten müssen.",
+          "werte": {
+            "steif": 5,
+            "zaeh": 4,
+            "waerme": 5,
+            "wetter": 3,
+            "flex": 1,
+            "mass": 4
+          },
+          "temp": 150,
+          "preis": 3,
+          "aufwand": 3,
+          "optik": 3,
+          "gutFuer": [
+            "Zahnräder und Mechanik",
+            "Heiße Umgebung",
+            "Hoch belastete Vorrichtungen"
+          ],
+          "beachten": "Aufwendig im Druck, daher teurer.",
+          "farbe": "#3b3e42"
+        },
+        {
+          "name": "PA6-GF",
+          "lang": "Polyamid 6 mit Glasfaser",
+          "kurz": "Zäh, fest und hitzebeständig, verzeiht auch einen Stoß.",
+          "werte": {
+            "steif": 4,
+            "zaeh": 5,
+            "waerme": 5,
+            "wetter": 3,
+            "flex": 1,
+            "mass": 4
+          },
+          "temp": 150,
+          "preis": 3,
+          "aufwand": 3,
+          "optik": 2,
+          "gutFuer": [
+            "Belastete Teile mit Stößen",
+            "Heiße Umgebung",
+            "Robuste Gehäuse"
+          ],
+          "beachten": "Etwas weniger steif als PA6-CF.",
+          "farbe": "#cfd3d6"
+        }
+      ]
+    },
+    {
+      "name": "TPU",
+      "varianten": [
+        {
+          "name": "TPU",
+          "lang": "Thermoplastisches Polyurethan",
+          "kurz": "Gummiartig und flexibel: dämpft, dichtet, greift.",
+          "werte": {
+            "steif": 1,
+            "zaeh": 5,
+            "waerme": 2,
+            "wetter": 4,
+            "flex": 5,
+            "mass": 2
+          },
+          "temp": 60,
+          "preis": 2,
+          "aufwand": 2,
+          "optik": 1,
+          "gutFuer": [
+            "Puffer, Füße, Dichtungen",
+            "Schutzkappen und Griffe",
+            "Kantenschutz"
+          ],
+          "beachten": "Gibt unter Last nach, nicht für tragende Teile.",
+          "farbe": "#e0663a"
+        }
+      ]
+    }
+  ]
+}

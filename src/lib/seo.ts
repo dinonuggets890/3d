@@ -1,4 +1,5 @@
 import { site } from '../config/site';
+import { plain } from './text';
 
 export const abs = (path: string) => (path === '/' ? `${site.url}/` : `${site.url}${path}`);
 const ID = { betrieb: `${site.url}/#betrieb`, web: `${site.url}/#website` };
@@ -12,7 +13,7 @@ export function betrieb() {
     url: abs('/'),
     email: site.email,
     ...(site.telefon ? { telephone: site.telefon } : {}),
-    description: site.beschreibung,
+    description: plain(site.beschreibung),
     logo: `${site.url}/logo/zirbelwerk-signet.png`,
     image: `${site.url}/og/start.png`,
     founder: { '@type': 'Person', name: site.inhaber },

@@ -1,17 +1,19 @@
 ---
 import { site } from '../config/site';
 import { u } from '../lib/url';
+import { aktiv, allgemein } from '../lib/inhalte';
+import { line } from '../lib/text';
 const jahr = new Date().getFullYear();
 ---
 <footer class="ftr">
   <div class="wrap">
     <p class="big" aria-hidden="true">{site.name}<span class="dot">.</span></p>
     <div class="row">
-      <p class="claim">3D-Druck, 3D-Scan und Konstruktion<br />aus {site.stadt}.</p>
+      <p class="claim" set:html={line(allgemein.fuss?.claim ?? '')} />
       <ul class="links">
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         {site.telefon && <li><a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a></li>}
-        <li><a href={`${u('/')}#anfrage`}>Unverbindlich anfragen</a></li>
+        {aktiv('anfrage') && allgemein.fuss?.linkAnfrage?.trim() && <li><a href={`${u('/')}#anfrage`}>{allgemein.fuss.linkAnfrage}</a></li>}
       </ul>
       <ul class="links">
         <li><a href={u('/impressum')}>Impressum</a></li>

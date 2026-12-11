@@ -118,7 +118,8 @@ if (ber) {
     vb.textContent = r.exakt ? '' : `${r.vorbehalt} Das klären wir am besten direkt.`;
     const also = $('[data-b-also]', ber)!;
     also.hidden = !r.auch.length;
-    also.innerHTML = r.auch.length ? `Auch möglich: ${r.auch.map((v) => `<button type="button" data-v="${v.id}">${esc(v.name)}</button>`).join(' oder ')}` : '';
+    const alt = (v: { id: string; name: string }) => (sheet ? `<button type="button" data-v="${v.id}">${esc(v.name)}</button>` : `<b>${esc(v.name)}</b>`);
+    also.innerHTML = r.auch.length ? `Auch möglich: ${r.auch.map(alt).join(' oder ')}` : '';
     const out = $('[data-b-out]', ber)!;
     $('[data-b-outwrap]', ber)!.hidden = !r.raus.length;
     out.innerHTML = r.raus.map((x) => `<li><span><b>${esc(x.name)}</b> ${esc(x.grund)}</span></li>`).join('');
@@ -127,12 +128,12 @@ if (ber) {
   };
   form.addEventListener('change', update);
   update();
-  $('[data-b-show]', ber)!.addEventListener('click', () => showVariant?.(current));
+  $('[data-b-show]', ber)?.addEventListener('click', () => showVariant?.(current));
   $('[data-b-also]', ber)!.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-v]');
     if (b) showVariant?.(b.dataset.v!);
   });
-  $('[data-b-ask]', ber)!.addEventListener('click', () => {
+  $('[data-b-ask]', ber)?.addEventListener('click', () => {
     const f = $('[data-form]');
     if (!f) return;
     $<HTMLInputElement>('[data-mat-in]', f)!.value = berText;
@@ -180,7 +181,7 @@ if (form) {
     const bad = check();
     if (bad) { bad.focus(); return; }
     if (form.hasAttribute('data-preview')) {
-      say('ok', 'Vorschau: Hier sendet das Formular noch nicht. Auf zirbelwerk.de kommt die Anfrage direkt bei mir an.');
+      say('ok', 'Vorschau: Hier sendet das Formular noch nicht. Auf der echten Seite kommt die Anfrage direkt bei mir an.');
       return;
     }
     btn.disabled = true;
@@ -190,7 +191,7 @@ if (form) {
       if (r.ok && j.ok) {
         form.reset();
         $('[data-mat]', form)!.hidden = true;
-        say('ok', 'Danke, Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen.');
+        say('ok', (form.dataset.ok ?? 'Danke, Ihre Anfrage ist angekommen.').replace(/</g, '&lt;'));
       } else {
         const list = (j.fehler ?? []).map((f: string) => `<li>${f.replace(/</g, '&lt;')}</li>`).join('');
         say('bad', `${(j.nachricht || 'Das hat leider nicht geklappt.').replace(/</g, '&lt;')}${list ? `<ul>${list}</ul>` : ''}`);

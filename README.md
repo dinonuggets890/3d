@@ -5,6 +5,7 @@ Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per For
 
 - Vorschau (GitHub Pages, noindex, Formular sendet nicht): https://dinonuggets890.github.io/3d/
 - Offene Platzhalter: [docs/platzhalter.md](docs/platzhalter.md)
+- Inhalte ändern und hochladen: [Editor](#editor), Start mit `npm run editor`
 
 ## Aufbau der Seite
 
@@ -12,8 +13,12 @@ Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
 1. **Hero:** Das Logo wird Bahn für Bahn gedruckt, von unten nach oben (ein Klick darauf druckt es neu).
 2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
-3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter. Darunter der Materialberater mit fünf Fragen.
-4. **Über mich, FAQ, Anfrage**, Footer.
+3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
+4. **Materialberater:** fünf Fragen, eine Empfehlung.
+5. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.
+6. **Über mich, FAQ, Anfrage**, Footer.
+
+Reihenfolge und Sichtbarkeit der Bereiche nach dem Hero steuert `inhalte/bereiche.json` (im Editor: Bereiche).
 
 Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange sie zu sehen sind, und entfallen bei „Bewegung reduzieren“.
 
@@ -21,7 +26,8 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 
 | Befehl | Zweck |
 | --- | --- |
-| `npm ci` | Abhängigkeiten installieren (Node 22) |
+| `npm ci` | Abhängigkeiten installieren (Node 22.12 oder neuer) |
+| `npm run editor` | Editor mit Live-Vorschau öffnen, siehe unten |
 | `npm run dev` | Entwicklungsserver auf http://localhost:4321 |
 | `npm run build` | Live-Build nach `dist/`, inklusive `.htaccess`, `api/config.php` und Brotli-Dateien |
 | `npm run preview` | gebauten Stand lokal ansehen |
@@ -30,22 +36,55 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 | `npm run brand` | Logo-Dateien, Favicons, App-Icons und Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium) |
 | `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
 
+## Editor
+
+```
+npm ci
+npm run editor
+```
+
+Öffnet http://127.0.0.1:4400 im Browser. Links die Bereiche, in der Mitte die Felder, rechts die Live-Vorschau (Desktop, Tablet, Handy).
+Alles wird beim Tippen gespeichert, in `inhalte/*.json`. Beenden mit Strg+C im Terminal.
+
+- **Bereiche:** jeden Bereich ein- und ausschalten, Reihenfolge ändern, festlegen, was oben im Menü steht. Jede Bereichsseite hat oben denselben Schalter.
+- **Listen** (Projekte, Bewertungen, FAQ, Materialien, Abschnitte von Impressum und Datenschutz): hinzufügen, entfernen, verschieben, einzeln aus- und einschalten.
+- **Fotos** (Projekte, Über mich): „Foto hochladen“ legt das Bild in `inhalte/bilder/`. Beim Bauen wird es verkleinert und als WebP ausgeliefert, nicht verwendete Fotos werden nicht hochgeladen.
+- **Platzhalter** in Texten: `{name}`, `{inhaber}`, `{stadt}`, `{email}`, `{telefon}`, `{volumen}`, in Impressum und Datenschutz zusätzlich `{anschrift}`, `{hoster}`, `{ust}`, `{bestaetigung}`, `{anfragenProStunde}`, `{stand}`, `{jahr}`. Ein Klick auf den Platzhalter unter dem Feld fügt ihn ein.
+- **Textformat:** `**fett**`, `[Linktext](/datenschutz)` oder `[Linktext](https://…)`, Leerzeile für einen neuen Absatz, Zeilen mit `- ` werden zur Liste. HTML wird nicht ausgeführt.
+- **Veröffentlichen:** Zugangsdaten eingeben (Strato: SFTP, Server `ssh.strato.de`, Port 22, Benutzer und Passwort aus dem Kundenbereich, Zielordner wie in Schritt 1 unten), dann „Bauen und hochladen“. Der Editor baut die Seite, prüft sie, warnt bei offenen Platzhaltern und lädt nur geänderte Dateien hoch. „Nur testen“ zeigt vorher, was passieren würde.
+- **Git:** „In Git sichern“ committet `inhalte/` und pusht auf Wunsch. So bleibt der Stand erhalten und der GitHub-Workflow baut denselben Inhalt.
+
+Zum Hochladen:
+
+- SFTP ist voreingestellt und verschlüsselt. FTPS geht auch, reines FTP nur im Notfall.
+- Beim ersten SFTP-Kontakt merkt sich der Editor den Schlüssel des Servers. Meldet sich der Server später mit einem anderen Schlüssel, bricht er ab.
+- Auf dem Server liegt `.zirbelwerk-deploy.json`: die Liste der hochgeladenen Dateien mit Prüfsumme (per `.htaccess` gesperrt). Gelöscht werden nur Dateien aus dieser Liste und nur mit „Alte Dateien entfernen“. `api/.data` (Spam-Schutz des Formulars) wird nie angefasst.
+- Zugangsdaten liegen nur auf diesem Rechner in `.editor/` (nicht im Git). Das Passwort nur, wenn „Passwort merken“ an ist, dann allerdings unverschlüsselt.
+- Der Editor lauscht nur auf 127.0.0.1 und ist von außen nicht erreichbar.
+
+Ports ändern: `EDITOR_PORT=4410 EDITOR_VORSCHAU_PORT=4411 npm run editor`.
+
 ## Wo ändere ich was?
+
+Inhalte am besten im Editor. Ohne Editor gehen dieselben Änderungen direkt in den JSON-Dateien.
 
 | Was | Wo |
 | --- | --- |
-| Name, Kontakt, Adresse, Druckvolumen, Spam-Schutz, Weiterleitungen alter Adressen | `src/config/site.ts` |
-| Materialien, Varianten, Werte für Hexagon und Balken, „Gut für“, Hinweise | `src/data/materialien.ts` |
+| Name, Kontakt, Anschrift, Druckvolumen, Seitentitel, Kopf- und Fußzeile | Editor: Allgemein · `inhalte/allgemein.json` |
+| Bereiche an/aus, Reihenfolge, Menü | Editor: Bereiche · `inhalte/bereiche.json` |
+| Texte von Start, Leistungen, Über mich, FAQ, Anfrage | Editor · `inhalte/start.json`, `leistungen.json`, `ueber.json`, `faq.json`, `anfrage.json` |
+| Materialien, Varianten, Werte für Hexagon und Balken, Texte des Beraters | Editor: Material und Materialberater · `inhalte/material.json` |
+| Projekte, Bewertungen | Editor · `inhalte/projekte.json`, `inhalte/stimmen.json`, Fotos in `inhalte/bilder/` |
+| Impressum, Datenschutz, Umsatzsteuer, Hoster | Editor: Rechtliches · `inhalte/rechtliches.json` |
+| Formular: Auswahl, Beschriftungen, Spam-Schutz | Editor: Anfrage · `inhalte/anfrage.json` |
 | Regeln des Materialberaters | `src/scripts/berater.ts` |
-| Häufige Fragen | `src/data/faq.ts` |
-| Formular: Kategorien | `src/config/anfrage.ts` |
-| Texte der Abschnitte | `src/components/*.astro` (Hero, Leistungen, UeberMich, Anfrage) |
+| Weiterleitungen alter Adressen | `src/config/site.ts` |
 | Farben, Schriftgrößen, Abstände, hell und dunkel | `src/styles/global.css` |
 | Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run brand` |
-| Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build aus `site.ts` nach `api/config.php` |
+| Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build nach `api/config.php` |
 
-Platzhalter schreibt man als `[TODO …]` direkt in den Text. Sie erscheinen markiert, solange `site.flags.platzhalterSichtbar` an ist.
-Sind alle erledigt, den Schalter auf `false` setzen.
+Platzhalter schreibt man als `[TODO …]` direkt in den Text. Sie erscheinen markiert, solange im Editor unter Allgemein „Offene Platzhalter markieren“ an ist.
+Sind alle erledigt, den Schalter ausschalten.
 
 ## Strato einrichten
 
@@ -53,8 +92,8 @@ Sind alle erledigt, den Schalter auf `false` setzen.
 2. **SSL:** Zertifikat für zirbelwerk.de und www.zirbelwerk.de aktivieren. Die `.htaccess` leitet auf https ohne www um.
 3. **PHP:** Version 8.1 oder neuer einstellen.
 4. **Postfach:** info@zirbelwerk.de anlegen. Das Formular sendet von dieser Adresse an diese Adresse, mit der Adresse der anfragenden Person als Antwortadresse.
-5. **SFTP-Zugang:** im Kundenbereich nachsehen oder anlegen und als Secrets im GitHub-Repository hinterlegen (Settings, Secrets and variables, Actions): `STRATO_SFTP_HOST` (meist `ssh.strato.de`), `STRATO_SFTP_USER`, `STRATO_SFTP_PASSWORD`, `STRATO_SFTP_PATH` (zum Beispiel `/zirbelwerk`), optional `STRATO_KNOWN_HOSTS` (Ausgabe von `ssh-keyscan ssh.strato.de`).
-6. **Deploy:** Actions, Workflow „Strato“, Run workflow. Alternativ `npm run build` und den Inhalt von `dist/` per SFTP hochladen, inklusive der Dateien, die mit einem Punkt beginnen.
+5. **SFTP-Zugang:** im Kundenbereich nachsehen oder anlegen. Für den Editor reicht das. Für den GitHub-Workflow zusätzlich als Secrets im GitHub-Repository hinterlegen (Settings, Secrets and variables, Actions): `STRATO_SFTP_HOST` (meist `ssh.strato.de`), `STRATO_SFTP_USER`, `STRATO_SFTP_PASSWORD`, `STRATO_SFTP_PATH` (zum Beispiel `/zirbelwerk`), optional `STRATO_KNOWN_HOSTS` (Ausgabe von `ssh-keyscan ssh.strato.de`).
+6. **Deploy:** im [Editor](#editor) unter Veröffentlichen. Alternativ Actions, Workflow „Strato“, Run workflow (baut den Stand aus dem Repository, also vorher im Editor „In Git sichern“), oder `npm run build` und den Inhalt von `dist/` per SFTP hochladen, inklusive der Dateien, die mit einem Punkt beginnen.
 7. **Prüfen nach dem ersten Deploy:**
    - Probe-Anfrage über das Formular senden, Eingang und Spam-Ordner kontrollieren.
    - `curl -sI -H 'Accept-Encoding: br' https://zirbelwerk.de/` sollte `content-encoding: br` zeigen.
@@ -65,12 +104,14 @@ Sind alle erledigt, den Schalter auf `false` setzen.
 ## Aufbau des Codes
 
 ```
+inhalte/         alle Texte und Einstellungen als JSON, Fotos in bilder/ (pflegt der Editor)
+editor/          Editor: server.mjs (lokaler Server), schema.js (Felder), deploy.mjs (Hochladen), ui/
 src/
-  config/        zentrale Angaben (site.ts), Formularkategorien
-  data/          Materialien und FAQ
+  config/        site.ts bringt inhalte/ in feste Form, Formularkategorien
+  data/          Materialien (aus inhalte/material.json)
   components/    Abschnitte der Seite (Astro, ohne Framework)
   scripts/       main.ts (Einblenden, Datenblatt, Berater, Formular), berater.ts (Regeln)
-  lib/           Logo-Geometrie, SEO-Helfer, URL-Helfer
+  lib/           inhalte.ts (lädt inhalte/), text.ts (Platzhalter und Textformat), Logo, SEO, URL, Bilder
   layouts/       Grundgerüst mit Kopf, Fuß und Meta-Angaben
   pages/         Startseite, Impressum, Datenschutz, Danke, 404, Sitemap, robots.txt
   styles/        global.css
@@ -85,6 +126,7 @@ scripts/         check.mjs, placeholders.mjs, brand.mjs
 - Ohne JavaScript bleibt alles nutzbar: Inhalte, Datenblatt (per CSS umschaltbar), FAQ und Formular. Mit JavaScript kommen Übergänge und der Berater dazu.
 - Bewegung nur mit CSS und SVG, keine Canvas- oder 3D-Bibliotheken. Ein Skript für die ganze Seite, rund 5 KB gzip.
 - Keine Angaben zu Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
+- Bewertungen nur echt und mit Zustimmung, mit einem Hinweis, wie die Echtheit sichergestellt wird (§ 5b Abs. 3 UWG). Keine Bewertungs-Strukturdaten für die eigene Firma.
 - Das Logo ist eine freie Interpretation der Zirbelnuss aus runden Druckbahnen, einfarbig, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
 ## Schrift

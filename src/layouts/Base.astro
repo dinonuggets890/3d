@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import { site } from '../config/site';
 import { abs, graph } from '../lib/seo';
 import { u, PREVIEW } from '../lib/url';
+import { plain } from '../lib/text';
 
 interface Props {
   path: string;
@@ -14,7 +15,10 @@ interface Props {
   schema?: object[];
   noindex?: boolean;
 }
-const { path, title = site.title, description = site.beschreibung, schema = [], noindex = false } = Astro.props;
+const props = Astro.props;
+const { path, schema = [], noindex = false } = props;
+const title = plain(props.title ?? site.title);
+const description = plain(props.description ?? site.beschreibung);
 const canonical = abs(path === '/404' ? '/' : path);
 const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow';
 ---

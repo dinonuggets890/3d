@@ -1,18 +1,19 @@
 ---
 import Title from './Title.astro';
-import { faq } from '../data/faq';
+import { faq } from '../lib/inhalte';
+import { plain, md } from '../lib/text';
 ---
 <section class="section" id="faq" aria-labelledby="f-h">
   <div class="wrap grid">
     <div class="side">
-      <p class="eyebrow" data-reveal>FAQ</p>
-      <Title id="f-h" lead="Fragen" rest="Kurz beantwortet." class="t" />
+      {faq.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(faq.eyebrow)}</p>}
+      <Title id="f-h" lead={plain(faq.titel)} rest={plain(faq.rest ?? '') || undefined} class="t" />
     </div>
     <div class="list" data-reveal>
-      {faq.map((f) => (
+      {faq.fragen.map((f) => (
         <details name="faq">
-          <summary><span>{f.frage}</span><i aria-hidden="true"></i></summary>
-          <div class="a"><p>{f.antwort}</p></div>
+          <summary><span>{plain(f.frage)}</span><i aria-hidden="true"></i></summary>
+          <div class="a" set:html={md(f.antwort)} />
         </details>
       ))}
     </div>
@@ -38,7 +39,10 @@ import { faq } from '../data/faq';
   details[open] summary i { background: var(--ink); }
   details[open] summary i::before, details[open] summary i::after { background: var(--bg); }
   details[open] summary i::after { rotate: 0deg; }
-  .a p { padding: 0 56px 26px 0; color: var(--ink-2); max-width: 40em; }
+  .a { padding: 0 56px 26px 0; color: var(--ink-2); max-width: 40em; }
+  .a :global(p + p), .a :global(ul) { margin-top: 0.7em; }
+  .a :global(ul) { padding-left: 1.2em; }
+  .a :global(a) { color: var(--ink); text-decoration-color: var(--green); text-underline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     details::details-content { block-size: 0; overflow: clip; transition: block-size 450ms var(--ease), content-visibility 450ms allow-discrete; }
     details[open]::details-content { block-size: auto; }

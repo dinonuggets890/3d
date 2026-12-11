@@ -7,6 +7,8 @@
 import Title from './Title.astro';
 import { profile } from '../lib/zirbel';
 import { site } from '../config/site';
+import { leistungen as inhalt } from '../lib/inhalte';
+import { plain, line } from '../lib/text';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -153,30 +155,54 @@ const back = [ln(P.c, P.b), ln(P.c, P.d), ln(P.c, P.C)];
 const floor = `M${P.a.join(' ')}L${P.b.join(' ')}L${P.c.join(' ')}L${P.d.join(' ')}Z`;
 const v = site.druckvolumen;
 
-const leistungen = [
-  { id: 'ersatzteile', nr: '01', titel: 'Ersatzteile nachbauen', text: 'Gebrochen, verloren, nicht mehr lieferbar? Ich baue das Teil nach, passgenau und oft stabiler als das Original.' },
-  { id: 'scan', nr: '02', titel: '3D-Scan', text: 'Ich erfasse die Form eines Bauteils digital. Als Grundlage für Nachbau, Anpassung oder Dokumentation.' },
-  { id: 'konstruktion', nr: '03', titel: 'Konstruktion', text: 'Von der Skizze oder dem Messwert zum sauberen CAD-Modell, gleich druckgerecht konstruiert.' },
-  { id: 'kleinserien', nr: '04', titel: 'Kleinserien', text: 'Ein Teil oder fünfzig: gleiche Qualität bei jedem Stück, ganz ohne teures Spritzgusswerkzeug.' },
-  { id: 'prototypen', nr: '05', titel: 'Prototypen', text: 'Ideen schnell zum Anfassen. Testen, anpassen, neu drucken, bis es passt.' },
-];
-const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
+// Kacheln: feste Reihenfolge, jede mit eigener Grafik. Aus dem Editor kommen Titel, Text und an/aus.
+const REIHE = ['ersatzteile', 'scan', 'konstruktion', 'kleinserien', 'prototypen'] as const;
+type Id = (typeof REIHE)[number] | 'vol';
+const da = inhalt.kacheln.filter((k) => (REIHE as readonly string[]).includes(k.id));
+const L = Object.fromEntries(
+  REIHE.filter((id) => da.some((k) => k.id === id)).map((id, i) => {
+    const k = da.find((x) => x.id === id)!;
+    return [id, { titel: plain(k.titel), text: line(k.text), nr: String(i + 1).padStart(2, '0') }];
+  }),
+) as Record<string, { titel: string; text: string; nr: string }>;
+const raum = inhalt.druckraum && inhalt.druckraum.aktiv !== false ? inhalt.druckraum : null;
+const kacheln: Id[] = [...REIHE.filter((id) => L[id]), ...(raum ? (['vol'] as const) : [])];
+
+// Raster ohne Lücken: Wunschbreite je Kachel (2 Spalten, 3 Spalten), die letzte Kachel einer Reihe füllt den Rest
+const WUNSCH: Partial<Record<Id, [number, number]>> = { ersatzteile: [2, 2], vol: [2, 3] };
+const packen = (cap: number, idx: 0 | 1) => {
+  const out: number[] = [];
+  let frei = cap;
+  kacheln.forEach((id) => {
+    const w = Math.min(cap, (WUNSCH[id] ?? [1, 1])[idx]);
+    if (w > frei) { out[out.length - 1] += frei; frei = cap; }
+    out.push(w);
+    frei -= w;
+    if (frei === 0) frei = cap;
+  });
+  if (frei < cap && out.length) out[out.length - 1] += frei;
+  return Object.fromEntries(kacheln.map((id, i) => [id, out[i]])) as Record<Id, number>;
+};
+const m = packen(2, 0);
+const l = packen(3, 1);
+const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id === 'vol' && 'vol'];
 ---
 <section class="section" id="leistungen" aria-labelledby="l-h">
   <div class="wrap">
     <div class="head split">
-      <p class="eyebrow" data-reveal>Leistungen</p>
-      <Title id="l-h" lead="Leistungen" rest="Vom kaputten Teil zum neuen." />
-      <p class="lead" data-reveal style="--d:2">Fünf Dinge, die ich mache. Alle aus einer Hand, alle in Augsburg.</p>
+      {inhalt.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(inhalt.eyebrow)}</p>}
+      <Title id="l-h" lead={plain(inhalt.titel)} rest={plain(inhalt.rest ?? '') || undefined} />
+      {inhalt.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(inhalt.text)} />}
     </div>
 
     <div class="bento">
       <!-- 01 Ersatzteile -->
-      <article class="tile svc wide loop" data-reveal aria-labelledby="s-ersatzteile">
+      {L.ersatzteile && (
+      <article class:list={cls('ersatzteile')} data-reveal aria-labelledby="s-ersatzteile">
         <div class="txt">
           <p class="nr">{L.ersatzteile.nr}</p>
           <h3 id="s-ersatzteile">{L.ersatzteile.titel}</h3>
-          <p>{L.ersatzteile.text}</p>
+          <p set:html={L.ersatzteile.text} />
         </div>
         <div class="art">
           <svg viewBox="0 0 560 210" role="img" aria-label="Ein gebrochener Halter und daneben sein Nachbau, liegend gedruckt: erst die Außenwand, dann das Infill">
@@ -208,13 +234,15 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           </svg>
         </div>
       </article>
+      )}
 
       <!-- 02 Scan -->
-      <article class="tile svc loop" data-reveal style="--d:1" aria-labelledby="s-scan">
+      {L.scan && (
+      <article class:list={cls('scan')} data-reveal style="--d:1" aria-labelledby="s-scan">
         <div class="txt">
           <p class="nr">{L.scan.nr}</p>
           <h3 id="s-scan">{L.scan.titel}</h3>
-          <p>{L.scan.text}</p>
+          <p set:html={L.scan.text} />
         </div>
         <div class="art">
           <svg viewBox="0 0 320 204" role="img" aria-label="Ein Scanstrahl fährt über ein Bauteil und erfasst es als Punktwolke">
@@ -231,13 +259,15 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           </svg>
         </div>
       </article>
+      )}
 
       <!-- 03 Konstruktion -->
-      <article class="tile svc loop" data-reveal aria-labelledby="s-konstruktion">
+      {L.konstruktion && (
+      <article class:list={cls('konstruktion')} data-reveal aria-labelledby="s-konstruktion">
         <div class="txt">
           <p class="nr">{L.konstruktion.nr}</p>
           <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
-          <p>{L.konstruktion.text}</p>
+          <p set:html={L.konstruktion.text} />
         </div>
         <div class="art">
           <svg viewBox="0 0 320 204" role="img" aria-label="Eine technische Zeichnung entsteht mit Kontur und Maßen">
@@ -262,13 +292,15 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           </svg>
         </div>
       </article>
+      )}
 
       <!-- 04 Kleinserien -->
-      <article class="tile svc loop" data-reveal style="--d:1" aria-labelledby="s-kleinserien">
+      {L.kleinserien && (
+      <article class:list={cls('kleinserien')} data-reveal style="--d:1" aria-labelledby="s-kleinserien">
         <div class="txt">
           <p class="nr">{L.kleinserien.nr}</p>
           <h3 id="s-kleinserien">{L.kleinserien.titel}</h3>
-          <p>{L.kleinserien.text}</p>
+          <p set:html={L.kleinserien.text} />
         </div>
         <div class="art">
           <svg viewBox="0 0 320 204" role="img" aria-label="Fünfzehn gleiche Teile erscheinen nacheinander auf der Druckplatte">
@@ -278,13 +310,15 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           <span class="count" aria-hidden="true">× <span></span></span>
         </div>
       </article>
+      )}
 
       <!-- 05 Prototypen -->
-      <article class="tile svc loop" data-reveal style="--d:2" aria-labelledby="s-prototypen">
+      {L.prototypen && (
+      <article class:list={cls('prototypen')} data-reveal style="--d:2" aria-labelledby="s-prototypen">
         <div class="txt">
           <p class="nr">{L.prototypen.nr}</p>
           <h3 id="s-prototypen">{L.prototypen.titel}</h3>
-          <p>{L.prototypen.text}</p>
+          <p set:html={L.prototypen.text} />
         </div>
         <div class="art">
           <svg viewBox="0 0 320 204" role="img" aria-label="Ein Drehknopf in drei Versionen, vom Entwurf zum fertigen Teil">
@@ -294,13 +328,15 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           </svg>
         </div>
       </article>
+      )}
 
       <!-- Druckraum -->
-      <article class="tile svc full loop vol" data-reveal aria-labelledby="s-vol">
+      {raum && (
+      <article class:list={cls('vol')} data-reveal aria-labelledby="s-vol">
         <div class="txt">
-          <p class="nr">Druckraum</p>
+          {raum?.label?.trim() && <p class="nr">{plain(raum.label)}</p>}
           <h3 id="s-vol" class="stat">{v.x} × {v.y} × {v.z}<small> mm</small></h3>
-          <p>So groß darf ein Teil in einem Stück sein. Was größer ist, teile ich auf und verbinde es danach sauber.</p>
+          {raum?.text?.trim() && <p set:html={line(raum.text)} />}
         </div>
         <div class="art">
           <svg viewBox="40 0 320 262" role="img" aria-label={`Würfel mit ${v.x} Millimetern Kantenlänge, in dem eine Druckschicht nach oben fährt`}>
@@ -316,6 +352,7 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           </svg>
         </div>
       </article>
+      )}
     </div>
   </div>
   <style is:inline set:html={ezCss}></style>
@@ -325,11 +362,13 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
   .bento { display: grid; gap: 20px; }
   @media (min-width: 740px) {
     .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wide, .full { grid-column: 1 / -1; }
+    .m2 { grid-column: 1 / -1; }
   }
   @media (min-width: 1080px) {
     .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .wide { grid-column: span 2; }
+    .m2 { grid-column: auto; }
+    .l2 { grid-column: span 2; }
+    .l3 { grid-column: 1 / -1; }
   }
   .svc { display: flex; flex-direction: column; min-height: 480px; }
   .txt { padding: clamp(26px, 3vw, 36px) clamp(26px, 3vw, 36px) 0; display: grid; gap: 10px; align-content: start; }
@@ -339,11 +378,11 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
   .art { position: relative; flex: 1; display: grid; place-items: center; padding: 16px 20px 24px; }
   .art svg { width: 100%; height: auto; max-height: 260px; overflow: visible; }
   @media (min-width: 1080px) {
-    .wide, .full { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
-    .wide .txt, .full .txt { padding-bottom: clamp(26px, 3vw, 36px); }
-    .full { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 420px; }
+    .l2, .l3 { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
+    .l2 .txt, .l3 .txt { padding-bottom: clamp(26px, 3vw, 36px); }
+    .l3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 420px; }
   }
-  .full .art svg { max-height: 320px; }
+  .l3 .art svg { max-height: 320px; }
   .stat { font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -0.055em; line-height: 0.95; font-weight: 600; }
   .stat small { font-size: 0.42em; letter-spacing: -0.02em; color: var(--ink-2); font-weight: 500; }
 

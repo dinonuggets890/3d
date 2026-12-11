@@ -1,0 +1,11 @@
+{
+  "kicker": "3D-Druck in {stadt}",
+  "titel": "Teile, die passen.",
+  "text": "Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis {volumen}.",
+  "knopf": "Unverbindlich anfragen",
+  "link": {
+    "text": "Leistungen ansehen",
+    "ziel": "leistungen"
+  },
+  "animation": true
+}

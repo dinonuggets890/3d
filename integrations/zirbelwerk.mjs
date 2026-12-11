@@ -43,6 +43,15 @@ export default function zirbelwerk({ site, anfrage, preview }) {
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         const out = fileURLToPath(dir);
+        // Fotos aus inhalte/bilder/, die auf keiner Seite vorkommen, nicht mit ausliefern
+        const alle = await walk(out);
+        const text = (await Promise.all(alle.filter((f) => /\.(html|css|js|xml|webmanifest)$/.test(f)).map((f) => readFile(f, 'utf8')))).join('\n');
+        let weg = 0;
+        for (const f of alle.filter((f) => /[\\/]_astro[\\/][^\\/]+\.(jpe?g|png|webp|avif)$/i.test(f))) {
+          const name = f.split(/[\\/]/).pop();
+          if (!text.includes(name)) { await rm(f); weg += 1; }
+        }
+        if (weg) logger.info(`${weg} nicht verwendete Bilder entfernt`);
         for (const f of (await walk(out)).filter((f) => f.endsWith('.html'))) {
           const html = await readFile(f, 'utf8');
           const next = markPlaceholders(html, site.flags.platzhalterSichtbar);
@@ -83,11 +92,16 @@ export default function zirbelwerk({ site, anfrage, preview }) {
           .map((r) => `RewriteRule ^${esc(r.from.replace(/^\//, ''))}/?$ ${r.to} [R=301,L,NE]`)
           .join('\n');
 
-        const htaccess = `# Erzeugt beim Build (integrations/zirbelwerk.mjs). Änderungen in src/config/site.ts vornehmen.
+        const htaccess = `# Erzeugt beim Build (integrations/zirbelwerk.mjs). Inhalte im Editor (npm run editor) oder in inhalte/*.json ändern.
 Options -MultiViews -Indexes
 DirectoryIndex index.html
 AddDefaultCharset utf-8
 ErrorDocument 404 /404.html
+
+# Liste des Editors, welche Dateien hochgeladen sind: nicht öffentlich
+<Files ".zirbelwerk-deploy.json">
+  Require all denied
+</Files>
 
 <IfModule mod_rewrite.c>
 RewriteEngine On

@@ -2,58 +2,17 @@
 import Base from '../layouts/Base.astro';
 import Legal from '../components/Legal.astro';
 import { site } from '../config/site';
-import { u } from '../lib/url';
-const a = site.adresse;
-const mailto = `mailto:${site.email}`;
+import { recht } from '../lib/inhalte';
+import { plain, md } from '../lib/text';
+const s = recht.datenschutz;
 ---
-<Base path="/datenschutz" title={`Datenschutz | ${site.name}`} description={`Datenschutzerklärung von ${site.name}: keine Cookies, kein Tracking, keine Drittanbieter. Daten nur bei einer Anfrage.`}>
-  <Legal titel="Datenschutz" stand={site.rechtStand}>
-    <p>[TODO Datenschutzerklärung vor Veröffentlichung prüfen lassen]</p>
-
-    <h2>Das Wichtigste in Kürze</h2>
-    <ul>
-      <li>Diese Website setzt keine Cookies, speichert nichts in Ihrem Browser und lädt nichts von fremden Servern.</li>
-      <li>Es gibt kein Tracking, keine Analyse-Werkzeuge und keine Werbung.</li>
-      <li>Personenbezogene Daten verarbeite ich nur, wenn Sie mir eine Anfrage schicken, und nur, um diese zu beantworten.</li>
-      <li>Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt.</li>
-    </ul>
-
-    <h2>Verantwortlicher</h2>
-    <p>Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
-    <address>
-      {site.inhaber}, {site.name}<br />
-      {a ? <>{a.strasse}, {a.plz} {a.ort}</> : <>[TODO Straße und Hausnummer], [TODO PLZ] {site.stadt}</>}<br />
-      E-Mail: <a href={mailto}>{site.email}</a>
-      {site.telefon && <><br />Telefon: {site.telefon}</>}
-    </address>
-
-    <h2>Hosting und Server-Logfiles</h2>
-    <p>Website und Postfach liegen bei der {site.hoster.name}, {site.hoster.anschrift}. Strato verarbeitet die Daten, die beim Aufruf der Website anfallen, in meinem Auftrag auf Grundlage eines Vertrags zur Auftragsverarbeitung nach Art. 28 DSGVO. [TODO AV-Vertrag im Strato-Kundenbereich abschließen]</p>
-    <p>Beim Aufruf einer Seite überträgt Ihr Browser automatisch Daten an den Server, die in Logdateien gespeichert werden: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite oder Datei, Statuscode und Datenmenge, die zuvor besuchte Seite (Referrer), soweit Ihr Browser sie übermittelt, sowie Browser und Betriebssystem.</p>
-    <p>Zweck ist die Auslieferung der Website sowie ihre Stabilität und Sicherheit. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse liegt im sicheren und fehlerfreien Betrieb. Die Logdateien werden nach [TODO Speicherdauer laut Strato] gelöscht oder anonymisiert. Die Verbindung ist per TLS verschlüsselt.</p>
-
-    <h2>Anfrageformular und E-Mail</h2>
-    <p>Wenn Sie das <a href={`${u('/')}#anfrage`}>Anfrageformular</a> nutzen, verarbeite ich die Angaben, die Sie eintragen: worum es geht, Ihre Nachricht, Ihren Namen, Ihre E-Mail-Adresse und freiwillig Ihre Telefonnummer. Haben Sie eine Empfehlung aus dem Materialberater übernommen, wird diese mitgeschickt. Der Server schickt die Angaben als E-Mail an <a href={mailto}>{site.email}</a>. Auf dem Webspace selbst werden die Inhalte nicht gespeichert.</p>
-    {site.form.bestaetigungsmail && <p>Sie erhalten außerdem eine kurze Eingangsbestätigung an die angegebene E-Mail-Adresse.</p>}
-    <p>Zweck ist die Beantwortung Ihrer Anfrage und gegebenenfalls ein Angebot. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, weil die Anfrage einen möglichen Auftrag vorbereitet, sonst Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse an der Beantwortung. Für E-Mails, die Sie mir direkt schreiben, gilt dasselbe.</p>
-    <p>Anfragen, aus denen kein Auftrag entsteht, lösche ich, sobald sie erledigt sind, spätestens nach [TODO Frist]. Wird ein Auftrag daraus, bewahre ich die Unterlagen so lange auf, wie es handels- und steuerrechtliche Fristen verlangen.</p>
-
-    <h2>Materialberater</h2>
-    <p>Der Materialberater rechnet ausschließlich in Ihrem Browser. Ihre Antworten werden weder gespeichert noch an den Server übertragen, es sei denn, Sie übernehmen die Empfehlung in das Anfrageformular und schicken es ab.</p>
-
-    <h2>Schutz vor Missbrauch</h2>
-    <p>Damit das Formular nicht für Spam missbraucht wird, lässt der Server höchstens {site.form.rateLimitPerHour} Anfragen pro Stunde und Anschluss zu. Dafür speichert er einen Prüfwert, der aus Ihrer IP-Adresse und einem zufälligen Schlüssel berechnet wird, nicht die IP-Adresse selbst. Prüfwerte, die älter als zwei Stunden sind, werden automatisch gelöscht. Zusätzlich erkennen ein unsichtbares Feld und die Zeit bis zum Absenden automatisierte Einsendungen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse ist der Schutz vor Missbrauch.</p>
-
-    <h2>Schriften und Inhalte</h2>
-    <p>Schrift, Grafiken und Skripte kommen ausschließlich von diesem Webspace. Es gibt keine Verbindungen zu Schriftdiensten, Kartendiensten, Videoplattformen oder sozialen Netzwerken. Ob die Seite hell oder dunkel erscheint, richtet sich nach der Einstellung Ihres Geräts; dafür wird nichts gespeichert.</p>
-
-    <h2>Weitergabe von Daten</h2>
-    <p>Ich gebe Ihre Daten nicht an Dritte weiter. Ausnahmen sind Strato als Auftragsverarbeiter, Stellen, die für die Erfüllung eines Auftrags nötig sind, etwa ein Versanddienstleister, wenn Sie Versand wünschen, und Fälle, in denen ich gesetzlich dazu verpflichtet bin. Eine Übermittlung in Länder außerhalb der Europäischen Union findet nicht statt.</p>
-
-    <h2>Ihre Rechte</h2>
-    <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21). Eine formlose E-Mail an <a href={mailto}>{site.email}</a> genügt.</p>
-
-    <h2>Beschwerderecht</h2>
-    <p>Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für mich ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.</p>
+<Base path="/datenschutz" title={`${plain(s.titel)} | ${site.name}`} description={s.beschreibung}>
+  <Legal titel={plain(s.titel)} stand={site.rechtStand}>
+    {s.abschnitte.filter((a) => a.aktiv !== false).map((a) => (
+      <>
+        {a.titel?.trim() && <h2>{plain(a.titel)}</h2>}
+        <Fragment set:html={md(a.text)} />
+      </>
+    ))}
   </Legal>
 </Base>

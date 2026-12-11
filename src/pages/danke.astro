@@ -3,11 +3,14 @@
 import Base from '../layouts/Base.astro';
 import Legal from '../components/Legal.astro';
 import { site } from '../config/site';
+import { anfrage } from '../lib/inhalte';
+import { plain, md } from '../lib/text';
 import { u } from '../lib/url';
+const d = anfrage.danke;
 ---
-<Base path="/danke" title={`Anfrage angekommen | ${site.name}`} description="Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen." noindex>
-  <Legal titel="Danke">
-    <p>Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen.</p>
+<Base path="/danke" title={`${plain(d.titel)} | ${site.name}`} description={plain(d.text)} noindex>
+  <Legal titel={plain(d.titel)}>
+    <Fragment set:html={md(d.text)} />
     <p><a href={u('/')}>Zurück zur Startseite</a></p>
   </Legal>
 </Base>

@@ -5,8 +5,9 @@
  * gleitet das Sechseck vom alten zum neuen Material (main.ts).
  */
 import Title from './Title.astro';
-import Berater from './Berater.astro';
-import { familien, ACHSEN, STUFE, radarPoints, radarPunkt } from '../data/materialien';
+import { familien, standardFamilie, ACHSEN, STUFE, radarPoints, radarPunkt } from '../data/materialien';
+import { material as inhalt } from '../lib/inhalte';
+import { plain, line } from '../lib/text';
 
 const R = 100;
 const ringe = [1, 2, 3, 4, 5].map((n) => radarPoints([n, n, n, n, n, n], R));
@@ -32,18 +33,16 @@ const rules = [
 <section class="section" id="material" aria-labelledby="m-h">
   <div class="wrap">
     <div class="head split">
-      <p class="eyebrow" data-reveal>Material</p>
-      <Title id="m-h" lead="Material" rest="Jedes hat seinen Charakter." />
-      <p class="lead" data-reveal style="--d:2">
-        Sechs Grundmaterialien, manche davon auch mit Fasern. <strong>CF</strong> steht für Kohlefaser, <strong>GF</strong> für Glasfaser: Sie machen ein Material steifer und maßhaltiger.
-      </p>
+      {inhalt.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(inhalt.eyebrow)}</p>}
+      <Title id="m-h" lead={plain(inhalt.titel)} rest={plain(inhalt.rest ?? '') || undefined} />
+      {inhalt.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(inhalt.text)} />}
     </div>
 
     <div class="sheet tile" data-sheet data-reveal>
-      <div class="fams" role="radiogroup" aria-label="Material wählen">
+      <div class="fams" role="radiogroup" aria-label="Material wählen" style={`--n:${familien.length}`}>
         {familien.map((f, i) => (
           <label class="fam">
-            <input type="radio" name="fam" id={`fam-${f.id}`} value={f.id} checked={i === 1} />
+            <input type="radio" name="fam" id={`fam-${f.id}`} value={f.id} checked={i === standardFamilie} />
             <span>{f.name}</span>
           </label>
         ))}
@@ -119,10 +118,8 @@ const rules = [
           </div>
         </div>
       ))}
-      <p class="fine">Richtwerte im Vergleich untereinander. Je nach Hersteller und Sorte weichen sie ab.</p>
+      {inhalt.fussnote?.trim() && <p class="fine" set:html={line(inhalt.fussnote)} />}
     </div>
-
-    <Berater />
   </div>
   <style is:inline set:html={rules}></style>
 </section>
@@ -135,7 +132,7 @@ const rules = [
   }
   .fams::-webkit-scrollbar { display: none; }
   @media (max-width: 560px) {
-    .fams { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 2px; }
+    .fams { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); width: 100%; gap: 2px; }
     .fam span { padding: 9px 0; text-align: center; font-size: 0.875rem; }
   }
   .fam { position: relative; flex: none; }

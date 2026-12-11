@@ -2,11 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Legal from '../components/Legal.astro';
 import { site } from '../config/site';
+import { allgemein } from '../lib/inhalte';
+import { plain, md } from '../lib/text';
 import { u } from '../lib/url';
+const s = allgemein.seite404;
 ---
-<Base path="/404" title={`Seite nicht gefunden | ${site.name}`} description="Diese Seite gibt es nicht." noindex>
-  <Legal titel="Nicht gefunden">
-    <p>Diese Seite gibt es nicht, oder nicht mehr. Alles Wichtige steht auf der Startseite.</p>
+<Base path="/404" title={`${plain(s.titel)} | ${site.name}`} description={plain(s.text)} noindex>
+  <Legal titel={plain(s.titel)}>
+    <Fragment set:html={md(s.text)} />
     <p><a href={u('/')}>Zur Startseite</a></p>
   </Legal>
 </Base>

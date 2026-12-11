@@ -1,0 +1,55 @@
+---
+/** Bisherige Projekte: Karten mit Foto, Eckdaten und kurzem Text. Ohne Einträge bleibt der Bereich aus. */
+import { Image } from 'astro:assets';
+import Title from './Title.astro';
+import { projekte as P } from '../lib/inhalte';
+import { plain, line, md } from '../lib/text';
+import { bild } from '../lib/bilder';
+import { logoPath, Z } from '../lib/zirbel';
+const karten = P.projekte.map((p) => ({ ...p, foto: bild(p.bild), meta: [p.leistung, p.material, p.jahr].filter(Boolean).map(plain) }));
+const LOGO = logoPath();
+---
+<section class="section" id="projekte" aria-labelledby="p-h">
+  <div class="wrap">
+    <div class="head split">
+      {P.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(P.eyebrow)}</p>}
+      <Title id="p-h" lead={plain(P.titel)} rest={plain(P.rest ?? '') || undefined} />
+      {P.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(P.text)} />}
+    </div>
+
+    <ul class="grid" role="list">
+      {karten.map((p, i) => (
+        <li class="tile card" data-reveal style={`--d:${i % 3}`}>
+          <div class="pic">
+            {p.foto ? (
+              <Image src={p.foto} alt={plain(p.bildAlt || p.titel)} widths={[420, 840, 1260]} sizes="(min-width: 1080px) 400px, (min-width: 700px) 50vw, 100vw" loading="lazy" />
+            ) : (
+              <svg class="ph" viewBox={`-200 -120 ${Z.w + 400} ${Z.h + 240}`} aria-hidden="true"><path d={LOGO} /></svg>
+            )}
+          </div>
+          <div class="body">
+            {p.meta.length > 0 && <p class="meta">{p.meta.map((m, k) => <>{k > 0 && <span class="sep" aria-hidden="true">·</span>}<span>{m}</span></>)}</p>}
+            <h3>{plain(p.titel)}</h3>
+            {p.text && <div class="txt" set:html={md(p.text)} />}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid { list-style: none; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .card { display: flex; flex-direction: column; overflow: hidden; }
+  .pic { aspect-ratio: 4 / 3; background: var(--bg-3); display: grid; place-items: center; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease); }
+  .card:hover .pic :global(img) { transform: scale(1.03); }
+  .ph { width: 34%; height: auto; fill: var(--ink-3); opacity: 0.35; }
+  .body { display: grid; gap: 10px; padding: clamp(22px, 2.6vw, 30px); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--fs-small); font-weight: 600; color: var(--green-ink); }
+  .sep { color: var(--ink-3); font-weight: 500; }
+  h3 { font-size: var(--fs-h3); letter-spacing: -0.03em; line-height: 1.12; }
+  .txt { color: var(--ink-2); }
+  .txt :global(p + p), .txt :global(ul) { margin-top: 0.6em; }
+  .txt :global(ul) { padding-left: 1.2em; }
+</style>

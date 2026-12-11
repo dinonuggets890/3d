@@ -1,21 +1,35 @@
 ---
+/** Startseite: Hero, dann die Bereiche in der Reihenfolge aus inhalte/bereiche.json. */
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Marquee from '../components/Marquee.astro';
 import Leistungen from '../components/Leistungen.astro';
 import Material from '../components/Material.astro';
+import Berater from '../components/Berater.astro';
+import Projekte from '../components/Projekte.astro';
+import Stimmen from '../components/Stimmen.astro';
 import UeberMich from '../components/UeberMich.astro';
 import Faq from '../components/Faq.astro';
 import Anfrage from '../components/Anfrage.astro';
 import { betrieb, website, faqPage } from '../lib/seo';
-import { faq } from '../data/faq';
+import { bereiche, aktiv, faq } from '../lib/inhalte';
+import { plain } from '../lib/text';
+
+const TEIL = {
+  laufband: Marquee,
+  leistungen: Leistungen,
+  material: Material,
+  berater: Berater,
+  projekte: Projekte,
+  stimmen: Stimmen,
+  'ueber-mich': UeberMich,
+  faq: Faq,
+  anfrage: Anfrage,
+};
+const zeigen = bereiche.filter((b) => b.aktiv).map((b) => TEIL[b.id]);
+const schema = [betrieb(), website(), ...(aktiv('faq') ? [faqPage(faq.fragen.map((f) => ({ frage: plain(f.frage), antwort: plain(f.antwort) })))] : [])];
 ---
-<Base path="/" schema={[betrieb(), website(), faqPage(faq)]}>
+<Base path="/" schema={schema}>
   <Hero />
-  <Marquee />
-  <Leistungen />
-  <Material />
-  <UeberMich />
-  <Faq />
-  <Anfrage />
+  {zeigen.map((Teil) => <Teil />)}
 </Base>

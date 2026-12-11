@@ -1,0 +1,112 @@
+{
+  "stand": "Dezember 2026",
+  "kleinunternehmer": true,
+  "ustId": "",
+  "wirtschaftsId": "",
+  "hoster": {
+    "name": "STRATO GmbH",
+    "anschrift": "Otto-Ostrowski-Straße 7, 10249 Berlin"
+  },
+  "impressum": {
+    "titel": "Impressum",
+    "beschreibung": "Impressum von {name}, 3D-Druck, 3D-Scan und Konstruktion in {stadt}.",
+    "abschnitte": [
+      {
+        "aktiv": true,
+        "titel": "",
+        "text": "[TODO Impressum vor Veröffentlichung prüfen lassen]"
+      },
+      {
+        "aktiv": true,
+        "titel": "Angaben nach § 5 DDG",
+        "text": "{inhaber}\n{name}\n{anschrift}\nDeutschland"
+      },
+      {
+        "aktiv": true,
+        "titel": "Kontakt",
+        "text": "E-Mail: {email}\nTelefon: {telefon}"
+      },
+      {
+        "aktiv": true,
+        "titel": "Umsatzsteuer",
+        "text": "{ust}"
+      },
+      {
+        "aktiv": true,
+        "titel": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
+        "text": "{inhaber}, Anschrift wie oben."
+      },
+      {
+        "aktiv": true,
+        "titel": "Verbraucherstreitbeilegung",
+        "text": "Ich bin nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+      },
+      {
+        "aktiv": true,
+        "titel": "Bildnachweis",
+        "text": "Grafiken und Animationen auf dieser Website: {inhaber}."
+      }
+    ]
+  },
+  "datenschutz": {
+    "titel": "Datenschutz",
+    "beschreibung": "Datenschutzerklärung von {name}: keine Cookies, kein Tracking, keine Drittanbieter. Daten nur bei einer Anfrage.",
+    "abschnitte": [
+      {
+        "aktiv": true,
+        "titel": "",
+        "text": "[TODO Datenschutzerklärung vor Veröffentlichung prüfen lassen]"
+      },
+      {
+        "aktiv": true,
+        "titel": "Das Wichtigste in Kürze",
+        "text": "- Diese Website setzt keine Cookies, speichert nichts in Ihrem Browser und lädt nichts von fremden Servern.\n- Es gibt kein Tracking, keine Analyse-Werkzeuge und keine Werbung.\n- Personenbezogene Daten verarbeite ich nur, wenn Sie mir eine Anfrage schicken, und nur, um diese zu beantworten.\n- Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt."
+      },
+      {
+        "aktiv": true,
+        "titel": "Verantwortlicher",
+        "text": "Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:\n\n{inhaber}, {name}\n{anschrift}\nE-Mail: {email}"
+      },
+      {
+        "aktiv": true,
+        "titel": "Hosting und Server-Logfiles",
+        "text": "Website und Postfach liegen bei der {hoster}. Strato verarbeitet die Daten, die beim Aufruf der Website anfallen, in meinem Auftrag auf Grundlage eines Vertrags zur Auftragsverarbeitung nach Art. 28 DSGVO. [TODO AV-Vertrag im Strato-Kundenbereich abschließen]\n\nBeim Aufruf einer Seite überträgt Ihr Browser automatisch Daten an den Server, die in Logdateien gespeichert werden: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite oder Datei, Statuscode und Datenmenge, die zuvor besuchte Seite (Referrer), soweit Ihr Browser sie übermittelt, sowie Browser und Betriebssystem.\n\nZweck ist die Auslieferung der Website sowie ihre Stabilität und Sicherheit. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse liegt im sicheren und fehlerfreien Betrieb. Die Logdateien werden nach [TODO Speicherdauer laut Strato] gelöscht oder anonymisiert. Die Verbindung ist per TLS verschlüsselt."
+      },
+      {
+        "aktiv": true,
+        "titel": "Anfrageformular und E-Mail",
+        "text": "Wenn Sie das [Anfrageformular](/#anfrage) nutzen, verarbeite ich die Angaben, die Sie eintragen: worum es geht, Ihre Nachricht, Ihren Namen, Ihre E-Mail-Adresse und freiwillig Ihre Telefonnummer. Haben Sie eine Empfehlung aus dem Materialberater übernommen, wird diese mitgeschickt. Der Server schickt die Angaben als E-Mail an {email}. Auf dem Webspace selbst werden die Inhalte nicht gespeichert. {bestaetigung}\n\nZweck ist die Beantwortung Ihrer Anfrage und gegebenenfalls ein Angebot. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, weil die Anfrage einen möglichen Auftrag vorbereitet, sonst Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse an der Beantwortung. Für E-Mails, die Sie mir direkt schreiben, gilt dasselbe.\n\nAnfragen, aus denen kein Auftrag entsteht, lösche ich, sobald sie erledigt sind, spätestens nach [TODO Frist]. Wird ein Auftrag daraus, bewahre ich die Unterlagen so lange auf, wie es handels- und steuerrechtliche Fristen verlangen."
+      },
+      {
+        "aktiv": true,
+        "titel": "Materialberater",
+        "text": "Der Materialberater rechnet ausschließlich in Ihrem Browser. Ihre Antworten werden weder gespeichert noch an den Server übertragen, es sei denn, Sie übernehmen die Empfehlung in das Anfrageformular und schicken es ab."
+      },
+      {
+        "aktiv": true,
+        "titel": "Schutz vor Missbrauch",
+        "text": "Damit das Formular nicht für Spam missbraucht wird, lässt der Server höchstens {anfragenProStunde} Anfragen pro Stunde und Anschluss zu. Dafür speichert er einen Prüfwert, der aus Ihrer IP-Adresse und einem zufälligen Schlüssel berechnet wird, nicht die IP-Adresse selbst. Prüfwerte, die älter als zwei Stunden sind, werden automatisch gelöscht. Zusätzlich erkennen ein unsichtbares Feld und die Zeit bis zum Absenden automatisierte Einsendungen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse ist der Schutz vor Missbrauch."
+      },
+      {
+        "aktiv": true,
+        "titel": "Schriften und Inhalte",
+        "text": "Schrift, Grafiken, Fotos und Skripte kommen ausschließlich von diesem Webspace. Es gibt keine Verbindungen zu Schriftdiensten, Kartendiensten, Videoplattformen oder sozialen Netzwerken. Ob die Seite hell oder dunkel erscheint, richtet sich nach der Einstellung Ihres Geräts; dafür wird nichts gespeichert."
+      },
+      {
+        "aktiv": true,
+        "titel": "Weitergabe von Daten",
+        "text": "Ich gebe Ihre Daten nicht an Dritte weiter. Ausnahmen sind Strato als Auftragsverarbeiter, Stellen, die für die Erfüllung eines Auftrags nötig sind, etwa ein Versanddienstleister, wenn Sie Versand wünschen, und Fälle, in denen ich gesetzlich dazu verpflichtet bin. Eine Übermittlung in Länder außerhalb der Europäischen Union findet nicht statt."
+      },
+      {
+        "aktiv": true,
+        "titel": "Ihre Rechte",
+        "text": "Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21). Eine formlose E-Mail an {email} genügt."
+      },
+      {
+        "aktiv": true,
+        "titel": "Beschwerderecht",
+        "text": "Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für mich ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach."
+      }
+    ]
+  }
+}

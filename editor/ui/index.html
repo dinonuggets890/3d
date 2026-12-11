@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="zw-token" content="__TOKEN__" />
+    <meta name="zw-vorschau" content="__VORSCHAU__" />
+    <title>Zirbelwerk · Editor</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%232f9e52'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header class="top">
+      <button class="icon only-narrow" id="nav-auf" type="button" aria-label="Menü">☰</button>
+      <p class="brand">Zirbelwerk <span>Editor</span></p>
+      <p class="status" id="status" role="status" aria-live="polite"><i></i><span>Lädt …</span></p>
+      <div class="top-act">
+        <button class="ghost" id="pv-an" type="button" aria-pressed="true">Vorschau</button>
+        <a class="ghost" id="pv-tab" target="_blank" rel="noopener" href="#">Im Browser öffnen ↗</a>
+        <button class="primary" id="zu-veroeff" type="button">Veröffentlichen</button>
+      </div>
+    </header>
+
+    <div class="app" id="app">
+      <nav class="side" id="nav" aria-label="Bereiche des Editors"></nav>
+      <main class="form" id="form" tabindex="-1"></main>
+      <section class="pv" id="pv" aria-label="Vorschau">
+        <div class="pv-bar">
+          <div class="seg" role="group" aria-label="Gerät">
+            <button type="button" data-geraet="1280" aria-pressed="true">Desktop</button>
+            <button type="button" data-geraet="820">Tablet</button>
+            <button type="button" data-geraet="390">Handy</button>
+          </div>
+          <button class="ghost small" id="pv-neu" type="button" title="Vorschau neu laden">↻ Neu laden</button>
+        </div>
+        <div class="pv-rahmen" id="pv-rahmen">
+          <iframe id="pv-frame" title="Vorschau der Seite"></iframe>
+          <p class="pv-warte" id="pv-warte">Vorschau startet …</p>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="frage">
+      <form method="dialog">
+        <p id="frage-text"></p>
+        <div class="dlg-act">
+          <button value="nein" class="ghost">Abbrechen</button>
+          <button value="ja" class="primary" id="frage-ja">Weiter</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

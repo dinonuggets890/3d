@@ -1,21 +1,20 @@
 ---
 import Logo from './Logo.astro';
 import { u } from '../lib/url';
+import { nav, aktiv, allgemein } from '../lib/inhalte';
+import { site } from '../config/site';
 const home = u('/');
-const links = [
-  { href: `${home}#leistungen`, label: 'Leistungen' },
-  { href: `${home}#material`, label: 'Material' },
-  { href: `${home}#ueber-mich`, label: 'Über mich' },
-  { href: `${home}#faq`, label: 'FAQ' },
-];
+const links = nav.map((b) => ({ href: `${home}#${b.id}`, label: b.nav }));
+const knopf = allgemein.kopf?.knopf?.trim() || 'Anfragen';
+const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
 ---
 <header class="hdr" data-header>
   <div class="wrap bar">
-    <a class="brand" href={home} aria-label="Zirbelwerk, zur Startseite"><Logo size={26} /></a>
+    <a class="brand" href={home} aria-label={`${site.name}, zur Startseite`}><Logo size={26} /></a>
     <nav class="nav" aria-label="Hauptnavigation">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <a class="btn btn-primary btn-small cta" href={`${home}#anfrage`}>Anfragen</a>
+    <a class="btn btn-primary btn-small cta" href={ziel}>{knopf}</a>
     <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menü öffnen">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
     </button>
@@ -23,7 +22,7 @@ const links = [
   <div id="menu" class="menu" popover>
     <nav aria-label="Menü">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <a href={`${home}#anfrage`}>Anfragen</a>
+      <a href={ziel}>{knopf}</a>
     </nav>
     <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Menü schließen">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>

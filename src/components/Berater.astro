@@ -1,16 +1,36 @@
 ---
-/** Materialberater. Braucht JavaScript; ohne bleibt das Datenblatt. */
-const fragen = [
+/**
+ * Materialberater. Braucht JavaScript; ohne bleibt der Bereich aus.
+ * Fragen und Antwortwerte sind fest (die Logik in berater.ts hängt daran),
+ * die Texte kommen aus inhalte/material.json.
+ */
+import { material, aktiv } from '../lib/inhalte';
+import { plain, line } from '../lib/text';
+const B = material.berater ?? ({} as Partial<typeof material.berater>);
+const FEST = [
   { id: 'ort', frage: 'Wo wird das Teil eingesetzt?', opt: [['innen', 'Drinnen'], ['aussen', 'Draußen']] },
   { id: 'waerme', frage: 'Wie warm wird es?', hint: 'Warm: etwa im Auto im Sommer. Heiß: nahe Motor oder Heizung.', opt: [['normal', 'Normal'], ['warm', 'Warm, bis 80 °C'], ['heiss', 'Heiß, über 100 °C']] },
   { id: 'last', frage: 'Wie stark wird es belastet?', hint: 'Kaum: Abdeckung, Deko. Normal: Halter, Clip. Stark: tragend, Zahnrad.', opt: [['kaum', 'Kaum'], ['normal', 'Normal'], ['stark', 'Stark']] },
   { id: 'art', frage: 'Starr oder flexibel?', opt: [['starr', 'Starr'], ['flexibel', 'Flexibel wie Gummi']] },
   { id: 'prio', frage: 'Was ist am wichtigsten?', opt: [['ausgewogen', 'Ausgewogen'], ['preis', 'Günstig'], ['genau', 'Passgenau'], ['optik', 'Optik']] },
 ];
+const fragen = FEST.map((f, i) => {
+  const t = B.fragen?.[i];
+  return {
+    id: f.id,
+    frage: plain(t?.frage?.trim() || f.frage),
+    hint: t ? plain(t.hinweis ?? '') : (f.hint ?? ''),
+    opt: f.opt.map(([v, l], k) => [v, plain(t?.antworten?.[k]?.trim() || l)]),
+  };
+});
+const blatt = aktiv('material');
+const anfragen = aktiv('anfrage');
 ---
+<section class="section bsec" id="berater" aria-labelledby="b-h">
+<div class="wrap">
 <div class="ber" data-berater>
   <div class="intro">
-    <h3 class="bt">Welches Material passt?<span class="dim"> Fünf Fragen, eine Empfehlung.</span></h3>
+    <h2 class="bt" id="b-h">{plain(B.titel ?? 'Welches Material passt?')}{B.rest?.trim() && <span class="dim"> {plain(B.rest)}</span>}</h2>
   </div>
   <form class="qs" aria-label="Fragen zum Einsatz des Teils">
     {fragen.map((f, i) => (
@@ -34,17 +54,23 @@ const fragen = [
       <p class="ol">Fällt raus</p>
       <ul data-b-out></ul>
     </div>
-    <div class="act">
-      <button type="button" class="btn btn-light btn-small" data-b-show>Im Datenblatt ansehen</button>
-      <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>Damit anfragen <span class="arr" aria-hidden="true">→</span></a>
-    </div>
-    <p class="fine">Eine erste Orientierung. Welches Material es am Ende wird, besprechen wir nach Ihrer Anfrage.</p>
+    {(blatt || anfragen) && (
+      <div class="act">
+        {blatt && <button type="button" class="btn btn-light btn-small" data-b-show>{plain(B.knopfDatenblatt || 'Im Datenblatt ansehen')}</button>}
+        {anfragen && <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')} <span class="arr" aria-hidden="true">→</span></a>}
+      </div>
+    )}
+    {B.hinweis?.trim() && <p class="fine" set:html={line(B.hinweis)} />}
   </aside>
 </div>
+</div>
+</section>
 
 <style>
-  .ber { display: none; gap: 20px; margin-top: clamp(64px, 8vw, 112px); }
-  :global(html.js) .ber { display: grid; }
+  .bsec { display: none; }
+  :global(html.js) .bsec { display: block; }
+  .ber { display: grid; gap: 20px; }
+  :global(#material) + .bsec .ber { margin-top: clamp(64px, 8vw, 112px); }
   @media (min-width: 1000px) {
     .ber { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
     .intro { grid-column: 1 / -1; }

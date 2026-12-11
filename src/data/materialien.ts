@@ -4,7 +4,11 @@
  * des Grundmaterials, kein eigenes Material.
  * Werte 1 bis 5 sind Richtwerte im Vergleich untereinander, keine Datenblattwerte.
  * temp: Wärmeformbeständigkeit in °C, grob gerundet, je nach Hersteller verschieden.
+ * Die Daten stehen in inhalte/material.json und werden im Editor gepflegt.
  */
+import inhalt from '../../inhalte/material.json' with { type: 'json' };
+import { slug } from '../lib/slug.ts';
+
 export interface Variante {
   id: string;
   name: string;
@@ -37,108 +41,39 @@ export type Achse = (typeof ACHSEN)[number]['key'];
 export const STUFE = ['', 'gering', 'mäßig', 'mittel', 'hoch', 'sehr hoch'];
 export const PREIS = ['', 'günstig', 'mittel', 'höher'];
 
-export const familien: Familie[] = [
-  {
-    id: 'pla', name: 'PLA',
-    varianten: [
-      {
-        id: 'pla', name: 'PLA', lang: 'Polylactid', farbe: '#43a35e',
-        kurz: 'Der Klassiker für Modelle und Teile ohne Hitze.',
-        werte: { steif: 4, zaeh: 2, waerme: 1, wetter: 1, flex: 1, mass: 5 }, temp: 55, preis: 1, aufwand: 1, optik: 2,
-        gutFuer: ['Prototypen und Modelle', 'Halter für innen', 'Passproben'],
-        beachten: 'Wird schon bei mäßiger Wärme weich, etwa im Auto im Sommer.',
-      },
-    ],
-  },
-  {
-    id: 'petg', name: 'PETG',
-    varianten: [
-      {
-        id: 'petg', name: 'PETG', lang: 'Polyethylenterephthalat-Glykol', farbe: '#3a86c8',
-        kurz: 'Zäher Allrounder für Teile, die etwas aushalten müssen.',
-        werte: { steif: 3, zaeh: 4, waerme: 2, wetter: 3, flex: 2, mass: 4 }, temp: 70, preis: 1, aufwand: 1, optik: 2,
-        gutFuer: ['Ersatzteile für Haushalt und Garten', 'Clips und Halter', 'Kontakt mit Wasser'],
-        beachten: 'Für Dauereinsatz in praller Sonne nicht die erste Wahl.',
-      },
-      {
-        id: 'petg-cf', name: 'PETG-CF', lang: 'PETG mit Kohlefaser', farbe: '#2f3236',
-        kurz: 'Steifer als PETG, matt und sehr maßhaltig.',
-        werte: { steif: 4, zaeh: 3, waerme: 2, wetter: 3, flex: 1, mass: 5 }, temp: 75, preis: 2, aufwand: 2, optik: 3,
-        gutFuer: ['Steife Halter und Rahmen', 'Maßhaltige Funktionsteile', 'Sichtteile'],
-        beachten: 'Etwas spröder als reines PETG.',
-      },
-    ],
-  },
-  {
-    id: 'abs', name: 'ABS',
-    varianten: [
-      {
-        id: 'abs', name: 'ABS', lang: 'Acrylnitril-Butadien-Styrol', farbe: '#9aa0a6',
-        kurz: 'Bewährter Technikkunststoff für warme Umgebungen.',
-        werte: { steif: 3, zaeh: 4, waerme: 4, wetter: 2, flex: 2, mass: 3 }, temp: 95, preis: 1, aufwand: 2, optik: 1,
-        gutFuer: ['Teile nahe Wärmequellen', 'Gehäuse für Elektronik', 'Auto-Innenraum'],
-        beachten: 'Vergilbt und versprödet auf Dauer in der Sonne.',
-      },
-      {
-        id: 'abs-cf', name: 'ABS-CF', lang: 'ABS mit Kohlefaser', farbe: '#2f3236',
-        kurz: 'Steifer und formstabiler als ABS, mit matter Oberfläche.',
-        werte: { steif: 4, zaeh: 3, waerme: 4, wetter: 2, flex: 1, mass: 4 }, temp: 100, preis: 2, aufwand: 2, optik: 3,
-        gutFuer: ['Steife Teile bei Wärme', 'Vorrichtungen', 'Halter im Innenraum'],
-        beachten: 'Weniger schlagzäh als reines ABS.',
-      },
-    ],
-  },
-  {
-    id: 'asa', name: 'ASA',
-    varianten: [
-      {
-        id: 'asa', name: 'ASA', lang: 'Acrylnitril-Styrol-Acrylat', farbe: '#d8d2c4',
-        kurz: 'Wie ABS, aber für draußen gemacht.',
-        werte: { steif: 3, zaeh: 4, waerme: 4, wetter: 5, flex: 2, mass: 3 }, temp: 95, preis: 2, aufwand: 2, optik: 2,
-        gutFuer: ['Balkon und Garten', 'Anbauteile an Auto und Fahrrad', 'Abdeckungen im Freien'],
-        beachten: 'Etwas teurer als ABS.',
-      },
-      {
-        id: 'asa-cf', name: 'ASA-CF', lang: 'ASA mit Kohlefaser', farbe: '#2f3236',
-        kurz: 'Wetterfest und steif, mit matter Kohlefaser-Optik.',
-        werte: { steif: 4, zaeh: 3, waerme: 4, wetter: 5, flex: 1, mass: 4 }, temp: 100, preis: 3, aufwand: 2, optik: 3,
-        gutFuer: ['Steife Außenteile', 'Halter unter Last im Freien', 'Sichtteile draußen'],
-        beachten: 'Weniger schlagzäh als reines ASA.',
-      },
-    ],
-  },
-  {
-    id: 'pa', name: 'PA6',
-    varianten: [
-      {
-        id: 'pa6-cf', name: 'PA6-CF', lang: 'Polyamid 6 mit Kohlefaser', farbe: '#3b3e42',
-        kurz: 'Das Schwergewicht für Teile, die richtig arbeiten müssen.',
-        werte: { steif: 5, zaeh: 4, waerme: 5, wetter: 3, flex: 1, mass: 4 }, temp: 150, preis: 3, aufwand: 3, optik: 3,
-        gutFuer: ['Zahnräder und Mechanik', 'Heiße Umgebung', 'Hoch belastete Vorrichtungen'],
-        beachten: 'Aufwendig im Druck, daher teurer.',
-      },
-      {
-        id: 'pa6-gf', name: 'PA6-GF', lang: 'Polyamid 6 mit Glasfaser', farbe: '#cfd3d6',
-        kurz: 'Zäh, fest und hitzebeständig, verzeiht auch einen Stoß.',
-        werte: { steif: 4, zaeh: 5, waerme: 5, wetter: 3, flex: 1, mass: 4 }, temp: 150, preis: 3, aufwand: 3, optik: 2,
-        gutFuer: ['Belastete Teile mit Stößen', 'Heiße Umgebung', 'Robuste Gehäuse'],
-        beachten: 'Etwas weniger steif als PA6-CF.',
-      },
-    ],
-  },
-  {
-    id: 'tpu', name: 'TPU',
-    varianten: [
-      {
-        id: 'tpu', name: 'TPU', lang: 'Thermoplastisches Polyurethan', farbe: '#e0663a',
-        kurz: 'Gummiartig und flexibel: dämpft, dichtet, greift.',
-        werte: { steif: 1, zaeh: 5, waerme: 2, wetter: 4, flex: 5, mass: 2 }, temp: 60, preis: 2, aufwand: 2, optik: 1,
-        gutFuer: ['Puffer, Füße, Dichtungen', 'Schutzkappen und Griffe', 'Kantenschutz'],
-        beachten: 'Gibt unter Last nach, nicht für tragende Teile.',
-      },
-    ],
-  },
-];
+/** Familien und Varianten aus inhalte/material.json. Kennungen entstehen aus dem Namen. */
+const ids = new Set<string>();
+const eindeutig = (s: string) => {
+  let id = slug(s);
+  while (ids.has(id)) id += '-2';
+  ids.add(id);
+  return id;
+};
+const stufe = (n: unknown, max: number) => Math.min(max, Math.max(1, Math.round(Number(n) || 1)));
+export const familien: Familie[] = (inhalt.familien as unknown as Familie[])
+  .filter((f) => f.name?.trim() && f.varianten?.length)
+  .map((f) => ({
+    id: eindeutig(`fam ${f.name}`).replace(/^fam-/, ''),
+    name: f.name.trim(),
+    varianten: f.varianten
+      .filter((v) => v.name?.trim())
+      .map((v) => ({
+        ...v,
+        id: eindeutig(v.name),
+        name: v.name.trim(),
+        werte: Object.fromEntries(ACHSEN.map((a) => [a.key, stufe(v.werte?.[a.key], 5)])) as Variante['werte'],
+        temp: Number(v.temp) || 0,
+        preis: stufe(v.preis, 3) as Variante['preis'],
+        aufwand: stufe(v.aufwand, 3) as Variante['aufwand'],
+        optik: stufe(v.optik, 3) as Variante['optik'],
+        gutFuer: (v.gutFuer ?? []).filter((x) => x.trim()),
+        farbe: /^#[0-9a-f]{3,8}$/i.test(v.farbe ?? '') ? v.farbe : '#8a8f98',
+      })),
+  }))
+  .filter((f) => f.varianten.length);
+
+/** Familie, die das Datenblatt zuerst zeigt */
+export const standardFamilie = Math.max(0, familien.findIndex((f) => f.name.toLowerCase() === String(inhalt.standard ?? '').trim().toLowerCase()));
 
 export const alleVarianten = familien.flatMap((f) => f.varianten.map((v) => ({ ...v, familie: f.id })));
 

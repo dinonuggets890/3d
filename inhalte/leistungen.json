@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Leistungen",
+  "titel": "Leistungen",
+  "rest": "Vom kaputten Teil zum neuen.",
+  "text": "Fünf Dinge, die ich mache. Alle aus einer Hand, alle in {stadt}.",
+  "kacheln": [
+    {
+      "id": "ersatzteile",
+      "aktiv": true,
+      "titel": "Ersatzteile nachbauen",
+      "text": "Gebrochen, verloren, nicht mehr lieferbar? Ich baue das Teil nach, passgenau und oft stabiler als das Original."
+    },
+    {
+      "id": "scan",
+      "aktiv": true,
+      "titel": "3D-Scan",
+      "text": "Ich erfasse die Form eines Bauteils digital. Als Grundlage für Nachbau, Anpassung oder Dokumentation."
+    },
+    {
+      "id": "konstruktion",
+      "aktiv": true,
+      "titel": "Konstruktion",
+      "text": "Von der Skizze oder dem Messwert zum sauberen CAD-Modell, gleich druckgerecht konstruiert."
+    },
+    {
+      "id": "kleinserien",
+      "aktiv": true,
+      "titel": "Kleinserien",
+      "text": "Ein Teil oder fünfzig: gleiche Qualität bei jedem Stück, ganz ohne teures Spritzgusswerkzeug."
+    },
+    {
+      "id": "prototypen",
+      "aktiv": true,
+      "titel": "Prototypen",
+      "text": "Ideen schnell zum Anfassen. Testen, anpassen, neu drucken, bis es passt."
+    }
+  ],
+  "druckraum": {
+    "aktiv": true,
+    "label": "Druckraum",
+    "text": "So groß darf ein Teil in einem Stück sein. Was größer ist, teile ich auf und verbinde es danach sauber."
+  }
+}

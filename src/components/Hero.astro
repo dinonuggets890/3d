@@ -7,7 +7,8 @@
  * Ohne Bewegung steht das fertige Logo da.
  */
 import { Z, pillPath } from '../lib/zirbel';
-import { site } from '../config/site';
+import { start, aktiv } from '../lib/inhalte';
+import { plain, line, woerter } from '../lib/text';
 
 const V = 3300; // Einheiten pro Sekunde
 const START = 0.75; // Düse ist da, erste Bahn beginnt
@@ -76,7 +77,11 @@ const ext = rows.map((r) => {
   const lead = r.dir > 0 ? r.x1 + G : r.x0 - G;
   return { ...r, x: r.dir > 0 ? lead - W : lead, W, g1: lead, g2: lead - r.dir * G };
 });
-const v = site.druckvolumen;
+const titel = woerter(start.titel);
+const ziel = start.link?.ziel?.trim() || 'leistungen';
+const zweiter = start.link?.text?.trim() && (ziel === 'anfrage' || aktiv(ziel as never)) ? start.link.text : '';
+const erster = aktiv('anfrage') && start.knopf?.trim() ? start.knopf : '';
+const ruhig = start.animation === false;
 
 // Druckplatte als Fluchtpunkt-Raster: Linien laufen auf einen Punkt über dem Horizont zu
 const GW = 1800, GH = 560, VP = -320;
@@ -93,7 +98,7 @@ for (let k = 1; k <= 9; k++) {
 ---
 <section class="hero" aria-labelledby="hero-h">
   <div class="wrap inner">
-    <figure class="sig" data-signet aria-hidden="true" title="Neu drucken">
+    <figure class:list={['sig', { ruhig }]} data-signet={ruhig ? undefined : ''} aria-hidden="true" title={ruhig ? undefined : 'Neu drucken'}>
       <svg class="plate" viewBox={`0 0 ${GW} ${GH}`} width={GW} height={GH} focusable="false"><path d={grid.join('')} /></svg>
       <svg class="model" viewBox={`-60 -60 ${Z.w + 120} ${Z.h + 120}`} focusable="false">
         <defs>
@@ -124,18 +129,20 @@ for (let k = 1; k <= 9; k++) {
     </figure>
 
     <h1 id="hero-h">
-      <span class="kicker" data-reveal style="--d:1">3D-Druck in {site.stadt}</span>
+      {start.kicker?.trim() && <span class="kicker" data-reveal style="--d:1">{plain(start.kicker)}</span>}
       <span class="display split-words" data-reveal-words>
-        <span class="w"><span style="--i:0">Teile,</span></span> <span class="w"><span style="--i:1">die</span></span> <span class="w"><span style="--i:2">passen<span class="dot">.</span></span></span>
+        {titel.w.map((w, i) => (
+          <><span class="w"><span style={`--i:${i}`}>{w}{i === titel.w.length - 1 && titel.punkt && <span class="dot">.</span>}</span></span>{i < titel.w.length - 1 ? ' ' : ''}</>
+        ))}
       </span>
     </h1>
-    <p class="lead" data-reveal style="--d:3">
-      Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis <span class="nw">{v.x} × {v.y} × {v.z} mm</span>.
-    </p>
-    <div class="ctas" data-reveal style="--d:4">
-      <a class="btn btn-primary" href="#anfrage">Unverbindlich anfragen <span class="arr" aria-hidden="true">→</span></a>
-      <a class="link" href="#leistungen">Leistungen ansehen <span class="arr" aria-hidden="true">↓</span></a>
-    </div>
+    {start.text?.trim() && <p class="lead" data-reveal style="--d:3" set:html={line(start.text)} />}
+    {(erster || zweiter) && (
+      <div class="ctas" data-reveal style="--d:4">
+        {erster && <a class="btn btn-primary" href="#anfrage">{erster} <span class="arr" aria-hidden="true">→</span></a>}
+        {zweiter && <a class="link" href={`#${ziel}`}>{zweiter} <span class="arr" aria-hidden="true">↓</span></a>}
+      </div>
+    )}
   </div>
   <style is:inline set:html={css}></style>
 </section>
@@ -163,6 +170,8 @@ for (let k = 1; k <= 9; k++) {
   .nz { fill: var(--ink); opacity: 0; }
   .fil { fill: url(#hfil); }
   @media (prefers-reduced-motion: reduce) { .nz { display: none; } }
+  .ruhig .nz { display: none; }
+  .ruhig .ex { animation: none !important; }
 
   h1 { display: grid; justify-items: center; gap: 14px; }
   .kicker { font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); letter-spacing: 0; display: inline-flex; gap: 0.45em; }

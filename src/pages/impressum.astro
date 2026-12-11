@@ -2,40 +2,17 @@
 import Base from '../layouts/Base.astro';
 import Legal from '../components/Legal.astro';
 import { site } from '../config/site';
-const a = site.adresse;
+import { recht } from '../lib/inhalte';
+import { plain, md } from '../lib/text';
+const s = recht.impressum;
 ---
-<Base path="/impressum" title={`Impressum | ${site.name}`} description={`Impressum von ${site.name}, 3D-Druck, 3D-Scan und Konstruktion in ${site.stadt}.`}>
-  <Legal titel="Impressum" stand={site.rechtStand}>
-    <p>[TODO Impressum vor Veröffentlichung prüfen lassen]</p>
-
-    <h2>Angaben nach § 5 DDG</h2>
-    <address>
-      {site.inhaber}<br />
-      {site.name}<br />
-      {a ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <>[TODO Straße und Hausnummer]<br />[TODO PLZ] {site.stadt}</>}<br />
-      Deutschland
-    </address>
-
-    <h2>Kontakt</h2>
-    <p>
-      E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a><br />
-      Telefon: {site.telefon ? <a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a> : '[TODO Telefon]'}
-    </p>
-
-    <h2>Umsatzsteuer</h2>
-    {site.kleinunternehmer
-      ? <p>Kleinunternehmer nach § 19 UStG. Es wird keine Umsatzsteuer berechnet.</p>
-      : <p>Umsatzsteuer wird nach den gesetzlichen Vorschriften berechnet.</p>}
-    {site.ustId && <p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: {site.ustId}</p>}
-    {site.wirtschaftsId && <p>Wirtschafts-Identifikationsnummer nach § 139c AO: {site.wirtschaftsId}</p>}
-
-    <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-    <p>{site.inhaber}, Anschrift wie oben.</p>
-
-    <h2>Verbraucherstreitbeilegung</h2>
-    <p>Ich bin nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
-
-    <h2>Bildnachweis</h2>
-    <p>Grafiken und Animationen auf dieser Website: {site.inhaber}.</p>
+<Base path="/impressum" title={`${plain(s.titel)} | ${site.name}`} description={s.beschreibung}>
+  <Legal titel={plain(s.titel)} stand={site.rechtStand}>
+    {s.abschnitte.filter((a) => a.aktiv !== false).map((a) => (
+      <>
+        {a.titel?.trim() && <h2>{plain(a.titel)}</h2>}
+        <Fragment set:html={md(a.text)} />
+      </>
+    ))}
   </Legal>
 </Base>

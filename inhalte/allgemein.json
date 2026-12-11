@@ -1,0 +1,34 @@
+{
+  "name": "Zirbelwerk",
+  "inhaber": "Diyar Bozoglu",
+  "stadt": "Augsburg",
+  "email": "info@zirbelwerk.de",
+  "telefon": "",
+  "adresse": {
+    "strasse": "",
+    "plz": "",
+    "ort": "Augsburg"
+  },
+  "url": "https://zirbelwerk.de",
+  "druckvolumen": {
+    "x": 256,
+    "y": 256,
+    "z": 256
+  },
+  "seo": {
+    "titel": "Zirbelwerk | 3D-Druck, 3D-Scan und Konstruktion in Augsburg",
+    "beschreibung": "Ersatzteile nachbauen, 3D-Scan, CAD-Konstruktion, Kleinserien und Prototypen aus Augsburg. Jetzt unverbindlich anfragen."
+  },
+  "kopf": {
+    "knopf": "Anfragen"
+  },
+  "fuss": {
+    "claim": "3D-Druck, 3D-Scan und Konstruktion\naus {stadt}.",
+    "linkAnfrage": "Unverbindlich anfragen"
+  },
+  "seite404": {
+    "titel": "Nicht gefunden",
+    "text": "Diese Seite gibt es nicht, oder nicht mehr. Alles Wichtige steht auf der Startseite."
+  },
+  "platzhalterSichtbar": true
+}

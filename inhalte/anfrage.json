@@ -1,0 +1,48 @@
+{
+  "eyebrow": "Anfrage",
+  "titel": "Unverbindlich anfragen",
+  "text": "Beschreiben Sie kurz, worum es geht. Ich melde mich mit einer ehrlichen Einschätzung zu Machbarkeit und Aufwand.",
+  "kategorien": [
+    "Ersatzteil",
+    "3D-Scan",
+    "Konstruktion",
+    "Kleinserie",
+    "Prototyp",
+    "Etwas anderes"
+  ],
+  "felder": {
+    "kategorie": "Worum geht es?",
+    "nachricht": "Ihre Nachricht",
+    "platzhalter": "Zum Beispiel: Der Halteclip unserer Kühlschrankschublade ist abgebrochen. Das Original habe ich noch.",
+    "name": "Name",
+    "email": "E-Mail",
+    "telefon": "Telefon",
+    "optional": "optional",
+    "senden": "Anfrage senden"
+  },
+  "fehler": {
+    "kategorie": "Bitte wählen Sie aus, worum es geht.",
+    "nachricht": "Bitte beschreiben Sie Ihr Anliegen in ein paar Worten.",
+    "name": "Bitte geben Sie Ihren Namen an.",
+    "email": "Bitte prüfen Sie Ihre E-Mail-Adresse."
+  },
+  "datenschutz": "Ihre Angaben nutze ich nur, um Ihre Anfrage zu beantworten. Mehr in der [Datenschutzerklärung](/datenschutz).",
+  "direkt": {
+    "titel": "Lieber direkt?",
+    "punkte": [
+      "Unverbindlich, ohne Konto",
+      "Antwort mit Einschätzung zu Machbarkeit und Aufwand",
+      "Fotos gern später per E-Mail"
+    ]
+  },
+  "erfolg": "Danke, Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen.",
+  "danke": {
+    "titel": "Danke",
+    "text": "Ihre Anfrage ist angekommen. Ich melde mich in Kürze bei Ihnen."
+  },
+  "technik": {
+    "anfragenProStunde": 5,
+    "mindestSekunden": 4,
+    "bestaetigungsmail": false
+  }
+}
