@@ -1,6 +1,5 @@
 ---
 import Title from './Title.astro';
-import Logo from './Logo.astro';
 import { site } from '../config/site';
 ---
 <section class="section" id="ueber-mich" aria-labelledby="u-h">
@@ -9,27 +8,13 @@ import { site } from '../config/site';
       <p class="eyebrow" data-reveal>Über mich</p>
       <Title id="u-h" lead="Ein Ansprechpartner" rest="Von der Anfrage bis zum fertigen Teil." />
     </div>
-    <div class="txt">
-      <p class="lead" data-reveal style="--d:1">
-        Hinter {site.name} stehe ich, <strong>{site.inhaber}</strong> aus {site.stadt}. Ich scanne, konstruiere und drucke selbst. Sie sprechen also immer direkt mit der Person, die Ihr Teil macht.
-      </p>
-      <div class="name tile" data-reveal style="--d:2">
-        <Logo size={64} wordmark={false} />
-        <div>
-          <h3>Warum Zirbelwerk?</h3>
-          <p>Die Zirbelnuss ist das Wahrzeichen von {site.stadt}. Ihre Schuppen sitzen Reihe für Reihe, so wie ein 3D-Druck Schicht für Schicht entsteht.</p>
-        </div>
-      </div>
-    </div>
+    <p class="lead txt" data-reveal style="--d:1">
+      Hinter {site.name} stehe ich, <strong>{site.inhaber}</strong> aus {site.stadt}. Ich scanne, konstruiere und drucke selbst. Sie sprechen also immer direkt mit der Person, die Ihr Teil macht.
+    </p>
   </div>
 </section>
 
 <style>
-  .txt { display: grid; gap: 28px; }
-  @media (min-width: 960px) {
-    .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-  }
-  .name { display: flex; gap: 22px; align-items: center; padding: 24px 28px; border-radius: 24px; }
-  .name h3 { font-size: 1.0625rem; letter-spacing: -0.02em; margin-bottom: 4px; }
-  .name p { color: var(--ink-2); font-size: 0.9375rem; }
+  .txt { max-width: 34em; }
+  @media (min-width: 960px) { .txt { margin-left: auto; max-width: calc(50% - 24px); } }
 </style>

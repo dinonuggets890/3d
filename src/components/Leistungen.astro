@@ -10,34 +10,88 @@ import { site } from '../config/site';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-/* ---------- Ersatzteil: Halter aus Schichten ---------- */
-const ROWS: [number, number][][] = [
-  [[0, 40], [60, 140], [160, 200]],
-  [[0, 40], [60, 140], [160, 200]],
-  [[0, 200]],
-  [[0, 56]],
-  [[0, 56]],
-  [[0, 56], [104, 136]],
-  [[0, 56], [104, 136]],
-  [[0, 136]],
-  [[0, 136]],
-];
-const GAP = 4;
-const part = ROWS.flatMap((segs, r) => {
-  const y = 138 - 15 * r;
-  const out: { x: number; y: number; w: number; s: number }[] = [];
-  for (const [a, b] of segs) {
-    const len = b - a;
-    const k = Math.max(1, Math.round(len / (r % 2 ? 52 : 44)));
-    const w = (len - (k - 1) * GAP) / k;
-    for (let i = 0; i < k; i++) {
-      const x = a + i * (w + GAP);
-      const frac = r % 2 ? (200 - x - w) / 200 : x / 200;
-      out.push({ x: r1(x), y, w: r1(w), s: r1(r * 0.2 + frac * 0.2) });
-    }
+/* ---------- Ersatzteil: Nachbau liegend gedruckt, Draufsicht auf eine Schicht ----------
+ * Erst die Außenwand, dann die Wände um die Bohrungen, dann monotones Infill (45°).
+ * Alle Bahnen hängen an einer gemeinsamen Strecke s(t): Jede Bahn bekommt ein eigenes
+ * Strichmuster, der Versatz ist für alle gleich. So laufen alle Bahnen gleich schnell
+ * und bleiben in der Schleife im Takt. Ohne Bewegung steht die fertige Schicht da. */
+const OUT: [number, number][] = [[0, 150], [200, 150], [200, 108], [56, 108], [56, 45], [104, 45], [104, 75], [136, 75], [136, 18], [0, 18]];
+const HOLES: [number, number][] = [[50, 129], [150, 129]];
+const HR = 7;
+const EW = 4.4; // Bahnbreite
+const inside = (x: number, y: number, poly: [number, number][]) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
   }
-  return out;
-});
+  return c;
+};
+// Versatz nach innen (rechtwinkliges Polygon: Ecke wandert um beide Normalen)
+const inset = (poly: [number, number][], d: number): [number, number][] => {
+  const n = poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    let nx = (q[1] - p[1]) / len, ny = -(q[0] - p[0]) / len;
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    if (!inside(mx + nx * 0.5, my + ny * 0.5, poly)) { nx = -nx; ny = -ny; }
+    return [nx, ny];
+  });
+  return poly.map((p, i) => {
+    const a = n[(i - 1 + poly.length) % poly.length], b = n[i];
+    return [r1(p[0] + d * (a[0] + b[0])), r1(p[1] + d * (a[1] + b[1]))];
+  });
+};
+const wallPoly = inset(OUT, EW / 2);
+const wallD = 'M' + wallPoly.map((p) => p.join(' ')).join('L') + 'Z';
+const wallLen = wallPoly.reduce((sum, p, i) => { const q = wallPoly[(i + 1) % wallPoly.length]; return sum + Math.hypot(q[0] - p[0], q[1] - p[1]); }, 0);
+const holeR = HR + EW / 2;
+const holeD = (hx: number, hy: number) => `M${hx} ${hy + holeR}a${holeR} ${holeR} 0 1 1 0.01 0`;
+
+// Infill: Linien x + y = c, geschnitten mit dem inneren Umriss, Bohrungen ausgespart
+const fillPoly = inset(OUT, EW - 0.6);
+const SP = 5.6; // Linienabstand
+const lines: { a: [number, number]; b: [number, number] }[] = [];
+for (let c = 18 + SP * Math.SQRT2 * 0.5, j = 0; c < 350; c += SP * Math.SQRT2, j++) {
+  const xs: number[] = [];
+  fillPoly.forEach((p, i) => {
+    const q = fillPoly[(i + 1) % fillPoly.length];
+    const f1 = p[0] + p[1] - c, f2 = q[0] + q[1] - c;
+    if ((f1 < 0) !== (f2 < 0)) xs.push(p[0] + (f1 / (f1 - f2)) * (q[0] - p[0]));
+  });
+  xs.sort((m, n) => m - n);
+  let segs: [number, number][] = [];
+  for (let i = 0; i + 1 < xs.length; i += 2) segs.push([xs[i], xs[i + 1]]);
+  for (const [hx, hy] of HOLES) {
+    const R = HR + EW - 0.6, q = c - hy;
+    const disc = (hx + q) ** 2 - 2 * (hx * hx + q * q - R * R);
+    if (disc <= 0) continue;
+    const xa = (hx + q - Math.sqrt(disc)) / 2, xb = (hx + q + Math.sqrt(disc)) / 2;
+    segs = segs.flatMap(([u, w]) => (xb <= u || xa >= w ? [[u, w]] : [[u, xa], [xb, w]].filter(([m, n]) => n > m))) as [number, number][];
+  }
+  const cut = (EW / 2 - 0.3) / Math.SQRT2;
+  for (const [u, w] of segs) {
+    if (w - u - 2 * cut < 0.4) continue;
+    const A: [number, number] = [r1(u + cut), r1(c - u - cut)], B: [number, number] = [r1(w - cut), r1(c - w + cut)];
+    lines.push(j % 2 ? { a: B, b: A } : { a: A, b: B });
+  }
+}
+// Gemeinsame Strecke: Startpunkt und Länge jeder Bahn, Leerfahrten zählen ein Drittel
+type Bahn = { d: string; len: number; S: number; kind: 'wall' | 'fill' };
+const bahnen: Bahn[] = [];
+let sAt = 0;
+const add = (d: string, len: number, kind: Bahn['kind'], travel = 0) => { sAt += travel / 3; bahnen.push({ d, len, S: sAt, kind }); sAt += len; };
+add(wallD, wallLen, 'wall');
+HOLES.forEach(([hx, hy]) => add(holeD(hx, hy), 2 * Math.PI * holeR, 'wall', 40));
+let prev: [number, number] = [HOLES[1][0], HOLES[1][1] + holeR];
+for (const l of lines) {
+  add(`M${l.a.join(' ')}L${l.b.join(' ')}`, Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]), 'fill', Math.hypot(l.a[0] - prev[0], l.a[1] - prev[1]));
+  prev = l.b;
+}
+const TOT = Math.ceil(sAt);
+const DB = TOT + 400; // Strichlänge-Basis, größer als jede Strecke
+const DC = 2 * TOT + 400; // Lücke, größer als Strecke plus Bahnlänge
+const ezCss = `@keyframes ez-draw { 0%, 3% { stroke-dashoffset: ${DB} } 53%, 100% { stroke-dashoffset: ${DB - TOT} } } .ez-b { stroke-dashoffset: ${DB - TOT} }`;
 const OUTLINE = 'M0 150H200V108H56V45H104V75H136V18H0Z';
 const CRACK = 'M-6 88L10 81L20 91L31 82L42 90L62 84';
 
@@ -125,7 +179,7 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
           <p>{L.ersatzteile.text}</p>
         </div>
         <div class="art">
-          <svg viewBox="0 0 560 210" role="img" aria-label="Ein gebrochener Halter und daneben sein Nachbau, der Schicht für Schicht entsteht">
+          <svg viewBox="0 0 560 210" role="img" aria-label="Ein gebrochener Halter und daneben sein Nachbau, liegend gedruckt: erst die Außenwand, dann das Infill">
             <defs>
               <clipPath id="ez-up"><path d="M-20 -20H230V86L62 84L42 90L31 82L20 91L10 81L-6 88L-20 88Z" /></clipPath>
               <clipPath id="ez-lo"><path d="M-20 88L-6 88L10 81L20 91L31 82L42 90L62 84L230 86V170H-20Z" /></clipPath>
@@ -133,7 +187,7 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
             <g transform="translate(36 20)" class="orig">
               <g clip-path="url(#ez-lo)">
                 <path d={OUTLINE} />
-                <circle cx="50" cy="136.5" r="7" class="hole" /><circle cx="150" cy="136.5" r="7" class="hole" />
+                {HOLES.map(([hx, hy]) => <circle cx={hx} cy={hy} r={HR} class="hole" />)}
               </g>
               <g clip-path="url(#ez-up)" class="broken">
                 <path d={OUTLINE} />
@@ -144,7 +198,10 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
             <path class="flow" d="M262 104H300" />
             <path class="flow-head" d="M296 98l6 6-6 6" />
             <g transform="translate(324 20)" class="new">
-              {part.map((p) => <rect x={p.x} y={p.y} width={p.w} height="12" rx="6" style={`--s:${p.s}s`} />)}
+              <path d={OUTLINE} class="bed" />
+              <g class="ez-layer">
+                {bahnen.map((b) => <path d={b.d} class:list={['ez-b', b.kind]} stroke-dasharray={`${r1(DB - b.S)} ${DC}`} />)}
+              </g>
               <g transform="translate(178 22)"><g class="ok"><circle r="13" /><path d="M-5.5 0.5l3.6 3.6 7-7.4" /></g></g>
               <text x="100" y="180" text-anchor="middle">Nachbau</text>
             </g>
@@ -261,6 +318,7 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
       </article>
     </div>
   </div>
+  <style is:inline set:html={ezCss}></style>
 </section>
 
 <style>
@@ -299,20 +357,20 @@ const L = Object.fromEntries(leistungen.map((l) => [l.id, l]));
   .flow, .flow-head { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .flow { stroke-dasharray: 3 6; animation: ez-flow 900ms linear infinite; }
   @keyframes ez-flow { to { stroke-dashoffset: -9; } }
-  .new rect { fill: var(--green); transform-box: fill-box; transform-origin: 0 50%; animation: ez-lay 6.4s var(--s) var(--ease) infinite both; }
-  .new rect:nth-child(odd) { fill: var(--green-2); }
-  @keyframes ez-lay {
-    0% { transform: scaleX(0); opacity: 1; }
-    6%, 64% { transform: scaleX(1); opacity: 1; }
-    72%, 100% { transform: scaleX(1); opacity: 0; }
-  }
+  .bed { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+  .ez-b { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.4; }
+  .ez-b.wall { stroke: var(--green); }
+  .ez-b.fill { stroke: var(--green-2); }
+  .loop .ez-b { animation: ez-draw 7.2s linear infinite both; }
+  .loop .ez-layer { animation: ez-fade 7.2s linear infinite both; }
+  @keyframes ez-fade { 0%, 85% { opacity: 1; } 91%, 100% { opacity: 0; } }
   .ok circle { fill: var(--green); }
   .ok path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .ok { transform-box: fill-box; transform-origin: 50% 50%; animation: ez-ok 6.4s var(--ease) infinite both; }
+  .ok { transform-box: fill-box; transform-origin: 50% 50%; animation: ez-ok 7.2s var(--ease) infinite both; }
   @keyframes ez-ok {
-    0%, 34% { scale: 0; }
-    40%, 60% { scale: 1; }
-    66%, 100% { scale: 0; }
+    0%, 54% { scale: 0; }
+    60%, 83% { scale: 1; }
+    89%, 100% { scale: 0; }
   }
 
   /* 02 Scan */

@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
     "placeholders": "node scripts/placeholders.mjs",
-    "og": "node scripts/og.mjs"
+    "brand": "node scripts/brand.mjs"
   },
   "dependencies": {
     "astro": "^7.5.0"

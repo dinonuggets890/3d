@@ -10,7 +10,7 @@ Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per For
 
 Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
-1. **Hero:** Das Signet wird Schicht für Schicht gedruckt (ein Klick darauf druckt es neu).
+1. **Hero:** Das Logo wird Bahn für Bahn gedruckt, von unten nach oben (ein Klick darauf druckt es neu).
 2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
 3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter. Darunter der Materialberater mit fünf Fragen.
 4. **Über mich, FAQ, Anfrage**, Footer.
@@ -27,7 +27,7 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 | `npm run preview` | gebauten Stand lokal ansehen |
 | `npm run check` | nach dem Build: Titel, Beschreibungen, Strukturdaten, OG-Bild und Links prüfen |
 | `npm run placeholders` | nach dem Build: `docs/platzhalter.md` neu schreiben |
-| `npm run og` | Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium) |
+| `npm run brand` | Logo-Dateien, Favicons, App-Icons und Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium) |
 | `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
 
 ## Wo ändere ich was?
@@ -41,7 +41,7 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 | Formular: Kategorien | `src/config/anfrage.ts` |
 | Texte der Abschnitte | `src/components/*.astro` (Hero, Leistungen, UeberMich, Anfrage) |
 | Farben, Schriftgrößen, Abstände, hell und dunkel | `src/styles/global.css` |
-| Logo-Geometrie | `src/lib/zirbel.ts` |
+| Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run brand` |
 | Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build aus `site.ts` nach `api/config.php` |
 
 Platzhalter schreibt man als `[TODO …]` direkt in den Text. Sie erscheinen markiert, solange `site.flags.platzhalterSichtbar` an ist.
@@ -70,13 +70,13 @@ src/
   data/          Materialien und FAQ
   components/    Abschnitte der Seite (Astro, ohne Framework)
   scripts/       main.ts (Einblenden, Datenblatt, Berater, Formular), berater.ts (Regeln)
-  lib/           Signet-Geometrie, SEO-Helfer, URL-Helfer
+  lib/           Logo-Geometrie, SEO-Helfer, URL-Helfer
   layouts/       Grundgerüst mit Kopf, Fuß und Meta-Angaben
   pages/         Startseite, Impressum, Datenschutz, Danke, 404, Sitemap, robots.txt
   styles/        global.css
 public/          Logo, Icons, OG-Bild, api/anfrage.php
 integrations/    erzeugt beim Build .htaccess, api/config.php und Brotli-Dateien
-scripts/         check.mjs, placeholders.mjs, og.mjs
+scripts/         check.mjs, placeholders.mjs, brand.mjs
 ```
 
 ## Leitplanken
@@ -85,7 +85,7 @@ scripts/         check.mjs, placeholders.mjs, og.mjs
 - Ohne JavaScript bleibt alles nutzbar: Inhalte, Datenblatt (per CSS umschaltbar), FAQ und Formular. Mit JavaScript kommen Übergänge und der Berater dazu.
 - Bewegung nur mit CSS und SVG, keine Canvas- oder 3D-Bibliotheken. Ein Skript für die ganze Seite, rund 5 KB gzip.
 - Keine Angaben zu Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
-- Das Signet ist eine freie Interpretation der Zirbelnuss in Grün und Gold, ohne Schild, Krone oder Gesicht, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
+- Das Logo ist eine freie Interpretation der Zirbelnuss aus runden Druckbahnen, einfarbig, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
 ## Schrift
 

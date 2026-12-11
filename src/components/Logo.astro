@@ -1,22 +1,20 @@
 ---
-/** Signet (Zirbelnuss aus Druckschichten) mit Wortmarke. */
-import { signet } from '../lib/zirbel';
+/** Logo (Zirbelnuss aus Druckbahnen) mit Wortmarke, in Textfarbe. */
+import { Z, logoPath } from '../lib/zirbel';
 import { site } from '../config/site';
 interface Props { size?: number; wordmark?: boolean; class?: string }
 const { size = 28, wordmark = true, class: cls } = Astro.props;
-const g = signet();
-const w = (39.2 / 61.8) * size;
+const w = (Z.w / Z.h) * size;
 ---
 <span class:list={['logo', cls]}>
-  <svg class="sig" viewBox="12.4 1.2 39.2 61.8" width={w.toFixed(1)} height={size} aria-hidden="true" focusable="false">
-    {g.pills.map((p) => <rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.h / 2} fill={p.kind === 'cone' ? 'var(--green)' : 'var(--gold)'} opacity={p.kind === 'cone' && p.layer % 2 ? 0.82 : 1} />)}
-    {g.volutes.map((v) => <circle cx={v.cx} cy={v.cy} r={v.r} fill="var(--gold)" />)}
+  <svg class="sig" viewBox={`0 0 ${Z.w} ${Z.h}`} width={w.toFixed(1)} height={size} aria-hidden="true" focusable="false">
+    <path d={logoPath()} />
   </svg>
   {wordmark && <span class="word">{site.name}</span>}
 </span>
 
 <style>
   .logo { display: inline-flex; align-items: center; gap: 0.5em; line-height: 1; }
-  .sig { flex: none; }
+  .sig { flex: none; fill: currentColor; }
   .word { font-weight: 600; font-size: 1.1875rem; letter-spacing: -0.035em; }
 </style>
