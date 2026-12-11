@@ -58,7 +58,7 @@ Zum Hochladen:
 
 - SFTP ist voreingestellt und verschlüsselt. FTPS geht auch, reines FTP nur im Notfall.
 - Beim ersten SFTP-Kontakt merkt sich der Editor den Schlüssel des Servers. Meldet sich der Server später mit einem anderen Schlüssel, bricht er ab.
-- Auf dem Server liegt `.zirbelwerk-deploy.json`: die Liste der hochgeladenen Dateien mit Prüfsumme (per `.htaccess` gesperrt). Gelöscht werden nur Dateien aus dieser Liste und nur mit „Alte Dateien entfernen“. `api/.data` (Spam-Schutz des Formulars) wird nie angefasst.
+- Auf dem Server liegt `.zirbelwerk-deploy.json`: die Liste der hochgeladenen Dateien mit Prüfsumme (per `.htaccess` gesperrt). Gelöscht werden nur Dateien aus dieser Liste und nur mit „Alte Dateien entfernen“. `api/.data` (Spam-Schutz des Formulars) wird nie angefasst. Lädt einmal der GitHub-Workflow hoch, verschwindet diese Liste, und der Editor lädt beim nächsten Mal einfach alles neu.
 - Zugangsdaten liegen nur auf diesem Rechner in `.editor/` (nicht im Git). Das Passwort nur, wenn „Passwort merken“ an ist, dann allerdings unverschlüsselt.
 - Der Editor lauscht nur auf 127.0.0.1 und ist von außen nicht erreichbar.
 
