@@ -38,14 +38,19 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 
 ## Editor
 
-Einmalig: Node in der aktuellen LTS-Version von https://nodejs.org installieren (mindestens 22.23.4, das verlangt Astro). Unter Windows geht auch `winget install OpenJS.NodeJS.LTS` in PowerShell. Danach das Terminal neu öffnen und im Projektordner:
+Einmalig:
+
+1. Node in der aktuellen LTS-Version von https://nodejs.org installieren (mindestens 22.23.4, das verlangt Astro). Unter Windows geht auch `winget install OpenJS.NodeJS.LTS` in PowerShell. Danach das Terminal neu öffnen.
+2. Das Projekt mit Git holen, am besten in einen Ordner außerhalb von Dropbox oder OneDrive (die sperren beim Installieren Dateien, `npm ci` bricht dann mit EBUSY ab). Gesichert wird über Git und GitHub:
 
 ```
+git clone -b claude/modest-bardeen-atxkfo https://github.com/dinonuggets890/3d.git C:\Projekte\zirbelwerk
+cd C:\Projekte\zirbelwerk
 npm ci
 npm run editor
 ```
 
-Nach einem Update von Node oder einem `git pull` mit geänderter `package-lock.json` noch einmal `npm ci`.
+Später holt `git pull` den neuesten Stand. Nach einem Update von Node oder wenn sich `package-lock.json` geändert hat, noch einmal `npm ci`.
 Die Meldung von `npm audit` über `css-what` betrifft nur das Bauen eigener SVG-Dateien und kann bleiben. `npm audit fix --force` nicht ausführen, das installiert eine alte Astro-Version.
 
 Öffnet http://127.0.0.1:4400 im Browser. Links die Bereiche, in der Mitte die Felder, rechts die Live-Vorschau (Desktop, Tablet, Handy).
@@ -74,7 +79,7 @@ Ports ändern, falls 4400 oder 4401 belegt sind:
 - PowerShell: `$env:EDITOR_PORT=4410; $env:EDITOR_VORSCHAU_PORT=4411; npm run editor`
 - macOS und Linux: `EDITOR_PORT=4410 EDITOR_VORSCHAU_PORT=4411 npm run editor`
 
-Liegt das Projekt in Dropbox, sollte Dropbox `node_modules`, `dist` und `.astro` nicht synchronisieren: Das sind zehntausende Dateien, sie werden ständig neu geschrieben, und Teile davon passen nur zu einem Betriebssystem. In PowerShell im Projektordner (die Ordner müssen schon existieren, also nach `npm ci` und dem ersten Bauen):
+Liegt das Projekt doch in Dropbox: vor `npm ci` die Synchronisierung pausieren. Außerdem sollte Dropbox `node_modules`, `dist` und `.astro` nicht synchronisieren: Das sind zehntausende Dateien, sie werden ständig neu geschrieben, und Teile davon passen nur zu einem Betriebssystem. In PowerShell im Projektordner (die Ordner müssen schon existieren, also nach `npm ci` und dem ersten Bauen):
 
 ```
 Set-Content -Path node_modules, dist, .astro -Stream com.dropbox.ignored -Value 1

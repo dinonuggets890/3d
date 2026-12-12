@@ -44,8 +44,15 @@ const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 /* ---------- Voraussetzungen ---------- */
 
 const umgebung = (name, wert) => (WIN ? `$env:${name}=${wert}; npm run editor` : `${name}=${wert} npm run editor`);
-if (!existsSync(ASTRO)) {
-  console.error('\n  Die Pakete fehlen. Bitte zuerst im Projektordner ausführen:  npm ci\n');
+// npm schreibt node_modules/.package-lock.json erst, wenn die Installation durchgelaufen ist
+if (!existsSync(ASTRO) || !existsSync(path.join(ROOT, 'node_modules', '.package-lock.json'))) {
+  console.error(`
+  Die Pakete fehlen oder sind nur halb installiert. Bitte im Projektordner ausführen:  npm ci
+${/[\\/]dropbox[\\/]/i.test(ROOT) ? `
+  Das Projekt liegt in Dropbox. Bricht npm ci mit EBUSY oder EPERM ab, hält Dropbox
+  gerade Dateien fest: Synchronisierung pausieren und npm ci wiederholen, oder das
+  Projekt in einen Ordner außerhalb von Dropbox legen (siehe README, Abschnitt Editor).
+` : ''}`);
   process.exit(1);
 }
 {
@@ -201,9 +208,14 @@ function vorschauStarten() {
   vorschau.on('close', (code) => {
     vorschauBereit = false;
     if (beenden) return;
+    const hinweis = /Cannot find (package|module)|ERR_MODULE_NOT_FOUND/i.test(ausgabe)
+      ? 'Die Pakete sind unvollständig. Editor beenden (Strg+C), npm ci ausführen und neu starten.'
+      : /EBUSY|EPERM|resource busy/i.test(ausgabe)
+        ? 'Eine Datei ist gesperrt, meist durch Dropbox oder einen Virenscanner. Synchronisierung pausieren und erneut versuchen.'
+        : '';
     const grund = falscherPort
       ? `Port ${VORSCHAU_PORT} ist schon belegt. Das Programm dort beenden oder einen anderen Port wählen:\n${umgebung('EDITOR_VORSCHAU_PORT', VORSCHAU_PORT + 10)}`
-      : ausgabe.trim().split('\n').filter((z) => z.trim()).slice(-15).join('\n') || `Beendet mit Code ${code}.`;
+      : [ausgabe.trim().split('\n').filter((z) => z.trim()).slice(-15).join('\n') || `Beendet mit Code ${code}.`, hinweis].filter(Boolean).join('\n\n');
     fehlstarts = falscherPort ? 3 : Date.now() - gestartet < 30000 ? fehlstarts + 1 : 1;
     if (fehlstarts >= 3) {
       vorschauFehler = grund;
