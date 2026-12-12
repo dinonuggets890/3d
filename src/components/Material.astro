@@ -183,12 +183,17 @@ const rules = [
   .legend i { width: 16px; height: 0; border-top: 2.2px solid var(--green); }
   .legend .l2 { border-top: 1.5px dashed var(--ink-3); }
 
-  .meters { list-style: none; display: grid; gap: 12px; }
+  .meters { list-style: none; display: grid; gap: 12px; container-type: inline-size; }
   .meters li { display: grid; grid-template-columns: 7.6em 1fr 5.4em; gap: 14px; align-items: center; font-size: 0.9375rem; }
   .k { font-weight: 500; }
   .w { color: var(--ink-2); font-size: var(--fs-small); text-align: right; }
   .m { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .m i { height: 8px; border-radius: 99px; background: var(--bg-3); }
+  /* Schmal oder große Schrift: Balken in eigene Zeile, sonst schrumpft er auf wenige Pixel */
+  @container (max-width: 16em) {
+    .meters li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+    .meters .m { order: 3; flex: 1 0 100%; }
+  }
   .m i.on { background: var(--green); animation: ms-seg 500ms calc(var(--i) * 25ms) var(--ease) both; transform-origin: left; }
   @keyframes ms-seg { from { transform: scaleX(0); opacity: 0; } }
   .sub { margin: 26px 0 10px; font-size: var(--fs-tiny); font-weight: 500; color: var(--ink-2); }

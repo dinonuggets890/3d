@@ -7,8 +7,8 @@
   --bg-2: #f5f5f7;
   --bg-3: #e8e8ed;
   --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --ink-3: #a1a1a6;
+  --ink-2: #636366; /* 4,9:1 auf --bg-3, 6,0:1 auf Weiß */
+  --ink-3: #86868b; /* 3,6:1 auf Weiß: nur große Schrift und Linien */
   --line: rgb(0 0 0 / 0.1);
   --line-2: rgb(0 0 0 / 0.16);
   --green: #2e8b47;
@@ -26,7 +26,8 @@
 
   --font: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   --fs-display: clamp(3.4rem, 11.5vw, 10.5rem);
-  --fs-title: clamp(2.5rem, 6.6vw, 5.75rem);
+  /* bei großer Systemschrift nicht breiter als das Display: lange Wörter wie "Datenschutz" passen */
+  --fs-title: min(clamp(2.5rem, 6.6vw, 5.75rem), 12vw);
   --fs-h3: clamp(1.35rem, 1.9vw, 1.75rem);
   --fs-lead: clamp(1.125rem, 1.5vw, 1.3125rem);
   --fs-body: 1.0625rem;
@@ -142,25 +143,27 @@ ul, ol { margin: 0; padding: 0; }
 /* Knöpfe und Links */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
-  min-height: 48px; padding: 0 24px; border-radius: 999px; border: 0;
-  font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap;
+  min-height: 48px; max-width: 100%; padding: 0.5em 24px; border-radius: 999px; border: 0;
+  font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; text-decoration: none; text-align: center; text-wrap: balance;
   transition: background-color 200ms, color 200ms, transform 300ms var(--ease), box-shadow 200ms;
 }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--ink); color: var(--bg); }
-.btn-primary:hover { background: var(--green-2); color: #fff; }
+.btn-primary:hover { background: var(--green-2); color: var(--bg); }
 .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.btn-small { min-height: 38px; padding: 0 16px; font-size: 0.9375rem; }
+.btn-small { min-height: 44px; padding: 0.4em 16px; font-size: 0.9375rem; }
 .btn .arr { transition: transform 300ms var(--ease); }
 .btn:hover .arr { transform: translateX(3px); }
 
 .link {
-  display: inline-flex; align-items: center; gap: 0.4em; font-weight: 600; text-decoration: none;
+  position: relative; display: inline-flex; align-items: center; gap: 0.4em; font-weight: 600; text-decoration: none;
   padding-bottom: 3px; background: linear-gradient(var(--green), var(--green)) 0 100% / 100% 2px no-repeat;
   transition: background-size 400ms var(--ease);
 }
 .link:hover { background-size: 0 2px; background-position: 100% 100%; }
+/* größere Trefferfläche, ohne das Layout zu verschieben */
+.link::before { content: ''; position: absolute; inset: -8px -4px; }
 .link .arr { transition: transform 300ms var(--ease); }
 .link:hover .arr { transform: translateX(4px); }
 

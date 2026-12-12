@@ -149,7 +149,7 @@ for (let k = 1; k <= 9; k++) {
 
 <style>
   .hero { position: relative; overflow: clip; padding: clamp(32px, 6vh, 72px) 0 clamp(72px, 10vw, 128px); }
-  .inner { position: relative; display: grid; justify-items: center; text-align: center; }
+  .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 
   /* Druckplatte: Raster mit Fluchtpunkt, läuft zu den Rändern aus */
   .plate {
@@ -173,7 +173,7 @@ for (let k = 1; k <= 9; k++) {
   .ruhig .nz { display: none; }
   .ruhig .ex { animation: none !important; }
 
-  h1 { display: grid; justify-items: center; gap: 14px; }
+  h1 { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; }
   .kicker { font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); letter-spacing: 0; display: inline-flex; gap: 0.45em; }
   .kicker::before { content: '/'; color: var(--green); font-weight: 600; }
   .display { font-size: var(--fs-display); line-height: 0.9; letter-spacing: -0.045em; font-weight: 600; margin-left: -0.03em; }

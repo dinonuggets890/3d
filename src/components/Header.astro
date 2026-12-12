@@ -39,7 +39,7 @@ const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
   }
   .hdr.scrolled { box-shadow: 0 1px 0 var(--line); }
   .bar { display: flex; align-items: center; gap: 24px; height: 64px; }
-  .brand { text-decoration: none; margin-right: auto; border-radius: 8px; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; margin-right: auto; border-radius: 8px; }
   .nav { display: none; gap: 4px; }
   .nav a {
     text-decoration: none; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); padding: 8px 12px; border-radius: 999px;
@@ -48,7 +48,7 @@ const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
   .nav a:hover, .nav a[aria-current='true'] { color: var(--ink); }
   .nav a[aria-current='true'] { background: var(--bg-2); }
   .menu-btn {
-    display: grid; place-items: center; width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 999px; background: transparent;
+    display: grid; place-items: center; width: 44px; height: 44px; margin-right: -11px; border: 0; border-radius: 999px; background: transparent;
   }
   @media (min-width: 860px) {
     .nav { display: flex; }
@@ -71,5 +71,5 @@ const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
     border-bottom: 1px solid var(--line);
   }
   .menu nav a:last-child { color: var(--green-ink); border: 0; }
-  .close { position: absolute; top: 12px; right: calc(var(--pad) - 8px); width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 999px; }
+  .close { position: absolute; top: 10px; right: calc(var(--pad) - 11px); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 999px; }
 </style>
