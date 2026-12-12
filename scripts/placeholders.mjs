@@ -5,7 +5,7 @@
  * Aufruf: npm run build && npm run placeholders
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,7 +14,7 @@ if (!existsSync(dist)) {
   console.error('dist fehlt: erst npm run build, dann npm run placeholders');
   process.exit(1);
 }
-const { site } = await import(path.join(root, 'src/config/site.ts'));
+const { site } = await import(pathToFileURL(path.join(root, 'src/config/site.ts')).href);
 
 const text = (h) =>
   h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();

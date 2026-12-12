@@ -4,12 +4,14 @@
  *
  * Läuft nur auf diesem Rechner (127.0.0.1). Bearbeitet die Dateien in inhalte/,
  * zeigt daneben eine Live-Vorschau (Astro dev), baut die Seite und lädt sie per
- * SFTP, FTPS oder FTP hoch. Zugangsdaten bleiben in .editor/ (nicht im Git).
+ * SFTP, FTPS oder FTP hoch. Zugangsdaten bleiben in einem Ordner des Benutzers
+ * außerhalb des Projekts (siehe PRIVAT), also auch nicht in Git oder Dropbox.
  */
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { readFileSync, writeFileSync, renameSync, existsSync, readdirSync, statSync, mkdirSync, unlinkSync, chmodSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, existsSync, readdirSync, statSync, mkdirSync, unlinkSync, chmodSync, copyFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hochladen } from './deploy.mjs';
@@ -18,7 +20,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INHALTE = path.join(ROOT, 'inhalte');
 const BILDER = path.join(INHALTE, 'bilder');
 const UI = path.join(ROOT, 'editor', 'ui');
-const PRIVAT = path.join(ROOT, '.editor');
+const WIN = process.platform === 'win32';
+/** Zugangsdaten und Server-Schlüssel: pro Benutzer, nicht im Projektordner */
+const PRIVAT = process.env.EDITOR_DATEN || (WIN
+  ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Zirbelwerk-Editor')
+  : process.platform === 'darwin'
+    ? path.join(os.homedir(), 'Library', 'Application Support', 'Zirbelwerk-Editor')
+    : path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'zirbelwerk-editor'));
 const ZUGANG = path.join(PRIVAT, 'zugang.json');
 const HOSTS = path.join(PRIVAT, 'hosts.json');
 const DIST = path.join(ROOT, 'dist');
@@ -32,6 +40,43 @@ const DATEIEN = ['allgemein', 'bereiche', 'start', 'leistungen', 'material', 'pr
 const BILD_ENDUNG = /\.(jpe?g|png|webp|avif)$/i;
 const MAX_BILD = 25 * 1024 * 1024;
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
+
+/* ---------- Voraussetzungen ---------- */
+
+const umgebung = (name, wert) => (WIN ? `$env:${name}=${wert}; npm run editor` : `${name}=${wert} npm run editor`);
+if (!existsSync(ASTRO)) {
+  console.error('\n  Die Pakete fehlen. Bitte zuerst im Projektordner ausführen:  npm ci\n');
+  process.exit(1);
+}
+{
+  const teile = (v) => (String(v).match(/(\d+)\.(\d+)\.(\d+)/)?.slice(1) ?? []).map(Number);
+  let mindest = [];
+  try { mindest = teile(JSON.parse(readFileSync(path.join(ROOT, 'node_modules', 'astro', 'package.json'), 'utf8')).engines?.node); } catch {}
+  const ist = teile(process.versions.node);
+  if (mindest.length === 3 && (ist[0] - mindest[0] || ist[1] - mindest[1] || ist[2] - mindest[2]) < 0) {
+    console.error(`
+  Node ${process.versions.node} ist zu alt. Die Seite (Astro) braucht Node ${mindest.join('.')} oder neuer.
+
+  1. Die aktuelle LTS-Version von https://nodejs.org installieren${WIN ? `
+     (oder in PowerShell: winget install OpenJS.NodeJS.LTS)` : ''}.
+  2. Das Terminal schließen, neu öffnen und prüfen: node -v
+  3. Im Projektordner: npm ci, danach npm run editor
+`);
+    process.exit(1);
+  }
+}
+
+// Früher lagen die Zugangsdaten in .editor/ im Projekt: einmalig umziehen
+{
+  const alt = path.join(ROOT, '.editor');
+  if (existsSync(alt) && !existsSync(PRIVAT)) {
+    try {
+      mkdirSync(PRIVAT, { recursive: true, mode: 0o700 });
+      for (const f of readdirSync(alt)) { copyFileSync(path.join(alt, f), path.join(PRIVAT, f)); try { chmodSync(path.join(PRIVAT, f), 0o600); } catch {} }
+      rmSync(alt, { recursive: true, force: true });
+    } catch (e) { console.error(`Konnte .editor/ nicht nach ${PRIVAT} verschieben: ${e.message}`); }
+  }
+}
 
 let gespeichertUm = Date.now();
 let gebaut = null; // { um, ok, pruefung, platzhalter }
@@ -55,10 +100,20 @@ const lesen = (req, max = 4 * 1024 * 1024) =>
     req.on('end', () => resolve(Buffer.concat(teile)));
     req.on('error', reject);
   });
+const warten = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const schreibenAtomar = (datei, inhalt, mode) => {
   const tmp = `${datei}.${process.pid}.tmp`;
   writeFileSync(tmp, inhalt, mode ? { mode } : undefined);
-  renameSync(tmp, datei);
+  // Unter Windows halten Dropbox, Virenscanner oder die Vorschau die Datei manchmal kurz fest
+  for (let i = 0; ; i++) {
+    try { renameSync(tmp, datei); return; } catch (e) {
+      if (i >= 20 || !['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) {
+        try { unlinkSync(tmp); } catch {}
+        throw e;
+      }
+      warten(Math.min(200, 25 * (i + 1)));
+    }
+  }
 };
 const bildName = (roh) => {
   const ext = (path.extname(roh || '').toLowerCase() || '.jpg').replace('.jpeg', '.jpg');
@@ -107,7 +162,7 @@ const zugangLesen = () => {
   try { return { ...STANDARD, ...JSON.parse(readFileSync(ZUGANG, 'utf8')) }; } catch { return { ...STANDARD }; }
 };
 const zugangSpeichern = (z) => {
-  mkdirSync(PRIVAT, { recursive: true });
+  mkdirSync(PRIVAT, { recursive: true, mode: 0o700 });
   schreibenAtomar(ZUGANG, JSON.stringify(z, null, 2), 0o600);
   try { chmodSync(ZUGANG, 0o600); } catch {}
 };
@@ -116,24 +171,47 @@ const zugangSpeichern = (z) => {
 
 let vorschau = null;
 let vorschauBereit = false;
+let vorschauFehler = '';
+let fehlstarts = 0;
+const ohneFarben = (t) => t.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '');
+const einruecken = (t) => t.split('\n').map((z) => `    ${z}`).join('\n');
 function vorschauStarten() {
   const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
   delete env.ASTRO_BASE;
   delete env.PUBLIC_PREVIEW;
+  const gestartet = Date.now();
+  let ausgabe = '';
+  let falscherPort = '';
   vorschau = spawn(process.execPath, [ASTRO, 'dev', '--host', HOST, '--port', String(VORSCHAU_PORT), '--ignore-lock'], { cwd: ROOT, env });
   const merk = (d) => {
-    const t = d.toString();
-    if (/ready in|Local\s/i.test(t)) vorschauBereit = true;
+    const t = ohneFarben(d.toString());
+    ausgabe = (ausgabe + t).slice(-6000);
+    const port = t.match(/Local\s+https?:\/\/[^\s:]+:(\d+)/)?.[1];
+    if (port && Number(port) !== VORSCHAU_PORT) {
+      // Astro weicht auf einen anderen Port aus, den die Editor-Seite nicht einbinden darf
+      falscherPort = port;
+      vorschau.kill();
+      return;
+    }
+    if (/ready in|Local\s/i.test(t)) { vorschauBereit = true; vorschauFehler = ''; fehlstarts = 0; }
     if (process.env.EDITOR_DEBUG) process.stdout.write(`[vorschau] ${t}`);
   };
   vorschau.stdout.on('data', merk);
   vorschau.stderr.on('data', merk);
   vorschau.on('close', (code) => {
     vorschauBereit = false;
-    if (!beenden) {
-      console.log(`Vorschau beendet (${code}). Starte neu …`);
-      setTimeout(vorschauStarten, 1500);
+    if (beenden) return;
+    const grund = falscherPort
+      ? `Port ${VORSCHAU_PORT} ist schon belegt. Das Programm dort beenden oder einen anderen Port wählen:\n${umgebung('EDITOR_VORSCHAU_PORT', VORSCHAU_PORT + 10)}`
+      : ausgabe.trim().split('\n').filter((z) => z.trim()).slice(-15).join('\n') || `Beendet mit Code ${code}.`;
+    fehlstarts = falscherPort ? 3 : Date.now() - gestartet < 30000 ? fehlstarts + 1 : 1;
+    if (fehlstarts >= 3) {
+      vorschauFehler = grund;
+      console.error(`\nDie Vorschau lässt sich nicht starten:\n\n${einruecken(grund)}\n\nDer Editor läuft weiter, nur ohne Vorschau.\n`);
+      return;
     }
+    console.log(`Vorschau beendet (Code ${code}). Starte neu …`);
+    setTimeout(vorschauStarten, 1500);
   });
 }
 let beenden = false;
@@ -152,11 +230,17 @@ async function api(req, res, url) {
     return json(res, 200, {
       vorschau: `http://${HOST}:${VORSCHAU_PORT}`,
       vorschauBereit,
+      vorschauFehler,
       gebaut,
       gespeichertUm,
       beschaeftigt,
       zugang: { ...z, passwortGemerkt: Boolean(passwort) },
     });
+  }
+
+  if (p === '/api/vorschau/neustart' && m === 'POST') {
+    if (vorschauFehler) { vorschauFehler = ''; fehlstarts = 0; vorschauStarten(); }
+    return json(res, 200, { ok: true });
   }
 
   if (p === '/api/inhalte' && m === 'GET') {
@@ -387,7 +471,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') console.error(`Port ${PORT} ist belegt. Läuft der Editor schon? Sonst: EDITOR_PORT=4410 npm run editor`);
+  if (e.code === 'EADDRINUSE') console.error(`\n  Port ${PORT} ist belegt. Läuft der Editor schon in einem anderen Fenster?\n  Sonst mit anderem Port starten: ${umgebung('EDITOR_PORT', PORT + 10)}\n`);
   else console.error(e);
   process.exit(1);
 });

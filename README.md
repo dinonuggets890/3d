@@ -26,7 +26,7 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 
 | Befehl | Zweck |
 | --- | --- |
-| `npm ci` | Abhängigkeiten installieren (Node 22.12 oder neuer) |
+| `npm ci` | Abhängigkeiten installieren (Node 22.23.4 oder neuer, am besten die aktuelle LTS) |
 | `npm run editor` | Editor mit Live-Vorschau öffnen, siehe unten |
 | `npm run dev` | Entwicklungsserver auf http://localhost:4321 |
 | `npm run build` | Live-Build nach `dist/`, inklusive `.htaccess`, `api/config.php` und Brotli-Dateien |
@@ -38,10 +38,15 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 
 ## Editor
 
+Einmalig: Node in der aktuellen LTS-Version von https://nodejs.org installieren (mindestens 22.23.4, das verlangt Astro). Unter Windows geht auch `winget install OpenJS.NodeJS.LTS` in PowerShell. Danach das Terminal neu öffnen und im Projektordner:
+
 ```
 npm ci
 npm run editor
 ```
+
+Nach einem Update von Node oder einem `git pull` mit geänderter `package-lock.json` noch einmal `npm ci`.
+Die Meldung von `npm audit` über `css-what` betrifft nur das Bauen eigener SVG-Dateien und kann bleiben. `npm audit fix --force` nicht ausführen, das installiert eine alte Astro-Version.
 
 Öffnet http://127.0.0.1:4400 im Browser. Links die Bereiche, in der Mitte die Felder, rechts die Live-Vorschau (Desktop, Tablet, Handy).
 Alles wird beim Tippen gespeichert, in `inhalte/*.json`. Beenden mit Strg+C im Terminal.
@@ -59,10 +64,21 @@ Zum Hochladen:
 - SFTP ist voreingestellt und verschlüsselt. FTPS geht auch, reines FTP nur im Notfall.
 - Beim ersten SFTP-Kontakt merkt sich der Editor den Schlüssel des Servers. Meldet sich der Server später mit einem anderen Schlüssel, bricht er ab.
 - Auf dem Server liegt `.zirbelwerk-deploy.json`: die Liste der hochgeladenen Dateien mit Prüfsumme (per `.htaccess` gesperrt). Gelöscht werden nur Dateien aus dieser Liste und nur mit „Alte Dateien entfernen“. `api/.data` (Spam-Schutz des Formulars) wird nie angefasst. Lädt einmal der GitHub-Workflow hoch, verschwindet diese Liste, und der Editor lädt beim nächsten Mal einfach alles neu.
-- Zugangsdaten liegen nur auf diesem Rechner in `.editor/` (nicht im Git). Das Passwort nur, wenn „Passwort merken“ an ist, dann allerdings unverschlüsselt.
+- Zugangsdaten liegen nur auf diesem Rechner, außerhalb des Projektordners und damit auch nicht im Git oder in Dropbox: unter Windows in `%LOCALAPPDATA%\Zirbelwerk-Editor`, auf dem Mac in `~/Library/Application Support/Zirbelwerk-Editor`, unter Linux in `~/.config/zirbelwerk-editor`. Das Passwort nur, wenn „Passwort merken“ an ist, dann allerdings unverschlüsselt.
 - Der Editor lauscht nur auf 127.0.0.1 und ist von außen nicht erreichbar.
 
-Ports ändern: `EDITOR_PORT=4410 EDITOR_VORSCHAU_PORT=4411 npm run editor`.
+Startet die Vorschau nicht, steht der Grund im Terminal und in der Vorschau-Fläche.
+
+Ports ändern, falls 4400 oder 4401 belegt sind:
+
+- PowerShell: `$env:EDITOR_PORT=4410; $env:EDITOR_VORSCHAU_PORT=4411; npm run editor`
+- macOS und Linux: `EDITOR_PORT=4410 EDITOR_VORSCHAU_PORT=4411 npm run editor`
+
+Liegt das Projekt in Dropbox, sollte Dropbox `node_modules`, `dist` und `.astro` nicht synchronisieren: Das sind zehntausende Dateien, sie werden ständig neu geschrieben, und Teile davon passen nur zu einem Betriebssystem. In PowerShell im Projektordner (die Ordner müssen schon existieren, also nach `npm ci` und dem ersten Bauen):
+
+```
+Set-Content -Path node_modules, dist, .astro -Stream com.dropbox.ignored -Value 1
+```
 
 ## Wo ändere ich was?
 

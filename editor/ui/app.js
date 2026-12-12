@@ -429,9 +429,26 @@ $('#pv-an').addEventListener('click', (e) => {
   skalieren();
 });
 async function aufVorschauWarten() {
+  const warte = $('#pv-warte');
+  let gezeigt = '';
   for (;;) {
     const s = await apiJson('/api/status').catch(() => null);
     if (s?.vorschauBereit) break;
+    if (s?.vorschauFehler && s.vorschauFehler !== gezeigt) {
+      gezeigt = s.vorschauFehler;
+      const nochmal = h('button', { type: 'button', class: 'ghost small', text: 'Erneut versuchen' });
+      nochmal.addEventListener('click', async () => {
+        nochmal.disabled = true;
+        gezeigt = '';
+        await apiJson('/api/vorschau/neustart', { method: 'POST' }).catch(() => {});
+        setze(warte, 'Vorschau startet …');
+      });
+      setze(warte, h('div', { class: 'pv-fehler' },
+        h('strong', { text: 'Die Vorschau lässt sich nicht starten.' }),
+        h('pre', { text: s.vorschauFehler }),
+        h('p', { text: 'Gespeichert wird trotzdem. Die Meldung steht auch im Terminal.' }),
+        nochmal));
+    }
     await new Promise((r) => setTimeout(r, 1000));
   }
   vorschauBereit = true;

@@ -5,7 +5,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,8 +19,8 @@ try {
   process.exit(1);
 }
 
-const { Z, logoPath, logoSvg } = await import(path.join(root, 'src/lib/zirbel.ts'));
-const { site } = await import(path.join(root, 'src/config/site.ts'));
+const { Z, logoPath, logoSvg } = await import(pathToFileURL(path.join(root, 'src/lib/zirbel.ts')).href);
+const { site } = await import(pathToFileURL(path.join(root, 'src/config/site.ts')).href);
 
 const INK = '#1d1d1f';
 const PAPER = '#f5f5f7';

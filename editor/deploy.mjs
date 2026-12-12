@@ -63,7 +63,7 @@ async function sftpVerbindung(z, log, hostsDatei) {
   });
   if (!bekannt[schluessel]) {
     bekannt[schluessel] = gesehen;
-    mkdirSync(path.dirname(hostsDatei), { recursive: true });
+    mkdirSync(path.dirname(hostsDatei), { recursive: true, mode: 0o700 });
     writeFileSync(hostsDatei, JSON.stringify(bekannt, null, 2), { mode: 0o600 });
     log(`Erste Verbindung zu ${z.host}. Schlüssel gemerkt (SHA256 ${gesehen.slice(0, 16)}…).`);
   }
