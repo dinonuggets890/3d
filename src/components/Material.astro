@@ -129,21 +129,27 @@ const rules = [
   .fams {
     display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-3); width: max-content; max-width: 100%;
     overflow-x: auto; scrollbar-width: none; margin: 0 auto clamp(28px, 4vw, 48px);
+    --thumb: var(--chip);
   }
+  @media (prefers-color-scheme: dark) { .fams { --thumb: #636366; } }
   .fams::-webkit-scrollbar { display: none; }
-  @media (max-width: 560px) {
-    .fams { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); width: 100%; gap: 2px; }
-    .fam span { padding: 9px 0; text-align: center; font-size: 0.875rem; }
-  }
   .fam { position: relative; flex: none; }
-  .fam input, .vt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .fam input, .vt input { position: absolute; inset: -4px 0; opacity: 0; margin: 0; cursor: pointer; }
   .fam span {
     display: block; padding: 9px clamp(14px, 2vw, 22px); border-radius: 999px; font-weight: 600; font-size: 0.9375rem; color: var(--ink-2);
     transition: background-color 250ms, color 250ms, box-shadow 250ms;
   }
   .fam:hover span { color: var(--ink); }
-  .fam input:checked + span { background: var(--chip); color: var(--ink); box-shadow: var(--shadow); }
+  .fam input:checked + span { background: var(--thumb); color: var(--ink); box-shadow: var(--shadow); }
   .fam input:focus-visible + span, .vt input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+  /* Handy: gleich breite Segmente. Muss nach den Grundregeln stehen, sonst gewinnt deren Innenabstand */
+  @media (max-width: 560px) {
+    .fams { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); width: 100%; gap: 2px; }
+    .fam span { padding: 9px 0; text-align: center; font-size: 0.875rem; }
+  }
+  @media (max-width: 359px) {
+    .fams { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px; }
+  }
 
   .fp { grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
   @media (min-width: 760px) { .fp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .specs { grid-column: 1 / -1; } }
@@ -156,9 +162,9 @@ const rules = [
   .idv { animation: ms-in 600ms var(--ease) both; }
   @keyframes ms-in { from { opacity: 0; transform: translateY(10px); } }
 
-  .vt { display: inline-flex; gap: 4px; padding: 4px; margin-top: 22px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .vt { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-top: 22px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
   .vt label { position: relative; }
-  .vt span { display: block; padding: 6px 14px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); transition: background-color 250ms, color 250ms; }
+  .vt span { display: block; padding: 8px 16px; text-align: center; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); transition: background-color 250ms, color 250ms; }
   .vt input:checked + span { background: var(--ink); color: var(--bg); }
 
   .facts { display: flex; gap: 32px; margin: 24px 0 0; }
