@@ -6,10 +6,10 @@ import { plain, md } from '../lib/text';
 <section class="section" id="faq" aria-labelledby="f-h">
   <div class="wrap grid">
     <div class="side">
-      {faq.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(faq.eyebrow)}</p>}
+      {faq.eyebrow?.trim() && <p class="eyebrow">{plain(faq.eyebrow)}</p>}
       <Title id="f-h" lead={plain(faq.titel)} rest={plain(faq.rest ?? '') || undefined} class="t" />
     </div>
-    <div class="list" data-reveal>
+    <div class="list">
       {faq.fragen.map((f) => (
         <details name="faq">
           <summary><span>{plain(f.frage)}</span><i aria-hidden="true"></i></summary>

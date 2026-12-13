@@ -148,7 +148,11 @@ for (let k = 1; k <= 9; k++) {
 </section>
 
 <style>
-  .hero { position: relative; overflow: clip; padding: clamp(32px, 6vh, 72px) 0 clamp(72px, 10vw, 128px); }
+  .hero {
+    position: relative; overflow: clip; padding: clamp(32px, 6vh, 72px) 0 clamp(72px, 10vw, 128px);
+    /* genau ein Bildschirm abzüglich der Kopfzeile (64 px), Inhalt mittig */
+    min-height: calc(100svh - 64px); display: grid; align-content: center;
+  }
   .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 
   /* Druckplatte: Raster mit Fluchtpunkt, läuft zu den Rändern aus */

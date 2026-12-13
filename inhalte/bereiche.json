@@ -2,7 +2,7 @@
   "bereiche": [
     {
       "id": "laufband",
-      "aktiv": true,
+      "aktiv": false,
       "nav": "",
       "inNav": false
     },

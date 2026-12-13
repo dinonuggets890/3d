@@ -11,13 +11,13 @@ const E = A.fehler;
 <section class="section" id="anfrage" aria-labelledby="a-h">
   <div class="wrap">
     <div class="head split">
-      {A.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(A.eyebrow)}</p>}
+      {A.eyebrow?.trim() && <p class="eyebrow">{plain(A.eyebrow)}</p>}
       <Title id="a-h" lead={plain(A.titel)} />
-      {A.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(A.text)} />}
+      {A.text?.trim() && <p class="lead" set:html={line(A.text)} />}
     </div>
 
     <div class="cols">
-      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate data-reveal>
+      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate>
         <fieldset class="field">
           <legend>{plain(F.kategorie)}</legend>
           <div class="cats">
@@ -68,7 +68,7 @@ const E = A.fehler;
         <div class="status" role="status" aria-live="polite" data-status hidden></div>
       </form>
 
-      <aside class="direct" data-reveal style="--d:1">
+      <aside class="direct">
         {A.direkt?.titel?.trim() && <p class="dt">{plain(A.direkt.titel)}</p>}
         <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
         {site.telefon && <a class="mail" href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a>}

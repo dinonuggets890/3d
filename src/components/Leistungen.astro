@@ -160,11 +160,11 @@ const REIHE = ['ersatzteile', 'scan', 'konstruktion', 'kleinserien', 'prototypen
 type Id = (typeof REIHE)[number] | 'vol';
 const da = inhalt.kacheln.filter((k) => (REIHE as readonly string[]).includes(k.id));
 const L = Object.fromEntries(
-  REIHE.filter((id) => da.some((k) => k.id === id)).map((id, i) => {
+  REIHE.filter((id) => da.some((k) => k.id === id)).map((id) => {
     const k = da.find((x) => x.id === id)!;
-    return [id, { titel: plain(k.titel), text: line(k.text), nr: String(i + 1).padStart(2, '0') }];
+    return [id, { titel: plain(k.titel), text: line(k.text) }];
   }),
-) as Record<string, { titel: string; text: string; nr: string }>;
+) as Record<string, { titel: string; text: string }>;
 const raum = inhalt.druckraum && inhalt.druckraum.aktiv !== false ? inhalt.druckraum : null;
 const kacheln: Id[] = [...REIHE.filter((id) => L[id]), ...(raum ? (['vol'] as const) : [])];
 
@@ -185,22 +185,23 @@ const packen = (cap: number, idx: 0 | 1) => {
 };
 const m = packen(2, 0);
 const l = packen(3, 1);
+// Jede Grafik läuft einmal und bleibt dann an diesem Punkt stehen (Sekunden ab Start, main.ts)
+const REST: Record<Id, number> = { ersatzteile: 5, scan: 3, konstruktion: 3.6, kleinserien: 2.6, prototypen: 5, vol: 5.4 };
 const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id === 'vol' && 'vol'];
 ---
 <section class="section" id="leistungen" aria-labelledby="l-h">
   <div class="wrap">
     <div class="head split">
-      {inhalt.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(inhalt.eyebrow)}</p>}
+      {inhalt.eyebrow?.trim() && <p class="eyebrow">{plain(inhalt.eyebrow)}</p>}
       <Title id="l-h" lead={plain(inhalt.titel)} rest={plain(inhalt.rest ?? '') || undefined} />
-      {inhalt.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(inhalt.text)} />}
+      {inhalt.text?.trim() && <p class="lead" set:html={line(inhalt.text)} />}
     </div>
 
     <div class="bento">
-      <!-- 01 Ersatzteile -->
+      <!-- Ersatzteile -->
       {L.ersatzteile && (
-      <article class:list={cls('ersatzteile')} data-reveal aria-labelledby="s-ersatzteile">
+      <article class:list={cls('ersatzteile')} data-rest={REST.ersatzteile} aria-labelledby="s-ersatzteile">
         <div class="txt">
-          <p class="nr">{L.ersatzteile.nr}</p>
           <h3 id="s-ersatzteile">{L.ersatzteile.titel}</h3>
           <p set:html={L.ersatzteile.text} />
         </div>
@@ -219,7 +220,6 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
                 <path d={OUTLINE} />
               </g>
               <path d={CRACK} class="crack" />
-              <text x="100" y="180" text-anchor="middle">Original</text>
             </g>
             <path class="flow" d="M262 104H300" />
             <path class="flow-head" d="M296 98l6 6-6 6" />
@@ -229,18 +229,16 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
                 {bahnen.map((b) => <path d={b.d} class:list={['ez-b', b.kind]} stroke-dasharray={`${r1(DB - b.S)} ${DC}`} />)}
               </g>
               <g transform="translate(178 22)"><g class="ok"><circle r="13" /><path d="M-5.5 0.5l3.6 3.6 7-7.4" /></g></g>
-              <text x="100" y="180" text-anchor="middle">Nachbau</text>
             </g>
           </svg>
         </div>
       </article>
       )}
 
-      <!-- 02 Scan -->
+      <!-- Scan -->
       {L.scan && (
-      <article class:list={cls('scan')} data-reveal style="--d:1" aria-labelledby="s-scan">
+      <article class:list={cls('scan')} data-rest={REST.scan} aria-labelledby="s-scan">
         <div class="txt">
-          <p class="nr">{L.scan.nr}</p>
           <h3 id="s-scan">{L.scan.titel}</h3>
           <p set:html={L.scan.text} />
         </div>
@@ -261,11 +259,10 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
       </article>
       )}
 
-      <!-- 03 Konstruktion -->
+      <!-- Konstruktion -->
       {L.konstruktion && (
-      <article class:list={cls('konstruktion')} data-reveal aria-labelledby="s-konstruktion">
+      <article class:list={cls('konstruktion')} data-rest={REST.konstruktion} aria-labelledby="s-konstruktion">
         <div class="txt">
-          <p class="nr">{L.konstruktion.nr}</p>
           <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
           <p set:html={L.konstruktion.text} />
         </div>
@@ -287,18 +284,17 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
             <g class="dims">
               <g style="--s:0s"><path d="M80 158v22M240 158v22M84 174h152M84 174l6-3.5v7zM236 174l-6-3.5v7z" /><text x="160" y="169" text-anchor="middle">160</text></g>
               <g style="--s:.15s"><path d="M246 56h22M246 152h22M262 60v88M262 60l-3.5 6h7zM262 148l-3.5-6h7z" /><text x="272" y="108">96</text></g>
-              <g style="--s:.3s"><path d="M175.6 88.4L198 66H232" /><text x="204" y="61">Ø 44</text></g>
+              <g style="--s:.3s"><path d="M175.6 88.4L214 50H252" /><text x="218" y="44">Ø 44</text></g>
             </g>
           </svg>
         </div>
       </article>
       )}
 
-      <!-- 04 Kleinserien -->
+      <!-- Kleinserien -->
       {L.kleinserien && (
-      <article class:list={cls('kleinserien')} data-reveal style="--d:1" aria-labelledby="s-kleinserien">
+      <article class:list={cls('kleinserien')} data-rest={REST.kleinserien} aria-labelledby="s-kleinserien">
         <div class="txt">
-          <p class="nr">{L.kleinserien.nr}</p>
           <h3 id="s-kleinserien">{L.kleinserien.titel}</h3>
           <p set:html={L.kleinserien.text} />
         </div>
@@ -312,11 +308,10 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
       </article>
       )}
 
-      <!-- 05 Prototypen -->
+      <!-- Prototypen -->
       {L.prototypen && (
-      <article class:list={cls('prototypen')} data-reveal style="--d:2" aria-labelledby="s-prototypen">
+      <article class:list={cls('prototypen')} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
         <div class="txt">
-          <p class="nr">{L.prototypen.nr}</p>
           <h3 id="s-prototypen">{L.prototypen.titel}</h3>
           <p set:html={L.prototypen.text} />
         </div>
@@ -332,10 +327,11 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Druckraum -->
       {raum && (
-      <article class:list={cls('vol')} data-reveal aria-labelledby="s-vol">
+      <article class:list={cls('vol')} data-rest={REST.vol} aria-labelledby="s-vol">
         <div class="txt">
-          {raum?.label?.trim() && <p class="nr">{plain(raum.label)}</p>}
-          <h3 id="s-vol" class="stat">{v.x} × {v.y} × {v.z}<small> mm</small></h3>
+          {/* Überschrift ist das Wort, die Zahl steht groß darunter */}
+          <h3 id="s-vol" class="nr">{plain(raum?.label?.trim() || 'Druckraum')}</h3>
+          <p class="stat">{v.x} × {v.y} × {v.z}<small> mm</small></p>
           {raum?.text?.trim() && <p set:html={line(raum.text)} />}
         </div>
         <div class="art">
@@ -370,9 +366,10 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     .l2 { grid-column: span 2; }
     .l3 { grid-column: 1 / -1; }
   }
-  .svc { display: flex; flex-direction: column; min-height: 480px; }
+  .svc { display: flex; flex-direction: column; }
+  @media (min-width: 740px) { .svc { min-height: 440px; } }
   .txt { padding: clamp(26px, 3vw, 36px) clamp(26px, 3vw, 36px) 0; display: grid; gap: 10px; align-content: start; }
-  .nr { font-size: var(--fs-small); font-weight: 600; color: var(--green-ink); }
+  .nr { font-size: var(--fs-small); font-weight: 600; color: var(--green-ink); letter-spacing: 0; line-height: 1.4; }
   h3 { font-size: var(--fs-h3); letter-spacing: -0.03em; line-height: 1.1; }
   .txt p:last-child { color: var(--ink-2); max-width: 30em; }
   .art { position: relative; flex: 1; display: grid; place-items: center; padding: 16px 20px 24px; }
@@ -382,11 +379,20 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     .l2 .txt, .l3 .txt { padding-bottom: clamp(26px, 3vw, 36px); }
     .l3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 420px; }
   }
-  .l3 .art svg { max-height: 320px; }
+  @media (min-width: 1080px) { .l3 .art svg { max-height: 320px; } }
+  /* Handy: Grafik kleiner, damit eine Kachel nicht einen ganzen Bildschirm füllt */
+  @media (max-width: 739px) {
+    .art { padding: 4px 20px 22px; }
+    .art svg { max-height: 176px; }
+    .vol .art svg { max-height: 220px; }
+    .count { right: 20px; bottom: 18px; }
+  }
   .stat { font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -0.055em; line-height: 0.95; font-weight: 600; }
   .stat small { font-size: 0.42em; letter-spacing: -0.02em; color: var(--ink-2); font-weight: 500; }
 
-  svg text { font-family: var(--font); font-size: 12px; font-weight: 500; fill: var(--ink-2); letter-spacing: 0; }
+  /* Beschriftungen in den Grafiken: auf dem Bildschirm nie unter 12 px */
+  svg text { font-family: var(--font); font-size: 13px; font-weight: 500; fill: var(--ink-2); letter-spacing: 0; }
+  @media (max-width: 739px) { svg text { font-size: 16px; } }
 
   /* 01 Ersatzteil */
   .orig path:not(.crack) { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }

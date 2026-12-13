@@ -12,14 +12,14 @@ const sterne = S.sterneZeigen === true;
 <section class="section" id="stimmen" aria-labelledby="st-h">
   <div class="wrap">
     <div class="head split">
-      {S.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(S.eyebrow)}</p>}
+      {S.eyebrow?.trim() && <p class="eyebrow">{plain(S.eyebrow)}</p>}
       <Title id="st-h" lead={plain(S.titel)} rest={plain(S.rest ?? '') || undefined} />
-      {S.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(S.text)} />}
+      {S.text?.trim() && <p class="lead" set:html={line(S.text)} />}
     </div>
 
     <ul class="grid" role="list">
       {S.stimmen.map((s, i) => (
-        <li class="tile q" data-reveal style={`--d:${i % 3}`}>
+        <li class="tile q">
           <figure>
             {sterne && s.sterne > 0 && (
               <p class="stars" role="img" aria-label={`${s.sterne} von 5 Sternen`}>

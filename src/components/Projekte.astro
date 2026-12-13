@@ -12,14 +12,14 @@ const LOGO = logoPath();
 <section class="section" id="projekte" aria-labelledby="p-h">
   <div class="wrap">
     <div class="head split">
-      {P.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(P.eyebrow)}</p>}
+      {P.eyebrow?.trim() && <p class="eyebrow">{plain(P.eyebrow)}</p>}
       <Title id="p-h" lead={plain(P.titel)} rest={plain(P.rest ?? '') || undefined} />
-      {P.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(P.text)} />}
+      {P.text?.trim() && <p class="lead" set:html={line(P.text)} />}
     </div>
 
     <ul class="grid" role="list">
       {karten.map((p, i) => (
-        <li class="tile card" data-reveal style={`--d:${i % 3}`}>
+        <li class="tile card">
           <div class="pic">
             {p.foto ? (
               <Image src={p.foto} alt={plain(p.bildAlt || p.titel)} widths={[420, 840, 1260]} sizes="(min-width: 1080px) 400px, (min-width: 700px) 50vw, 100vw" loading="lazy" />

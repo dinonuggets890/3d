@@ -10,16 +10,37 @@ const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document)
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Auftauchen, einmalig */
+/* Hero-Auftritt, einmalig */
 const reveal = new IntersectionObserver(
   (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } }),
   { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
 );
-$$('[data-reveal], [data-reveal-words], [data-sheet]').forEach((el) => reveal.observe(el));
+$$('.hero [data-reveal], .hero [data-reveal-words]').forEach((el) => reveal.observe(el));
 
-/* Schleifen laufen nur im Bild */
-const loops = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('play', e.isIntersecting)), { threshold: 0.25 });
-$$('.loop').forEach((el) => loops.observe(el));
+/* Leistungs-Grafiken: laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem fertigen Bild
+   stehen (data-rest, Sekunden). Mit der Maus darüberfahren spielt sie noch einmal ab. */
+if (!still) {
+  const once = new IntersectionObserver(
+    (es) => es.forEach((e) => { if (e.isIntersecting) { once.unobserve(e.target); play(e.target as HTMLElement); } }),
+    { threshold: 0.35 },
+  );
+  const running = new WeakSet<HTMLElement>();
+  const play = (card: HTMLElement) => {
+    if (running.has(card)) return;
+    running.add(card);
+    const rest = Number(card.dataset.rest) * 1000;
+    const anims = card.getAnimations({ subtree: true });
+    anims.forEach((a) => { a.currentTime = 0; a.play(); });
+    setTimeout(() => {
+      anims.forEach((a) => { a.pause(); a.currentTime = rest; });
+      running.delete(card);
+    }, rest);
+  };
+  $$('.loop[data-rest]').forEach((card) => {
+    once.observe(card);
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(card); });
+  });
+}
 
 /* Kopfzeile: Linie nach dem Scrollen, aktiver Abschnitt */
 const header = $('[data-header]');
@@ -38,6 +59,9 @@ if (header) {
   );
   $$('main section[id]').forEach((s) => spy.observe(s));
   const menu = $('#menu');
+  // Menüknopf sagt Screenreadern, ob das Menü offen ist
+  const menuBtn = $('.menu-btn', header);
+  menu?.addEventListener('toggle', (e) => menuBtn?.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
   $$('a', menu ?? document.createElement('div')).forEach((a) => a.addEventListener('click', () => (menu as HTMLElement & { hidePopover?: () => void }).hidePopover?.()));
 }
 
@@ -62,6 +86,7 @@ if (sheet) {
   let prev = vals(visibleShape());
   let raf = 0;
   sheet.addEventListener('change', () => {
+    sheet.classList.add('changed');
     const shape = visibleShape();
     if (!shape) return;
     const to = vals(shape);
@@ -71,7 +96,7 @@ if (sheet) {
     cancelAnimationFrame(raf);
     const t0 = performance.now();
     const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / 650);
+      const k = Math.min(1, (t - t0) / 300);
       const e = 1 - Math.pow(1 - k, 4);
       shape.setAttribute('points', pts(from.map((f, i) => f + (to[i] - f) * e)));
       if (k < 1) raf = requestAnimationFrame(step);

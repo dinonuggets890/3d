@@ -7,7 +7,7 @@
   --bg-2: #f5f5f7;
   --bg-3: #e8e8ed;
   --ink: #1d1d1f;
-  --ink-2: #636366; /* 4,9:1 auf --bg-3, 6,0:1 auf Weiß */
+  --ink-2: #535358; /* 7,6:1 auf Weiß, 7,0:1 auf --bg-2: Fließtext liest sich ohne Mühe */
   --ink-3: #86868b; /* 3,6:1 auf Weiß: nur große Schrift und Linien */
   --line: rgb(0 0 0 / 0.1);
   --line-2: rgb(0 0 0 / 0.16);
@@ -27,7 +27,7 @@
   --font: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   --fs-display: clamp(3.4rem, 11.5vw, 10.5rem);
   /* bei großer Systemschrift nicht breiter als das Display: lange Wörter wie "Datenschutz" passen */
-  --fs-title: min(clamp(2.5rem, 6.6vw, 5.75rem), 12vw);
+  --fs-title: min(clamp(2.25rem, 4.6vw, 4.25rem), 11vw);
   --fs-h3: clamp(1.35rem, 1.9vw, 1.75rem);
   --fs-lead: clamp(1.125rem, 1.5vw, 1.3125rem);
   --fs-body: 1.0625rem;
@@ -36,7 +36,7 @@
 
   --wrap: 1280px;
   --pad: clamp(20px, 5vw, 48px);
-  --section: clamp(104px, 13vw, 184px);
+  --section: clamp(88px, 11vw, 152px);
   --radius: 28px;
   --radius-s: 16px;
 
@@ -116,12 +116,13 @@ ul, ol { margin: 0; padding: 0; }
 .wrap { width: min(100% - 2 * var(--pad), var(--wrap)); margin-inline: auto; }
 .section { padding-block: var(--section); }
 .section + .section { padding-top: 0; }
+main > .section:last-child { padding-bottom: clamp(64px, 8vw, 104px); }
 
-/* Überschriften im Stil "Wort. Rest in Grau." */
+/* Abschnittsüberschriften. Der graue Rest (.dim) ist die Ausnahme, nicht die Regel. */
 .title {
   font-size: var(--fs-title);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   font-weight: 600;
 }
 .title .dim { color: var(--ink-3); }
@@ -170,14 +171,15 @@ ul, ol { margin: 0; padding: 0; }
 /* Kacheln */
 .tile { position: relative; background: var(--bg-2); border-radius: var(--radius); overflow: hidden; }
 
-/* Auftauchen beim Scrollen (nur mit JavaScript, sonst sofort sichtbar) */
+/* Auftritt des Hero beim Laden, einmal (nur mit JavaScript, sonst sofort sichtbar).
+   Die Abschnitte darunter stehen einfach da: kein Auftauchen beim Scrollen. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] {
+  html.js .hero [data-reveal] {
     opacity: 0; transform: translateY(32px);
     transition: opacity 900ms var(--ease), transform 1100ms var(--ease);
     transition-delay: calc(var(--d, 0) * 90ms);
   }
-  html.js [data-reveal].in { opacity: 1; transform: none; }
+  html.js .hero [data-reveal].in { opacity: 1; transform: none; }
 
   html.js .split-words .w > span {
     display: inline-block; transform: translateY(108%);
@@ -188,8 +190,8 @@ ul, ol { margin: 0; padding: 0; }
 }
 .split-words .w { display: inline-block; overflow: clip; padding: 0 0.08em 0.12em; margin: 0 -0.08em -0.12em; vertical-align: top; }
 
-/* Schleifen-Animationen laufen nur, wenn sie zu sehen sind */
-html.js .loop:not(.play) *, html.js .loop:not(.play) { animation-play-state: paused !important; }
+/* Leistungs-Grafiken warten, bis sie zu sehen sind; main.ts spielt sie einmal ab */
+html.js .loop *, html.js .loop { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

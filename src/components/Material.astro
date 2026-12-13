@@ -33,12 +33,12 @@ const rules = [
 <section class="section" id="material" aria-labelledby="m-h">
   <div class="wrap">
     <div class="head split">
-      {inhalt.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(inhalt.eyebrow)}</p>}
+      {inhalt.eyebrow?.trim() && <p class="eyebrow">{plain(inhalt.eyebrow)}</p>}
       <Title id="m-h" lead={plain(inhalt.titel)} rest={plain(inhalt.rest ?? '') || undefined} />
-      {inhalt.text?.trim() && <p class="lead" data-reveal style="--d:2" set:html={line(inhalt.text)} />}
+      {inhalt.text?.trim() && <p class="lead" set:html={line(inhalt.text)} />}
     </div>
 
-    <div class="sheet tile" data-sheet data-reveal>
+    <div class="sheet tile" data-sheet>
       <div class="fams" role="radiogroup" aria-label="Material wählen" style={`--n:${familien.length}`}>
         {familien.map((f, i) => (
           <label class="fam">
@@ -159,8 +159,8 @@ const rules = [
   .nm { font-size: clamp(3rem, 7vw, 5.5rem); letter-spacing: -0.06em; line-height: 0.9; font-weight: 600; margin-left: -0.03em; }
   .lang { color: var(--ink-2); margin-top: 10px; font-size: var(--fs-small); }
   .kurz { margin-top: 16px; font-size: 1.125rem; letter-spacing: -0.02em; max-width: 22em; }
-  .idv { animation: ms-in 600ms var(--ease) both; }
-  @keyframes ms-in { from { opacity: 0; transform: translateY(10px); } }
+  :global(.sheet.changed) .idv { animation: ms-in 250ms var(--ease) both; }
+  @keyframes ms-in { from { opacity: 0; transform: translateY(6px); } }
 
   .vt { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-top: 22px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
   .vt label { position: relative; }
@@ -173,17 +173,16 @@ const rules = [
   .facts dd { margin: 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
   .facts i { font-style: normal; color: var(--ink-3); opacity: 0.6; }
 
+  /* Das Sechseck zeigt dieselben Werte wie die Balken. Auf dem Handy nur die Balken, sonst wird der Abschnitt doppelt so lang */
+  @media (max-width: 759px) { .radar { display: none; } }
   .radar svg { width: 100%; max-width: 440px; margin-inline: auto; overflow: visible; }
   .ring { fill: none; stroke: var(--line); stroke-width: 1; }
   .ring.outer { stroke: var(--line-2); }
   .ax { stroke: var(--line); stroke-width: 1; }
   .shape { fill: color-mix(in srgb, var(--green) 22%, transparent); stroke: var(--green); stroke-width: 2.2; stroke-linejoin: round; }
   .ghost { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linejoin: round; }
-  .radar text { font-family: var(--font); font-size: 12.5px; font-weight: 500; fill: var(--ink-2); }
-  @media (prefers-reduced-motion: no-preference) {
-    .shape { transform-box: view-box; transform-origin: 0 0; transition: transform 1200ms var(--ease); }
-    :global(html.js) .sheet:not(.in) .shape { transform: scale(0.2); }
-  }
+  /* 16 px im Viewbox ergeben bei der schmalsten Breite rund 12 px auf dem Bildschirm */
+  .radar text { font-family: var(--font); font-size: 16px; font-weight: 500; fill: var(--ink-2); }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 4px; font-size: var(--fs-tiny); color: var(--ink-2); }
   .legend span { display: inline-flex; align-items: center; gap: 7px; }
   .legend i { width: 16px; height: 0; border-top: 2.2px solid var(--green); }
@@ -200,7 +199,8 @@ const rules = [
     .meters li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
     .meters .m { order: 3; flex: 1 0 100%; }
   }
-  .m i.on { background: var(--green); animation: ms-seg 500ms calc(var(--i) * 25ms) var(--ease) both; transform-origin: left; }
+  .m i.on { background: var(--green); transform-origin: left; }
+  :global(.sheet.changed) .m i.on { animation: ms-seg 250ms calc(var(--i) * 12ms) var(--ease) both; }
   @keyframes ms-seg { from { transform: scaleX(0); opacity: 0; } }
   .sub { margin: 26px 0 10px; font-size: var(--fs-tiny); font-weight: 500; color: var(--ink-2); }
   .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }

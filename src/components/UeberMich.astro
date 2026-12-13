@@ -8,27 +8,28 @@ const foto = bild(ueber.bild);
 ---
 <section class="section" id="ueber-mich" aria-labelledby="u-h">
   <div class="wrap">
-    <div class="head">
-      {ueber.eyebrow?.trim() && <p class="eyebrow" data-reveal>{plain(ueber.eyebrow)}</p>}
+    {/* Ohne Foto: Überschrift und Text nebeneinander, wie die anderen Abschnittsköpfe. Mit Foto: Foto und Text darunter. */}
+    <div class:list={['head', { split: !foto, solo: !foto }]}>
+      {ueber.eyebrow?.trim() && <p class="eyebrow">{plain(ueber.eyebrow)}</p>}
       <Title id="u-h" lead={plain(ueber.titel)} rest={plain(ueber.rest ?? '') || undefined} />
+      {!foto && <div class="lead txt" set:html={md(ueber.text ?? '')} />}
     </div>
-    <div class:list={['body', { mitbild: foto }]}>
-      {foto && (
-        <Image class="foto" src={foto} alt={plain(ueber.bildAlt ?? '')} widths={[360, 720]} sizes="(min-width: 960px) 360px, 70vw" data-reveal />
-      )}
-      <div class="lead txt" data-reveal style="--d:1" set:html={md(ueber.text ?? '')} />
-    </div>
+    {foto && (
+      <div class="body">
+        <Image class="foto" src={foto} alt={plain(ueber.bildAlt ?? '')} widths={[360, 720]} sizes="(min-width: 960px) 360px, 70vw" />
+        <div class="lead txt" set:html={md(ueber.text ?? '')} />
+      </div>
+    )}
   </div>
 </section>
 
 <style>
+  .solo { margin-bottom: 0; }
   .body { display: grid; gap: 28px; }
   .txt { max-width: 34em; }
   .txt :global(p + p) { margin-top: 0.8em; }
   .foto { width: min(100%, 360px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); background: var(--bg-2); }
   @media (min-width: 960px) {
-    .txt { margin-left: auto; max-width: calc(50% - 24px); }
-    .mitbild { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
-    .mitbild .txt { max-width: 34em; margin-left: 0; }
+    .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
   }
 </style>

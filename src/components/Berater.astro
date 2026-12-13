@@ -34,7 +34,7 @@ const anfragen = aktiv('anfrage');
   </div>
   <form class="qs" aria-label="Fragen zum Einsatz des Teils">
     {fragen.map((f, i) => (
-      <fieldset data-reveal style={`--d:${i}`}>
+      <fieldset>
         <legend><span class="n">{i + 1}</span>{f.frage}</legend>
         <div class="opts">
           {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === 0} /><span>{l}</span></label>)}
@@ -44,7 +44,7 @@ const anfragen = aktiv('anfrage');
     ))}
   </form>
 
-  <aside class="res" aria-live="polite" aria-atomic="true" data-reveal style="--d:2">
+  <aside class="res" aria-live="polite" aria-atomic="true">
     <p class="kick" data-b-kick>Empfehlung</p>
     <p class="pick"><span class="sw" data-b-sw></span><span data-b-name>PETG</span></p>
     <ul class="why" data-b-why></ul>
@@ -70,7 +70,8 @@ const anfragen = aktiv('anfrage');
   .bsec { display: none; }
   :global(html.js) .bsec { display: block; }
   .ber { display: grid; gap: 20px; }
-  :global(#material) + .bsec .ber { margin-top: clamp(64px, 8vw, 112px); }
+  /* Gehört zum Datenblatt: näher dran als ein neuer Abschnitt */
+  :global(html.js #material:has(+ .bsec)) { padding-bottom: clamp(64px, 8vw, 112px); }
   @media (min-width: 1000px) {
     .ber { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
     .intro { grid-column: 1 / -1; }
@@ -108,15 +109,16 @@ const anfragen = aktiv('anfrage');
   .res > * { position: relative; }
   .kick { font-size: var(--fs-small); font-weight: 600; color: #7fdc97; }
   .pick { display: flex; align-items: center; gap: 14px; font-size: clamp(3rem, 6vw, 4.75rem); font-weight: 600; letter-spacing: -0.06em; line-height: 0.95; }
-  .pick.swap [data-b-name] { animation: be-swap 500ms var(--ease); }
-  @keyframes be-swap { from { opacity: 0; transform: translateY(14px); } }
+  .pick.swap [data-b-name] { animation: be-swap 250ms var(--ease); }
+  @keyframes be-swap { from { opacity: 0; transform: translateY(6px); } }
   .sw { width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c, #4cc26a); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25); flex: none; transition: background-color 400ms; }
   .why { list-style: none; display: grid; gap: 8px; }
   .why :global(li) { display: flex; gap: 10px; align-items: baseline; }
   .why :global(li)::before { content: '✓'; color: #7fdc97; font-weight: 700; }
   .vb { color: #f3c76a; }
   .also { color: var(--inv-ink-2); }
-  .also :global(button) { all: unset; cursor: pointer; color: var(--inv-ink); font-weight: 600; text-decoration: underline; text-decoration-color: #7fdc97; text-underline-offset: 3px; }
+  .also :global(button) { all: unset; position: relative; cursor: pointer; color: var(--inv-ink); font-weight: 600; text-decoration: underline; text-decoration-color: #7fdc97; text-underline-offset: 3px; }
+  .also :global(button)::before { content: ''; position: absolute; inset: -9px -4px; }
   .also :global(button:focus-visible) { outline: 2px solid #7fdc97; outline-offset: 2px; border-radius: 4px; }
   .out { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.12); }
   .ol { font-size: var(--fs-tiny); font-weight: 500; color: var(--inv-ink-2); margin-bottom: 8px; }

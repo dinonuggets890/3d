@@ -1,7 +1,7 @@
 {
-  "eyebrow": "Material",
-  "titel": "Material",
-  "rest": "Jedes hat seinen Charakter.",
+  "eyebrow": "",
+  "titel": "Materialien im Vergleich",
+  "rest": "",
   "text": "Sechs Grundmaterialien, manche davon auch mit Fasern. **CF** steht für Kohlefaser, **GF** für Glasfaser: Sie machen ein Material steifer und maßhaltiger.",
   "standard": "PETG",
   "fussnote": "Richtwerte im Vergleich untereinander. Je nach Hersteller und Sorte weichen sie ab.",
@@ -9,7 +9,7 @@
   "berater": {
     "titel": "Welches Material passt?",
     "rest": "Fünf Fragen, eine Empfehlung.",
-    "hinweis": "Eine erste Orientierung. Welches Material es am Ende wird, besprechen wir nach Ihrer Anfrage.",
+    "hinweis": "Eine erste Orientierung. Welches Material es am Ende wird, klären wir nach Ihrer Anfrage gemeinsam.",
     "fragen": [
       {
         "frage": "Wo wird das Teil eingesetzt?",
