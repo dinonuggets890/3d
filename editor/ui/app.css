@@ -2,7 +2,7 @@
 
 :root {
   --bg: #ffffff; --bg-2: #f5f5f7; --bg-3: #ebebef; --ink: #1d1d1f; --ink-2: #6e6e73; --ink-3: #a1a1a6;
-  --line: #e3e3e8; --green: #2f9e52; --green-ink: #1f7a3c; --green-soft: #e6f4ea; --warn: #c8341c; --gold: #b7861b;
+  --line: #e3e3e8; --green: #24583b; --green-ink: #24583b; --green-soft: #e4ece7; --warn: #c8341c; --gold: #b7861b;
   --r: 14px; --r-s: 10px;
   font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--bg);
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111113; --bg-2: #1c1c1f; --bg-3: #2a2a2e; --ink: #f5f5f7; --ink-2: #a1a1a6; --ink-3: #6e6e73;
-    --line: #2e2e33; --green: #4cc26a; --green-ink: #7fdc97; --green-soft: #173321; --warn: #ff7a66; --gold: #e2b14a;
+    --line: #2e2e33; --green: #63b687; --green-ink: #82c9a2; --green-soft: #16291f; --warn: #ff7a66; --gold: #e2b14a;
   }
 }
 * { box-sizing: border-box; }
@@ -40,7 +40,7 @@ button { cursor: pointer; }
   font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap;
 }
 .primary { background: var(--ink); color: var(--bg); }
-.primary:hover { background: var(--green-ink); color: #fff; }
+.primary:hover { background: #24583b; color: #fff; }
 .primary:disabled { opacity: 0.45; cursor: progress; }
 .ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .ghost:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
@@ -67,7 +67,7 @@ button { cursor: pointer; }
 .side a[aria-current='page'] { background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px var(--line); }
 .side a .aus { font-size: 0.7rem; font-weight: 600; color: var(--ink-3); background: var(--bg-3); border-radius: 99px; padding: 1px 7px; }
 .side .pub { margin-top: 18px; background: var(--ink); color: var(--bg); justify-content: center; }
-.side .pub:hover, .side .pub[aria-current='page'] { background: var(--green-ink); color: #fff; }
+.side .pub:hover, .side .pub[aria-current='page'] { background: #24583b; color: #fff; }
 
 .form { overflow: auto; padding: 22px 24px 120px; border-right: 1px solid var(--line); scroll-padding-top: 20px; }
 .form:focus { outline: none; }

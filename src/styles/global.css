@@ -11,10 +11,10 @@
   --ink-3: #86868b; /* 3,6:1 auf Weiß: nur große Schrift und Linien */
   --line: rgb(0 0 0 / 0.1);
   --line-2: rgb(0 0 0 / 0.16);
-  --green: #2e8b47;
-  --green-2: #24783c;
-  --green-ink: #1f7a39;
-  --green-soft: rgb(46 139 71 / 0.14);
+  --green: #24583b; /* CI-Farbe, 8,3:1 auf Weiß */
+  --green-2: #3b7a56; /* zweiter Ton in Grafiken */
+  --green-ink: #24583b;
+  --green-soft: rgb(36 88 59 / 0.14);
   --on-green: #ffffff;
   --gold: #d9a93a;
   --gold-2: #b98c2c;
@@ -56,11 +56,11 @@
     --ink-3: #6e6e73;
     --line: rgb(255 255 255 / 0.12);
     --line-2: rgb(255 255 255 / 0.2);
-    --green: #4cc26a;
-    --green-2: #3aa957;
-    --green-ink: #5fd37c;
-    --green-soft: rgb(76 194 106 / 0.16);
-    --on-green: #06210e;
+    --green: #63b687; /* CI-Farbe aufgehellt: das Original hätte auf Schwarz nur 2,5:1 */
+    --green-2: #4a9a6e;
+    --green-ink: #82c9a2;
+    --green-soft: rgb(99 182 135 / 0.16);
+    --on-green: #0b2015;
     --gold: #e2b64c;
     --gold-2: #c79a33;
     --warn: #ff7a66;
@@ -149,7 +149,7 @@ main > .section:last-child { padding-bottom: clamp(64px, 8vw, 104px); }
 }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--ink); color: var(--bg); }
-@media (hover: hover) and (pointer: fine) { .btn-primary:hover { background: var(--green-2); color: var(--on-green); } }
+@media (hover: hover) and (pointer: fine) { .btn-primary:hover { background: var(--green); color: var(--on-green); } }
 .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn-small { min-height: 44px; padding: 0.4em 16px; font-size: 0.9375rem; }

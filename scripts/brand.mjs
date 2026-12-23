@@ -24,8 +24,8 @@ const { site } = await import(pathToFileURL(path.join(root, 'src/config/site.ts'
 
 const INK = '#1d1d1f';
 const PAPER = '#f5f5f7';
-const GREEN = '#2e8b47';
-const GREEN_D = '#4cc26a'; // auf Dunkel
+const GREEN = '#24583b'; // CI-Farbe
+const GREEN_D = '#63b687'; // CI-Farbe aufgehellt, auf Dunkel
 const d = logoPath();
 
 // 1. Vektordateien
