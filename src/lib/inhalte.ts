@@ -7,6 +7,7 @@ import allgemeinJ from '../../inhalte/allgemein.json' with { type: 'json' };
 import bereicheJ from '../../inhalte/bereiche.json' with { type: 'json' };
 import startJ from '../../inhalte/start.json' with { type: 'json' };
 import leistungenJ from '../../inhalte/leistungen.json' with { type: 'json' };
+import ablaufJ from '../../inhalte/ablauf.json' with { type: 'json' };
 import materialJ from '../../inhalte/material.json' with { type: 'json' };
 import projekteJ from '../../inhalte/projekte.json' with { type: 'json' };
 import stimmenJ from '../../inhalte/stimmen.json' with { type: 'json' };
@@ -21,6 +22,10 @@ const an = (x: { aktiv?: boolean }) => x.aktiv !== false;
 export const allgemein = allgemeinJ;
 export const start = startJ;
 export const leistungen = { ...leistungenJ, kacheln: leistungenJ.kacheln.filter(an) };
+export const ablauf = {
+  ...ablaufJ,
+  schritte: (ablaufJ.schritte as { titel: string; text: string; aktiv?: boolean }[]).filter((s) => an(s) && str(s.titel)),
+};
 export const material = materialJ;
 export const ueber = ueberJ;
 export const anfrage = anfrageJ;
@@ -48,11 +53,12 @@ export const faq = {
 };
 
 /* Bereiche: Reihenfolge, an/aus, Navigation */
-export type BereichId = 'laufband' | 'leistungen' | 'material' | 'berater' | 'projekte' | 'stimmen' | 'ueber-mich' | 'faq' | 'anfrage';
-export const BEREICHE: BereichId[] = ['laufband', 'leistungen', 'material', 'berater', 'projekte', 'stimmen', 'ueber-mich', 'faq', 'anfrage'];
+export type BereichId = 'laufband' | 'leistungen' | 'ablauf' | 'material' | 'berater' | 'projekte' | 'stimmen' | 'ueber-mich' | 'faq' | 'anfrage';
+export const BEREICHE: BereichId[] = ['laufband', 'leistungen', 'ablauf', 'berater', 'material', 'projekte', 'stimmen', 'ueber-mich', 'faq', 'anfrage'];
 /** Ein Bereich ohne Inhalt bleibt aus, auch wenn er eingeschaltet ist. */
 const hatInhalt: Partial<Record<BereichId, boolean>> = {
   leistungen: leistungen.kacheln.length > 0 || leistungenJ.druckraum?.aktiv !== false,
+  ablauf: ablauf.schritte.length > 0,
   projekte: projekte.projekte.length > 0,
   stimmen: stimmen.stimmen.length > 0,
   faq: faq.fragen.length > 0,

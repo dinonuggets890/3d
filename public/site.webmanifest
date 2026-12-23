@@ -1,7 +1,7 @@
 {
   "name": "Zirbelwerk",
   "short_name": "Zirbelwerk",
-  "description": "3D-Druck, 3D-Scan und Konstruktion in Augsburg: Ersatzteile, Kleinserien und Prototypen.",
+  "description": "3D-Druck nach Maß in Augsburg: Maßanfertigungen, Ersatzteile, Kleinserien und Prototypen.",
   "lang": "de",
   "start_url": "./",
   "display": "browser",

@@ -4,6 +4,7 @@
  * Fragen und Antwortwerte sind fest (die Logik in berater.ts hängt daran),
  * die Texte kommen aus inhalte/material.json.
  */
+import Title from './Title.astro';
 import { material, aktiv } from '../lib/inhalte';
 import { plain, line } from '../lib/text';
 const B = material.berater ?? ({} as Partial<typeof material.berater>);
@@ -23,19 +24,21 @@ const fragen = FEST.map((f, i) => {
     opt: f.opt.map(([v, l], k) => [v, plain(t?.antworten?.[k]?.trim() || l)]),
   };
 });
+const kopf = plain(B.titel?.trim() || 'Welches Material passt?');
 const blatt = aktiv('material');
 const anfragen = aktiv('anfrage');
 ---
 <section class="section bsec" id="berater" aria-labelledby="b-h">
 <div class="wrap">
+<div class="head split">
+  <Title id="b-h" lead={kopf} dot={!/[?!]$/.test(kopf)} />
+  {B.rest?.trim() && <p class="lead">{plain(B.rest)}</p>}
+</div>
 <div class="ber" data-berater>
-  <div class="intro">
-    <h2 class="bt" id="b-h">{plain(B.titel ?? 'Welches Material passt?')}{B.rest?.trim() && <span class="dim"> {plain(B.rest)}</span>}</h2>
-  </div>
   <form class="qs" aria-label="Fragen zum Einsatz des Teils">
-    {fragen.map((f, i) => (
+    {fragen.map((f) => (
       <fieldset>
-        <legend><span class="n">{i + 1}</span>{f.frage}</legend>
+        <legend>{f.frage}</legend>
         <div class="opts">
           {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === 0} /><span>{l}</span></label>)}
         </div>
@@ -57,7 +60,7 @@ const anfragen = aktiv('anfrage');
     {(blatt || anfragen) && (
       <div class="act">
         {blatt && <button type="button" class="btn btn-light btn-small" data-b-show>{plain(B.knopfDatenblatt || 'Im Datenblatt ansehen')}</button>}
-        {anfragen && <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')} <span class="arr" aria-hidden="true">→</span></a>}
+        {anfragen && <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')}</a>}
       </div>
     )}
     {B.hinweis?.trim() && <p class="fine" set:html={line(B.hinweis)} />}
@@ -70,21 +73,21 @@ const anfragen = aktiv('anfrage');
   .bsec { display: none; }
   :global(html.js) .bsec { display: block; }
   .ber { display: grid; gap: 20px; }
-  /* Gehört zum Datenblatt: näher dran als ein neuer Abschnitt */
-  :global(html.js #material:has(+ .bsec)) { padding-bottom: clamp(64px, 8vw, 112px); }
-  @media (min-width: 1000px) {
-    .ber { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
-    .intro { grid-column: 1 / -1; }
-    .res { position: sticky; top: 88px; grid-row: 2; grid-column: 2; }
-  }
-  .bt { font-size: clamp(2rem, 4.4vw, 3.5rem); letter-spacing: -0.045em; line-height: 1; margin-bottom: clamp(20px, 3vw, 36px); }
-  .bt .dim { color: var(--ink-3); }
+  /* Das Datenblatt gehört dazu: näher dran als ein neuer Abschnitt */
+  :global(html.js) .bsec:has(+ :global(#material)) { padding-bottom: clamp(64px, 8vw, 112px); }
+  @media (min-width: 1000px) { .ber { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: stretch; } }
 
-  .qs { display: grid; gap: 12px; }
-  fieldset { border: 0; margin: 0; padding: 22px 24px; border-radius: 22px; background: var(--bg-2); min-width: 0; }
-  legend { float: left; width: 100%; display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; margin-bottom: 14px; }
+  /* Alle Fragen in einer Fläche, links die Frage, rechts die Antworten */
+  .qs { padding: 6px clamp(20px, 2.6vw, 36px); border-radius: var(--radius); background: var(--bg-2); display: grid; align-content: space-evenly; }
+  fieldset { border: 0; margin: 0; padding: 20px 0; min-width: 0; display: flow-root; }
+  fieldset + fieldset { border-top: 1px solid var(--line); }
+  legend { float: left; width: 100%; padding: 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 12px; }
   legend + * { clear: both; }
-  .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 0.75rem; flex: none; }
+  @media (min-width: 640px) {
+    legend { width: 38%; margin: 0; padding: 11px 20px 0 0; }
+    legend + * { clear: none; }
+    .opts, .hint { margin-left: 38%; }
+  }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; }
   .opts label { position: relative; }
   .opts input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -98,15 +101,9 @@ const anfragen = aktiv('anfrage');
   .hint { margin-top: 10px; font-size: var(--fs-small); color: var(--ink-2); }
 
   .res {
-    position: relative; overflow: hidden; display: grid; gap: 14px; padding: clamp(26px, 3vw, 36px); border-radius: var(--radius);
+    display: grid; gap: 14px; align-content: start; padding: clamp(26px, 3vw, 36px); border-radius: var(--radius);
     background: var(--inv-bg); color: var(--inv-ink);
   }
-  .res::before {
-    content: ''; position: absolute; inset: -40% -20% auto auto; width: 360px; height: 360px; border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--c, #4cc26a) 45%, transparent), transparent);
-    opacity: 0.55; pointer-events: none; transition: background 600ms;
-  }
-  .res > * { position: relative; }
   .kick { font-size: var(--fs-small); font-weight: 600; color: #7fdc97; }
   .pick { display: flex; align-items: center; gap: 14px; font-size: clamp(3rem, 6vw, 4.75rem); font-weight: 600; letter-spacing: -0.06em; line-height: 0.95; }
   .pick.swap [data-b-name] { animation: be-swap 250ms var(--ease); }

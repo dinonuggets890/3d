@@ -33,9 +33,9 @@ import { plain, md } from '../lib/text';
   summary::-webkit-details-marker { display: none; }
   summary:hover span { color: var(--green-ink); }
   summary span { transition: color 200ms; }
-  summary i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-2); transition: background-color 200ms, transform 400ms var(--ease); }
+  summary i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-2); transition: background-color 200ms, transform 280ms var(--ease-out); }
   summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.8px; border-radius: 2px; background: var(--ink); translate: -50% -50%; }
-  summary i::after { rotate: 90deg; transition: rotate 400ms var(--ease); }
+  summary i::after { rotate: 90deg; transition: rotate 280ms var(--ease-out); }
   details[open] summary i { background: var(--ink); }
   details[open] summary i::before, details[open] summary i::after { background: var(--bg); }
   details[open] summary i::after { rotate: 0deg; }
@@ -44,7 +44,7 @@ import { plain, md } from '../lib/text';
   .a :global(ul) { padding-left: 1.2em; }
   .a :global(a) { color: var(--ink); text-decoration-color: var(--green); text-underline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
-    details::details-content { block-size: 0; overflow: clip; transition: block-size 450ms var(--ease), content-visibility 450ms allow-discrete; }
+    details::details-content { block-size: 0; overflow: clip; transition: block-size 280ms var(--ease-out), content-visibility 280ms allow-discrete; }
     details[open]::details-content { block-size: auto; }
   }
 </style>

@@ -1,6 +1,6 @@
 /**
- * Kleines Skript für alle Seiten: Auftauchen beim Scrollen, Schleifen nur im Bild,
- * Kopfzeile, Hero-Signet neu drucken, Datenblatt, Materialberater, Formular.
+ * Kleines Skript für alle Seiten: Hero-Auftritt, Grafiken der Leistungen,
+ * Kopfzeile, Hero-Animation wiederholen, Datenblatt, Materialberater, Formular.
  * Alles ist optional: ohne JavaScript bleiben Inhalte, Datenblatt, FAQ und Formular nutzbar.
  */
 import { empfehlen, type Antworten } from './berater';
@@ -10,12 +10,8 @@ const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document)
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Hero-Auftritt, einmalig */
-const reveal = new IntersectionObserver(
-  (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } }),
-  { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
-);
-$$('.hero [data-reveal], .hero [data-reveal-words]').forEach((el) => reveal.observe(el));
+/* Hero-Auftritt, einmal beim Laden. Alles auf einmal, damit auf kleinen Bildschirmen nichts unsichtbar bleibt. */
+requestAnimationFrame(() => requestAnimationFrame(() => $$('.hero [data-reveal], .hero [data-reveal-words]').forEach((el) => el.classList.add('in'))));
 
 /* Leistungs-Grafiken: laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem fertigen Bild
    stehen (data-rest, Sekunden). Mit der Maus darüberfahren spielt sie noch einmal ab. */
@@ -65,7 +61,7 @@ if (header) {
   $$('a', menu ?? document.createElement('div')).forEach((a) => a.addEventListener('click', () => (menu as HTMLElement & { hidePopover?: () => void }).hidePopover?.()));
 }
 
-/* Hero: Klick auf das Signet druckt es neu */
+/* Hero: Klick auf das Logo spielt Vermessen und Drucken noch einmal ab */
 const sig = $('[data-signet]');
 sig?.addEventListener('click', () => {
   if (still) return;

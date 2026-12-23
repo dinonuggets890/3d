@@ -1,6 +1,6 @@
 # Zirbelwerk
 
-Onepager für Zirbelwerk: 3D-Druck, 3D-Scan und Konstruktion in Augsburg.
+Onepager für Zirbelwerk: 3D-Druck nach Maß in Augsburg.
 Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per Formular an info@zirbelwerk.de.
 
 - Vorschau (GitHub Pages, noindex, Formular sendet nicht): https://dinonuggets890.github.io/3d/
@@ -11,12 +11,13 @@ Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per For
 
 Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
-1. **Hero:** Das Logo wird Bahn für Bahn gedruckt, von unten nach oben (ein Klick darauf druckt es neu).
-2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
-3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
+1. **Hero:** Im Logo fehlt eine Schuppe. Die Lücke wird vermessen, dann druckt die Düse das passende Teil hinein (ein Klick darauf spielt es noch einmal).
+2. **Leistungen:** Maßanfertigung, Vermessung, Ersatzteile, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
+3. **Ablauf:** die vier Schritte von der Anfrage bis zur Passprobe, aufgereiht an einem Lineal.
 4. **Materialberater:** fünf Fragen, eine Empfehlung.
-5. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.
-6. **Über mich, FAQ, Anfrage**, Footer.
+5. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
+6. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.
+7. **Über mich, FAQ, Anfrage**, Footer.
 
 Reihenfolge und Sichtbarkeit der Bereiche nach dem Hero steuert `inhalte/bereiche.json` (im Editor: Bereiche).
 
@@ -93,7 +94,7 @@ Inhalte am besten im Editor. Ohne Editor gehen dieselben Änderungen direkt in d
 | --- | --- |
 | Name, Kontakt, Anschrift, Druckvolumen, Seitentitel, Kopf- und Fußzeile | Editor: Allgemein · `inhalte/allgemein.json` |
 | Bereiche an/aus, Reihenfolge, Menü | Editor: Bereiche · `inhalte/bereiche.json` |
-| Texte von Start, Leistungen, Über mich, FAQ, Anfrage | Editor · `inhalte/start.json`, `leistungen.json`, `ueber.json`, `faq.json`, `anfrage.json` |
+| Texte von Start, Leistungen, Ablauf, Über mich, FAQ, Anfrage | Editor · `inhalte/start.json`, `leistungen.json`, `ablauf.json`, `ueber.json`, `faq.json`, `anfrage.json` |
 | Materialien, Varianten, Werte für Hexagon und Balken, Texte des Beraters | Editor: Material und Materialberater · `inhalte/material.json` |
 | Projekte, Bewertungen | Editor · `inhalte/projekte.json`, `inhalte/stimmen.json`, Fotos in `inhalte/bilder/` |
 | Impressum, Datenschutz, Umsatzsteuer, Hoster | Editor: Rechtliches · `inhalte/rechtliches.json` |
@@ -148,7 +149,7 @@ scripts/         check.mjs, placeholders.mjs, brand.mjs
 - Bewegung nur mit CSS und SVG, keine Canvas- oder 3D-Bibliotheken. Ein Skript für die ganze Seite, rund 5 KB gzip.
 - Keine Angaben zu Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
 - Bewertungen nur echt und mit Zustimmung, mit einem Hinweis, wie die Echtheit sichergestellt wird (§ 5b Abs. 3 UWG). Keine Bewertungs-Strukturdaten für die eigene Firma.
-- Das Logo ist eine freie Interpretation der Zirbelnuss aus runden Druckbahnen, einfarbig, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
+- Das Logo ist eine freie Interpretation des Zirbelzapfens aus neun Schuppen, eine davon grün (das passende Teil), und bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
 ## Schrift
 

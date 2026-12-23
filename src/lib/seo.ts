@@ -21,7 +21,7 @@ export function betrieb() {
       ? { '@type': 'PostalAddress', streetAddress: a.strasse, postalCode: a.plz, addressLocality: a.ort, addressCountry: 'DE' }
       : { '@type': 'PostalAddress', addressLocality: site.stadt, addressCountry: 'DE' },
     areaServed: { '@type': 'City', name: site.stadt },
-    knowsAbout: ['3D-Druck', '3D-Scan', 'CAD-Konstruktion', 'Ersatzteile', 'Kleinserien', 'Prototypen'],
+    knowsAbout: ['3D-Druck', 'Maßanfertigung', 'CAD-Konstruktion', 'Vermessung', '3D-Scan', 'Ersatzteile', 'Kleinserien', 'Prototypen'],
   };
 }
 

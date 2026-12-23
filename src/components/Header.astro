@@ -10,7 +10,7 @@ const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
 ---
 <header class="hdr" data-header>
   <div class="wrap bar">
-    <a class="brand" href={home} aria-label={`${site.name}, zur Startseite`}><Logo size={26} /></a>
+    <a class="brand" href={home} aria-label={`${site.name}, zur Startseite`}><Logo size={30} /></a>
     <nav class="nav" aria-label="Hauptnavigation">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
@@ -60,7 +60,7 @@ const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
     inset: 0 0 auto; width: 100%; max-width: none; margin: 0; padding: 72px var(--pad) 32px; border: 0;
     background: var(--bg); color: var(--ink); box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.35);
     opacity: 0; transform: translateY(-12px);
-    transition: opacity 300ms var(--ease), transform 400ms var(--ease), overlay 300ms allow-discrete, display 300ms allow-discrete;
+    transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete;
   }
   .menu:popover-open { opacity: 1; transform: none; }
   @starting-style { .menu:popover-open { opacity: 0; transform: translateY(-12px); } }

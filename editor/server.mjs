@@ -36,7 +36,7 @@ const PORT = Number(process.env.EDITOR_PORT || 4400);
 const VORSCHAU_PORT = Number(process.env.EDITOR_VORSCHAU_PORT || 4401);
 const HOST = '127.0.0.1';
 const TOKEN = randomBytes(24).toString('hex');
-const DATEIEN = ['allgemein', 'bereiche', 'start', 'leistungen', 'material', 'projekte', 'stimmen', 'ueber', 'faq', 'anfrage', 'rechtliches'];
+const DATEIEN = ['allgemein', 'bereiche', 'start', 'leistungen', 'ablauf', 'material', 'projekte', 'stimmen', 'ueber', 'faq', 'anfrage', 'rechtliches'];
 const BILD_ENDUNG = /\.(jpe?g|png|webp|avif)$/i;
 const MAX_BILD = 25 * 1024 * 1024;
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };

@@ -1,131 +1,90 @@
 ---
 /**
- * Hero: Das Logo wird Bahn für Bahn gedruckt, von unten nach oben.
- * Die Düse fährt mit gleichbleibender Geschwindigkeit, wendet in weichen Bögen,
- * und jede Bahn wird mit runder Front genau unter der Düse freigelegt.
- * Reines CSS, alle Zeiten werden hier aus der Geometrie berechnet.
- * Ohne Bewegung steht das fertige Logo da.
+ * Hero: Im Zapfen fehlt eine Schuppe. Die Lücke wird vermessen, dann druckt die Düse
+ * das passende Teil Bahn für Bahn hinein. Danach steht das Logo fertig da.
+ * Reines CSS (nur transform und opacity), alle Zeiten kommen aus der Geometrie.
+ * Ohne Bewegung oder ohne CSS-Animation steht das fertige Logo da.
  */
-import { Z, pillPath } from '../lib/zirbel';
+import { Z, S, schuppen, passt } from '../lib/zirbel';
 import { start, aktiv } from '../lib/inhalte';
 import { plain, line, woerter } from '../lib/text';
 
-const V = 3300; // Einheiten pro Sekunde
-const START = 0.75; // Düse ist da, erste Bahn beginnt
-const K = 90; // Ausholen der Düse in der Wende
-const G = 420; // Länge der warmen Spur hinter der Düse
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
+const V = 1500; // Einheiten pro Sekunde
+const DRUCK = 1.5; // Lücke ist vermessen, erste Bahn beginnt
+const REIHEN = 9;
+const H = (2 * S.h) / REIHEN;
 
-type Pt = [number, number];
-const bez = (p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): Pt => {
-  const u = 1 - t;
-  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-  return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]];
-};
-
-// Reihen in Druckreihenfolge: Fuß zuerst, abwechselnd nach rechts und links
-const order = [...Z.rows].reverse().map((r, k) => {
-  const x0 = r.spans[0][0];
-  const x1 = r.spans[r.spans.length - 1][1];
-  const dir = k % 2 === 0 ? 1 : -1;
-  return { ...r, k, x0, x1, dir, xs: dir > 0 ? x0 : x1, xe: dir > 0 ? x1 : x0 };
+// Bahnen von unten nach oben, abwechselnd nach rechts und links
+const bahnen = Array.from({ length: REIHEN }, (_, k) => {
+  const y = S.y + S.h - (k + 0.5) * H;
+  const b = Math.max(34, S.w * (1 - Math.abs(y - S.y) / S.h) + H * 0.45);
+  const dir = k % 2 ? -1 : 1;
+  return { k, y, b, dir, xs: S.x - dir * b, xe: S.x + dir * b };
 });
-
-// Bahn der Düse als Punktfolge mit Zeiten (konstante Geschwindigkeit)
-const pts: { p: Pt; t: number }[] = [];
-let t = START;
-const push = (p: Pt) => {
-  const last = pts[pts.length - 1];
-  if (last) t += Math.hypot(p[0] - last.p[0], p[1] - last.p[1]) / V;
-  pts.push({ p, t });
+const pts: { x: number; y: number; t: number }[] = [];
+let t = DRUCK;
+const push = (x: number, y: number) => {
+  const l = pts[pts.length - 1];
+  if (l) t += Math.hypot(x - l.x, y - l.y) / V;
+  pts.push({ x, y, t });
 };
-const rows = order.map((r, i) => {
-  push([r.xs, r.y]);
-  const t0 = t;
-  push([r.xe, r.y]);
-  const next = order[i + 1];
-  if (next) {
-    const a: Pt = [r.xe, r.y], b: Pt = [r.xe + r.dir * K, r.y];
-    const c: Pt = [next.xs + r.dir * K, next.y], d: Pt = [next.xs, next.y];
-    for (let j = 1; j < 10; j++) push(bez(a, b, c, d, j / 10));
-  }
-  return { ...r, t0 };
-});
-const tEnd = t;
-const T = tEnd + 0.7;
+const zeit = bahnen.map((b) => { push(b.xs, b.y); const t0 = t; push(b.xe, b.y); return t0; });
+const ENDE = t;
+const T = ENDE + 0.6;
 const pct = (x: number) => `${r3((x / T) * 100)}%`;
-const first = pts[0].p, last = pts[pts.length - 1].p;
-const tr = (p: Pt) => `transform: translate(${r3(p[0])}px, ${r3(p[1])}px)`;
-const frames = [
-  `0%, ${pct(0.15)} { ${tr([first[0], first[1] - 300])}; opacity: 0; animation-timing-function: cubic-bezier(.16,1,.3,1) }`,
-  ...pts.map(({ p, t }, i) => `${pct(t)} { ${tr(p)}; opacity: 1${i === pts.length - 1 ? '; animation-timing-function: cubic-bezier(.5,0,.75,0)' : ''} }`),
-  `100% { ${tr([last[0], last[1] - 320])}; opacity: 0 }`,
-];
-
+const tr = (x: number, y: number) => `transform: translate(${r3(x)}px, ${r3(y)}px)`;
+const a = pts[0], z = pts[pts.length - 1];
 const css = [
-  `@keyframes hero-nz { ${frames.join(' ')} }`,
+  `@keyframes hero-nz { 0%, ${pct(DRUCK - 0.55)} { ${tr(a.x, a.y - 460)}; opacity: 0; animation-timing-function: cubic-bezier(.23,1,.32,1) } ${pts
+    .map((p, i) => `${pct(p.t)} { ${tr(p.x, p.y)}; opacity: 1${i === pts.length - 1 ? '; animation-timing-function: cubic-bezier(.77,0,.175,1)' : ''} }`)
+    .join(' ')} 100% { ${tr(z.x, z.y - 420)}; opacity: 0 } }`,
   `.hero .nz { animation: hero-nz ${r3(T)}s linear both }`,
-  ...rows.map((r) => {
-    const run = r.x1 - r.x0 + G;
-    return `@keyframes hero-x${r.k} { from { transform: translateX(${-r.dir * run}px) } } .hero .x${r.k} { animation: hero-x${r.k} ${r3(run / V)}s linear ${r3(r.t0)}s both }`;
-  }),
+  ...bahnen.map((b, i) => `@keyframes hero-b${b.k} { from { transform: translateX(${r3(-b.dir * 2 * b.b)}px) } } .hero .b${b.k} { animation: hero-b${b.k} ${r3((2 * b.b) / V)}s linear ${r3(zeit[i])}s both }`),
+  `.hero .fertig { animation-delay: ${r3(ENDE)}s; animation-duration: .2s }`,
+  `.hero .luecke, .hero .mass { animation-duration: ${r3(ENDE)}s }`,
 ].join(' ');
 
-// Freilegende Fläche je Reihe (Endstellung) und ihr Verlauf: vorne warm, hinten Logofarbe
-const ext = rows.map((r) => {
-  const W = r.x1 - r.x0 + G + 140;
-  const lead = r.dir > 0 ? r.x1 + G : r.x0 - G;
-  return { ...r, x: r.dir > 0 ? lead - W : lead, W, g1: lead, g2: lead - r.dir * G };
-});
+// Maßlinien: Höhe rechts neben dem Zapfen, Breite darüber
+const RX = Z.w + 110, OY = -90, P = 20;
+const oben = S.y - S.h, unten = S.y + S.h, li = S.x - S.w, re = S.x + S.w;
+
 const titel = woerter(start.titel);
 const ziel = start.link?.ziel?.trim() || 'leistungen';
 const zweiter = start.link?.text?.trim() && (ziel === 'anfrage' || aktiv(ziel as never)) ? start.link.text : '';
 const erster = aktiv('anfrage') && start.knopf?.trim() ? start.knopf : '';
 const ruhig = start.animation === false;
-
-// Druckplatte als Fluchtpunkt-Raster: Linien laufen auf einen Punkt über dem Horizont zu
-const GW = 1800, GH = 560, VP = -320;
-const grid: string[] = [];
-for (let i = -24; i <= 24; i++) {
-  const xb = GW / 2 + i * 150;
-  const xt = GW / 2 + i * 150 * (-VP / (GH - VP));
-  grid.push(`M${r3(xt)} 0L${r3(xb)} ${GH}`);
-}
-for (let k = 1; k <= 9; k++) {
-  const y = GH * Math.pow(k / 9, 1.9);
-  grid.push(`M0 ${r3(y)}H${GW}`);
-}
 ---
 <section class="hero" aria-labelledby="hero-h">
   <div class="wrap inner">
-    <figure class:list={['sig', { ruhig }]} data-signet={ruhig ? undefined : ''} aria-hidden="true" title={ruhig ? undefined : 'Neu drucken'}>
-      <svg class="plate" viewBox={`0 0 ${GW} ${GH}`} width={GW} height={GH} focusable="false"><path d={grid.join('')} /></svg>
-      <svg class="model" viewBox={`-60 -60 ${Z.w + 120} ${Z.h + 120}`} focusable="false">
+    <figure class:list={['sig', { ruhig }]} data-signet={ruhig ? undefined : ''} aria-hidden="true" title={ruhig ? undefined : 'Noch einmal ansehen'}>
+      <svg class="model" viewBox={`0 0 ${Z.w} ${Z.h}`} focusable="false">
         <defs>
-          {ext.map((e) => (
-            <>
-              <clipPath id={`hz${e.k}`}><path d={e.spans.map(([a, b]) => pillPath(a, b, e.y)).join('')} /></clipPath>
-              <linearGradient id={`hg${e.k}`} gradientUnits="userSpaceOnUse" x1={e.g1} y1="0" x2={e.g2} y2="0">
-                <stop offset="0" class="hot" /><stop offset=".22" class="hot" /><stop offset="1" class="cold" />
-              </linearGradient>
-            </>
-          ))}
-          <linearGradient id="hfil" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="cold" stop-opacity="0" /><stop offset="1" class="cold" />
-          </linearGradient>
+          <clipPath id="h-passt"><path d={passt} /></clipPath>
+          {bahnen.map((b) => <clipPath id={`h-r${b.k}`}><rect x={r3(S.x - S.w - 4)} y={r3(b.y - H / 2 - 1)} width={r3(2 * S.w + 8)} height={r3(H + 2)} /></clipPath>)}
         </defs>
-        <ellipse class="shadow" cx={Z.w / 2} cy={Z.h + 26} rx="330" ry="22" />
-        {ext.map((e) => (
-          <g clip-path={`url(#hz${e.k})`}>
-            <rect class={`ex x${e.k}`} x={e.x} y={e.y - 3} width={e.W} height={Z.ph + 6} rx={(Z.ph + 6) / 2} fill={`url(#hg${e.k})`} />
-          </g>
-        ))}
+        <path class="zapfen" d={schuppen.join('')} />
+        <path class="luecke" d={passt} />
+        <g clip-path="url(#h-passt)">
+          {bahnen.map((b) => (
+            <g clip-path={`url(#h-r${b.k})`}>
+              <rect class={`bahn b${b.k}`} x={r3(S.x - b.b)} y={r3(b.y - H / 2 - 1)} width={r3(2 * b.b)} height={r3(H + 2)} />
+            </g>
+          ))}
+        </g>
+        <path class="fertig" d={passt} />
+        <g class="mass">
+          <path class="hilf h" d={`M${S.x} ${r3(oben)}H${RX + 30}M${S.x} ${r3(unten)}H${RX + 30}`} />
+          <path class="hilf v" d={`M${r3(li)} ${S.y}V${OY - 30}M${r3(re)} ${S.y}V${OY - 30}`} />
+          <path class="pfeil" d={`M${RX} ${r3(oben)}V${r3(unten)}M${RX - P} ${r3(oben + P * 1.6)}L${RX} ${r3(oben)}L${RX + P} ${r3(oben + P * 1.6)}M${RX - P} ${r3(unten - P * 1.6)}L${RX} ${r3(unten)}L${RX + P} ${r3(unten - P * 1.6)}M${r3(li)} ${OY}H${r3(re)}M${r3(li + P * 1.6)} ${OY - P}L${r3(li)} ${OY}L${r3(li + P * 1.6)} ${OY + P}M${r3(re - P * 1.6)} ${OY - P}L${r3(re)} ${OY}L${r3(re - P * 1.6)} ${OY + P}`} />
+        </g>
         <g class="nz">
-          <rect class="fil" x="-10" y="-720" width="20" height="540" />
-          <rect x="-76" y="-206" width="152" height="112" rx="24" />
-          <path d="M-40 -94H40L17 -11Q14 0 4 0H-4Q-14 0-17 -11Z" />
+          <rect class="fil" x="-7" y="-560" width="14" height="420" />
+          <rect x="-54" y="-160" width="108" height="86" rx="18" />
+          <path d="M-29 -74H29L12 -8Q10 0 3 0H-3Q-10 0-12 -8Z" />
         </g>
       </svg>
+      <span class="lineal"></span>
     </figure>
 
     <h1 id="hero-h">
@@ -139,8 +98,8 @@ for (let k = 1; k <= 9; k++) {
     {start.text?.trim() && <p class="lead" data-reveal style="--d:3" set:html={line(start.text)} />}
     {(erster || zweiter) && (
       <div class="ctas" data-reveal style="--d:4">
-        {erster && <a class="btn btn-primary" href="#anfrage">{erster} <span class="arr" aria-hidden="true">→</span></a>}
-        {zweiter && <a class="link" href={`#${ziel}`}>{zweiter} <span class="arr" aria-hidden="true">↓</span></a>}
+        {erster && <a class="btn btn-primary" href="#anfrage">{erster}</a>}
+        {zweiter && <a class="link" href={`#${ziel}`}>{zweiter}</a>}
       </div>
     )}
   </div>
@@ -149,41 +108,54 @@ for (let k = 1; k <= 9; k++) {
 
 <style>
   .hero {
-    position: relative; overflow: clip; padding: clamp(32px, 6vh, 72px) 0 clamp(72px, 10vw, 128px);
+    position: relative; overflow: clip; padding: clamp(40px, 8vh, 88px) 0 clamp(48px, 7vh, 88px);
     /* genau ein Bildschirm abzüglich der Kopfzeile (64 px), Inhalt mittig */
     min-height: calc(100svh - 64px); display: grid; align-content: center;
   }
   .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 
-  /* Druckplatte: Raster mit Fluchtpunkt, läuft zu den Rändern aus */
-  .plate {
-    position: absolute; z-index: -1; left: 50%; top: 86%; width: 1800px; height: auto; max-width: none; margin-left: -900px;
-    -webkit-mask-image: radial-gradient(ellipse 44% 90% at 50% 0%, #000 20%, transparent 80%);
-    mask-image: radial-gradient(ellipse 44% 90% at 50% 0%, #000 20%, transparent 80%);
+  .sig { position: relative; margin: 0 0 clamp(22px, 4vh, 44px); width: clamp(116px, 19vh, 176px); cursor: pointer; }
+  .sig.ruhig { cursor: default; }
+  @media (max-width: 700px) { .sig { width: clamp(88px, 15vh, 136px); } }
+  .model { width: 100%; height: auto; overflow: visible; }
+  .zapfen { fill: var(--ink); }
+  .bahn, .fertig { fill: var(--green); }
+  .fertig { animation: h-da 1s linear both; }
+  .nz { fill: var(--ink); opacity: 0; }
+  .fil { fill: var(--green); }
+
+  /* Lineal: Der Zapfen steht auf einer Skala, die zu den Rändern ausläuft */
+  .lineal {
+    position: absolute; left: 50%; top: 100%; width: min(1040px, 100vw); height: 15px; margin-left: calc(min(1040px, 100vw) / -2);
+    border-top: 1.5px solid var(--ink-3);
+    background:
+      repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 80px) calc(50% + 0.5px) 0 / 80px 13px repeat-x,
+      repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 8px) calc(50% + 0.5px) 0 / 8px 6px repeat-x;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32% 68%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 32% 68%, transparent);
     pointer-events: none;
   }
-  .plate path { fill: none; stroke: var(--line-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  @media (max-width: 700px) {
-    .plate { -webkit-mask-image: radial-gradient(ellipse 22% 34% at 50% 0%, #000 10%, transparent 90%); mask-image: radial-gradient(ellipse 22% 34% at 50% 0%, #000 10%, transparent 90%); }
-  }
-  .sig { position: relative; isolation: isolate; margin: 0 0 clamp(20px, 3vh, 36px); width: clamp(120px, 22vh, 210px); cursor: pointer; }
-  .model { width: 100%; height: auto; overflow: visible; }
-  .shadow { fill: var(--ink); opacity: 0.07; }
-  .hot { stop-color: var(--green); }
-  .cold { stop-color: var(--ink); }
-  .nz { fill: var(--ink); opacity: 0; }
-  .fil { fill: url(#hfil); }
-  @media (prefers-reduced-motion: reduce) { .nz { display: none; } }
-  .ruhig .nz { display: none; }
-  .ruhig .ex { animation: none !important; }
 
-  h1 { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; }
-  .kicker { font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); letter-spacing: 0; display: inline-flex; gap: 0.45em; }
-  .kicker::before { content: '/'; color: var(--green); font-weight: 600; }
+  /* Lücke und Maßlinien gibt es nur während der Animation, der Grundzustand ist das fertige Logo */
+  .luecke { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: 0; animation: h-luecke 1s linear both; }
+  .mass { opacity: 0; animation: h-mass 1s linear both; }
+  .mass path { fill: none; stroke: var(--green); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .hilf.h { transform-origin: 380px 0; animation: h-breit 500ms 350ms var(--ease-out) both; }
+  .hilf.v { transform-origin: 0 580px; animation: h-hoch 500ms 430ms var(--ease-out) both; }
+  .pfeil { animation: h-da 250ms 760ms ease-out both; }
+  @keyframes h-luecke { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes h-mass { 0%, 60% { opacity: 1; } 78%, 100% { opacity: 0; } }
+  @keyframes h-breit { from { transform: scaleX(0); } }
+  @keyframes h-hoch { from { transform: scaleY(0); } }
+  @keyframes h-da { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .nz { display: none; } }
+  .ruhig .nz, .ruhig .mass, .ruhig .luecke { display: none; }
+  .ruhig .bahn { animation: none !important; }
+
+  h1 { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(10px, 1.6vh, 18px); }
+  .kicker { font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
   .display { font-size: var(--fs-display); line-height: 0.9; letter-spacing: -0.045em; font-weight: 600; margin-left: -0.03em; }
   @media (max-width: 700px) { .display { font-size: 19vw; } }
-  .nw { white-space: nowrap; }
-  @media (max-width: 700px) { .sig { width: clamp(104px, 17vh, 160px); } }
-  .lead { max-width: 34em; margin: clamp(20px, 3vh, 32px) auto 0; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: center; margin-top: 32px; }
+  .lead { max-width: 33em; margin: clamp(18px, 3vh, 30px) auto 0; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: center; margin-top: clamp(24px, 3.6vh, 34px); }
 </style>

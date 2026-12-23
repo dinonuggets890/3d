@@ -14,6 +14,7 @@ export const MD = 'Text-Format: **fett**, [Linktext](/datenschutz), Leerzeile f�
 export const BEREICH_NAMEN = {
   laufband: 'Laufband mit Materialien',
   leistungen: 'Leistungen',
+  ablauf: 'Ablauf',
   material: 'Material-Datenblatt',
   berater: 'Materialberater',
   projekte: 'Bisherige Projekte',
@@ -24,7 +25,7 @@ export const BEREICH_NAMEN = {
 };
 
 const kopf = (eyebrow = true) => [
-  ...(eyebrow ? [{ type: 'text', key: 'eyebrow', label: 'Kleine Überschrift', hint: 'Steht klein über dem Titel, mit grünem Schrägstrich.' }] : []),
+  ...(eyebrow ? [{ type: 'text', key: 'eyebrow', label: 'Kleine Überschrift', hint: 'Steht klein über dem Titel, in Grün.' }] : []),
   { type: 'text', key: 'titel', label: 'Titel', hint: 'Dunkler Teil, bekommt automatisch einen grünen Punkt.' },
   { type: 'text', key: 'rest', label: 'Titel, grauer Teil', hint: 'Optional. Steht grau hinter dem Titel.' },
 ];
@@ -121,7 +122,7 @@ export const SEITEN = [
   },
   {
     id: 'start', titel: 'Start', datei: 'start', ziel: '#inhalt',
-    text: 'Der große Einstieg ganz oben mit dem Logo-Druck.',
+    text: 'Der große Einstieg ganz oben: Im Logo fehlt ein Teil, es wird vermessen und gedruckt.',
     felder: [
       { type: 'text', key: 'kicker', label: 'Zeile über dem Titel', tokens: TOKENS },
       { type: 'text', key: 'titel', label: 'Großer Titel', hint: 'Ein Punkt am Ende wird grün.' },
@@ -133,7 +134,7 @@ export const SEITEN = [
           { type: 'select', key: 'ziel', label: 'Springt zu', options: Object.entries(BEREICH_NAMEN).filter(([k]) => k !== 'laufband') },
         ],
       },
-      { type: 'toggle', key: 'animation', label: 'Logo wird gedruckt (Animation)', hint: 'Aus: Das Logo steht fertig da.' },
+      { type: 'toggle', key: 'animation', label: 'Fehlendes Teil wird vermessen und gedruckt (Animation)', hint: 'Aus: Das Logo steht fertig da.' },
     ],
   },
   {
@@ -156,6 +157,23 @@ export const SEITEN = [
           { type: 'text', key: 'label', label: 'Kleine Überschrift' },
           { type: 'textarea', key: 'text', label: 'Text', rows: 2, tokens: TOKENS, md: true },
           { type: 'info', text: 'Die Maße kommen aus „Allgemein → Druckbares Volumen“.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ablauf', titel: 'Ablauf', datei: 'ablauf', ziel: '#ablauf', bereich: 'ablauf',
+    text: 'Die Schritte von der Anfrage bis zum fertigen Teil, in der Reihenfolge, in der sie passieren. Drei bis fünf Schritte sehen am besten aus.',
+    felder: [
+      ...kopf(),
+      { type: 'textarea', key: 'text', label: 'Text neben dem Titel', rows: 2, tokens: TOKENS, md: true },
+      {
+        type: 'list', key: 'schritte', label: 'Schritte', sortable: true, aktiv: true,
+        itemTitle: (s) => s.titel || 'Neuer Schritt',
+        neu: () => ({ aktiv: true, titel: '', text: '' }),
+        item: [
+          { type: 'text', key: 'titel', label: 'Titel' },
+          { type: 'textarea', key: 'text', label: 'Text', rows: 3, tokens: TOKENS, md: true },
         ],
       },
     ],
@@ -387,6 +405,6 @@ export const SEITEN = [
 
 export const GRUPPEN = [
   { titel: 'Seite', seiten: ['allgemein', 'bereiche'] },
-  { titel: 'Startseite', seiten: ['start', 'leistungen', 'material', 'berater', 'projekte', 'stimmen', 'ueber', 'faq', 'anfrage'] },
+  { titel: 'Startseite', seiten: ['start', 'leistungen', 'ablauf', 'berater', 'material', 'projekte', 'stimmen', 'ueber', 'faq', 'anfrage'] },
   { titel: 'Rechtliches', seiten: ['impressum', 'datenschutz', 'recht'] },
 ];

@@ -1,7 +1,7 @@
 {
-  "kicker": "3D-Druck in {stadt}",
+  "kicker": "3D-Druck nach Maß in {stadt}",
   "titel": "Teile, die passen.",
-  "text": "Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis {volumen}.",
+  "text": "Sie sagen, was das Teil können muss. Ich messe, konstruiere und drucke es genau dafür, als Einzelstück oder Kleinserie bis {volumen}.",
   "knopf": "Unverbindlich anfragen",
   "link": {
     "text": "Leistungen ansehen",

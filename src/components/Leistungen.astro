@@ -1,11 +1,10 @@
 ---
 /**
- * Leistungen als Kacheln, jede mit einer kleinen 2D-Animation in Schleife.
+ * Leistungen als Kacheln, jede mit einer kleinen 2D-Animation.
  * Grundzustand jeder Grafik ist das fertige Bild; die Keyframes spielen den Ablauf davor.
- * Die Schleifen laufen nur, solange die Kachel sichtbar ist (Klasse .play aus main.ts).
+ * Jede Grafik läuft einmal, sobald sie zu sehen ist, und noch einmal bei Mauskontakt (main.ts).
  */
 import Title from './Title.astro';
-import { profile } from '../lib/zirbel';
 import { site } from '../config/site';
 import { leistungen as inhalt } from '../lib/inhalte';
 import { plain, line } from '../lib/text';
@@ -97,31 +96,13 @@ const ezCss = `@keyframes ez-draw { 0%, 3% { stroke-dashoffset: ${DB} } 53%, 100
 const OUTLINE = 'M0 150H200V108H56V45H104V75H136V18H0Z';
 const CRACK = 'M-6 88L10 81L20 91L31 82L42 90L62 84';
 
-/* ---------- 3D-Scan: Zirbelnuss als Punktwolke ---------- */
-const SC = { cx: 160, top: 26, bottom: 178, R: 58 };
-const H = SC.bottom - SC.top;
-const outlinePts: string[] = [];
-for (let i = 0; i <= 40; i++) {
-  const t = i / 40;
-  outlinePts.push(`${r1(SC.cx - SC.R * profile(t))},${r1(SC.bottom - t * H)}`);
-}
-for (let i = 40; i >= 0; i--) {
-  const t = i / 40;
-  outlinePts.push(`${r1(SC.cx + SC.R * profile(t))},${r1(SC.bottom - t * H)}`);
-}
-const scanDots: { x: number; y: number; s: number }[] = [];
-const SROWS = 13;
-for (let j = 0; j < SROWS; j++) {
-  const t = (j + 0.5) / SROWS;
-  const y = SC.bottom - t * H;
-  const hw = SC.R * profile(t) - 5;
-  const step = 10;
-  const off = j % 2 ? step / 2 : 0;
-  for (let x = -Math.floor(hw / step) * step - off; x <= hw; x += step) {
-    if (Math.abs(x) > hw) continue;
-    scanDots.push({ x: r1(SC.cx + x), y: r1(y), s: r1(((y - SC.top) / H) * 2.2) });
-  }
-}
+/* ---------- Vermessung: Messschieber um ein Sechskantteil ---------- */
+const SK = { x: 150, y: 124, a: 44 }; // Mitte und halbe Schlüsselweite
+const sechskant = Array.from({ length: 6 }, (_, i) => {
+  const w = Math.PI / 6 + (i * Math.PI) / 3, ru = SK.a / Math.cos(Math.PI / 6);
+  return `${r1(SK.x + ru * Math.cos(w))},${r1(SK.y + ru * Math.sin(w))}`;
+}).join(' ');
+const striche = Array.from({ length: 27 }, (_, i) => `M${66 + i * 8} 43v${i % 5 ? 6 : 11}`).join('');
 
 /* ---------- Kleinserie: 5 × 3 gleiche Teile ---------- */
 const clip = (x: number, y: number) =>
@@ -156,7 +137,7 @@ const floor = `M${P.a.join(' ')}L${P.b.join(' ')}L${P.c.join(' ')}L${P.d.join(' 
 const v = site.druckvolumen;
 
 // Kacheln: feste Reihenfolge, jede mit eigener Grafik. Aus dem Editor kommen Titel, Text und an/aus.
-const REIHE = ['ersatzteile', 'scan', 'konstruktion', 'kleinserien', 'prototypen'] as const;
+const REIHE = ['konstruktion', 'scan', 'ersatzteile', 'kleinserien', 'prototypen'] as const;
 type Id = (typeof REIHE)[number] | 'vol';
 const da = inhalt.kacheln.filter((k) => (REIHE as readonly string[]).includes(k.id));
 const L = Object.fromEntries(
@@ -169,7 +150,7 @@ const raum = inhalt.druckraum && inhalt.druckraum.aktiv !== false ? inhalt.druck
 const kacheln: Id[] = [...REIHE.filter((id) => L[id]), ...(raum ? (['vol'] as const) : [])];
 
 // Raster ohne Lücken: Wunschbreite je Kachel (2 Spalten, 3 Spalten), die letzte Kachel einer Reihe füllt den Rest
-const WUNSCH: Partial<Record<Id, [number, number]>> = { ersatzteile: [2, 2], vol: [2, 3] };
+const WUNSCH: Partial<Record<Id, [number, number]>> = { konstruktion: [2, 2], ersatzteile: [2, 2], vol: [2, 2] };
 const packen = (cap: number, idx: 0 | 1) => {
   const out: number[] = [];
   let frei = cap;
@@ -185,8 +166,25 @@ const packen = (cap: number, idx: 0 | 1) => {
 };
 const m = packen(2, 0);
 const l = packen(3, 1);
+// Breite Kacheln abwechselnd links und rechts: jede zweite Reihe dreht ihre zwei Kacheln um
+const platz: Partial<Record<Id, string>> = {};
+{
+  let reihe = 1, summe = 0;
+  let inReihe: Id[] = [];
+  kacheln.forEach((id) => {
+    inReihe.push(id);
+    summe += l[id];
+    if (summe < 3) return;
+    const [a, b] = inReihe;
+    if (inReihe.length === 2 && l[a] > l[b] !== (reihe % 2 === 1)) {
+      platz[a] = `--c:${l[b] + 1};--r:${reihe}`;
+      platz[b] = `--c:1;--r:${reihe}`;
+    } else inReihe.forEach((x, i) => { platz[x] = `--c:${inReihe.slice(0, i).reduce((s, y) => s + l[y], 1)};--r:${reihe}`; });
+    reihe++; summe = 0; inReihe = [];
+  });
+}
 // Jede Grafik läuft einmal und bleibt dann an diesem Punkt stehen (Sekunden ab Start, main.ts)
-const REST: Record<Id, number> = { ersatzteile: 5, scan: 3, konstruktion: 3.6, kleinserien: 2.6, prototypen: 5, vol: 5.4 };
+const REST: Record<Id, number> = { ersatzteile: 5, scan: 3, konstruktion: 3.8, kleinserien: 2.6, prototypen: 5, vol: 5.4 };
 const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id === 'vol' && 'vol'];
 ---
 <section class="section" id="leistungen" aria-labelledby="l-h">
@@ -198,9 +196,59 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     </div>
 
     <div class="bento">
+      <!-- Maßanfertigung: ein Adapter für zwei Rohre, die nicht zusammenpassen -->
+      {L.konstruktion && (
+      <article class:list={cls('konstruktion')} style={platz.konstruktion} data-rest={REST.konstruktion} aria-labelledby="s-konstruktion">
+        <div class="txt">
+          <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
+          <p set:html={L.konstruktion.text} />
+        </div>
+        <div class="art breit">
+          <svg viewBox="0 0 560 250" role="img" aria-label="Zwei Rohre mit verschiedenen Durchmessern, dazwischen entsteht ein Adapter, der auf beide passt">
+            <g class="rohr links"><path d="M20 65H196V185H20" /><path class="achse" d="M4 125H214" /></g>
+            <g class="rohr rechts"><path d="M540 95H364V155H540" /><path class="achse" d="M556 125H346" /></g>
+            <g class="adapter">
+              <path class="koerper" d="M146 53H222L338 83H414V167H338L222 197H146Z" />
+              <path class="innen" d="M146 65H196V185H146M414 95H364V155H414" />
+              <path class="kontur" pathLength="1" d="M146 53H222L338 83H414V167H338L222 197H146Z" />
+            </g>
+            <g class="ma">
+              <g style="--s:0s"><path d="M50 67v116M50 67l-4 8h8zM50 183l-4-8h8z" /><text x="60" y="118">Ø 40</text></g>
+              <g style="--s:.12s"><path d="M448 97v56M448 97l-4 8h8zM448 153l-4-8h8z" /><text x="458" y="118">Ø 20</text></g>
+              <g style="--s:.24s"><path d="M146 205v27M414 175v57M150 224h260M148 224l8-4v8zM412 224l-8-4v8z" /><text x="280" y="216" text-anchor="middle">90</text></g>
+            </g>
+          </svg>
+        </div>
+      </article>
+      )}
+
+      <!-- Vermessung -->
+      {L.scan && (
+      <article class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} aria-labelledby="s-scan">
+        <div class="txt">
+          <h3 id="s-scan">{L.scan.titel}</h3>
+          <p set:html={L.scan.text} />
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Messschieber schließt sich um ein Sechskantteil und zeigt das Maß an">
+            <path class="teil" fill-rule="evenodd" d={`M${sechskant.replace(/ /g, 'L')}ZM${SK.x - 20} ${SK.y}a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z`} />
+            <rect class="schiene" x="40" y="36" width="262" height="24" rx="4" />
+            <path class="skala" d={striche} />
+            <path class="schenkel" d={`M46 26H${SK.x - SK.a}V164L${SK.x - SK.a - 14} 148V78Q${SK.x - SK.a - 14} 70 ${SK.x - SK.a - 24} 70H46Q40 70 40 64V32Q40 26 46 26Z`} />
+            <g class="schieber">
+              <path class="schenkel" d={`M${SK.x + SK.a} 20H276Q282 20 282 26V70Q282 76 276 76H${SK.x + SK.a + 22}Q${SK.x + SK.a + 14} 76 ${SK.x + SK.a + 14} 84V148L${SK.x + SK.a} 164Z`} />
+              <rect class="anzeige" x={SK.x + SK.a + 10} y="30" width="68" height="34" rx="5" />
+              <text class="wert" x={SK.x + SK.a + 44} y="52.5" text-anchor="middle">22,0</text>
+            </g>
+            <path class="kontakt" d={`M${SK.x - SK.a} ${SK.y - 25}v50M${SK.x + SK.a} ${SK.y - 25}v50`} />
+          </svg>
+        </div>
+      </article>
+      )}
+
       <!-- Ersatzteile -->
       {L.ersatzteile && (
-      <article class:list={cls('ersatzteile')} data-rest={REST.ersatzteile} aria-labelledby="s-ersatzteile">
+      <article class:list={cls('ersatzteile')} style={platz.ersatzteile} data-rest={REST.ersatzteile} aria-labelledby="s-ersatzteile">
         <div class="txt">
           <h3 id="s-ersatzteile">{L.ersatzteile.titel}</h3>
           <p set:html={L.ersatzteile.text} />
@@ -235,65 +283,9 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
       </article>
       )}
 
-      <!-- Scan -->
-      {L.scan && (
-      <article class:list={cls('scan')} data-rest={REST.scan} aria-labelledby="s-scan">
-        <div class="txt">
-          <h3 id="s-scan">{L.scan.titel}</h3>
-          <p set:html={L.scan.text} />
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Scanstrahl fährt über ein Bauteil und erfasst es als Punktwolke">
-            <defs>
-              <linearGradient id="sc-glow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="var(--green)" stop-opacity="0" />
-                <stop offset="1" stop-color="var(--green)" stop-opacity=".28" />
-              </linearGradient>
-            </defs>
-            <g class="frame"><path d="M70 30v-14h14M250 30v-14h-14M70 174v14h14M250 174v14h-14" /></g>
-            <polygon class="body" points={outlinePts.join(' ')} />
-            <g class="dots">{scanDots.map((d) => <circle cx={d.x} cy={d.y} r="2" style={`--s:${d.s}s`} />)}</g>
-            <g class="beam"><rect x="74" y={SC.top - 34} width="172" height="32" fill="url(#sc-glow)" /><rect x="74" y={SC.top - 3} width="172" height="2" rx="1" class="line" /></g>
-          </svg>
-        </div>
-      </article>
-      )}
-
-      <!-- Konstruktion -->
-      {L.konstruktion && (
-      <article class:list={cls('konstruktion')} data-rest={REST.konstruktion} aria-labelledby="s-konstruktion">
-        <div class="txt">
-          <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
-          <p set:html={L.konstruktion.text} />
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 320 204" role="img" aria-label="Eine technische Zeichnung entsteht mit Kontur und Maßen">
-            <defs>
-              <pattern id="cad-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" /></pattern>
-            </defs>
-            <rect class="grid" x="0" y="0" width="320" height="204" fill="url(#cad-grid)" />
-            <g class="axis"><path d="M160 44V164M92 104H228" pathLength="1" /></g>
-            <g class="shape">
-              <rect x="80" y="56" width="160" height="96" rx="16" pathLength="1" style="--s:0s" />
-              <circle cx="160" cy="104" r="22" pathLength="1" style="--s:.25s" />
-              <circle cx="104" cy="80" r="6" pathLength="1" style="--s:.4s" />
-              <circle cx="216" cy="80" r="6" pathLength="1" style="--s:.45s" />
-              <circle cx="104" cy="128" r="6" pathLength="1" style="--s:.5s" />
-              <circle cx="216" cy="128" r="6" pathLength="1" style="--s:.55s" />
-            </g>
-            <g class="dims">
-              <g style="--s:0s"><path d="M80 158v22M240 158v22M84 174h152M84 174l6-3.5v7zM236 174l-6-3.5v7z" /><text x="160" y="169" text-anchor="middle">160</text></g>
-              <g style="--s:.15s"><path d="M246 56h22M246 152h22M262 60v88M262 60l-3.5 6h7zM262 148l-3.5-6h7z" /><text x="272" y="108">96</text></g>
-              <g style="--s:.3s"><path d="M175.6 88.4L214 50H252" /><text x="218" y="44">Ø 44</text></g>
-            </g>
-          </svg>
-        </div>
-      </article>
-      )}
-
       <!-- Kleinserien -->
       {L.kleinserien && (
-      <article class:list={cls('kleinserien')} data-rest={REST.kleinserien} aria-labelledby="s-kleinserien">
+      <article class:list={cls('kleinserien')} style={platz.kleinserien} data-rest={REST.kleinserien} aria-labelledby="s-kleinserien">
         <div class="txt">
           <h3 id="s-kleinserien">{L.kleinserien.titel}</h3>
           <p set:html={L.kleinserien.text} />
@@ -310,7 +302,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Prototypen -->
       {L.prototypen && (
-      <article class:list={cls('prototypen')} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
+      <article class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
         <div class="txt">
           <h3 id="s-prototypen">{L.prototypen.titel}</h3>
           <p set:html={L.prototypen.text} />
@@ -327,7 +319,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Druckraum -->
       {raum && (
-      <article class:list={cls('vol')} data-rest={REST.vol} aria-labelledby="s-vol">
+      <article class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} aria-labelledby="s-vol">
         <div class="txt">
           {/* Überschrift ist das Wort, die Zahl steht groß darunter */}
           <h3 id="s-vol" class="nr">{plain(raum?.label?.trim() || 'Druckraum')}</h3>
@@ -365,6 +357,9 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     .m2 { grid-column: auto; }
     .l2 { grid-column: span 2; }
     .l3 { grid-column: 1 / -1; }
+    .svc { grid-area: var(--r) / var(--c) / auto / span var(--sp, 1); }
+    .l2 { --sp: 2; }
+    .l3 { --sp: 3; }
   }
   .svc { display: flex; flex-direction: column; }
   @media (min-width: 740px) { .svc { min-height: 440px; } }
@@ -375,7 +370,9 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   .art { position: relative; flex: 1; display: grid; place-items: center; padding: 16px 20px 24px; }
   .art svg { width: 100%; height: auto; max-height: 260px; overflow: visible; }
   @media (min-width: 1080px) {
-    .l2, .l3 { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
+    .l2, .l3 { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+    .l2 .art, .l3 .art { align-self: center; }
+    .l2.vol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .l2 .txt, .l3 .txt { padding-bottom: clamp(26px, 3vw, 36px); }
     .l3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 420px; }
   }
@@ -387,14 +384,15 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     .vol .art svg { max-height: 220px; }
     .count { right: 20px; bottom: 18px; }
   }
-  .stat { font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -0.055em; line-height: 0.95; font-weight: 600; }
+  .stat { white-space: nowrap; font-size: clamp(1.75rem, 8.4vw, 3rem); letter-spacing: -0.055em; line-height: 0.95; font-weight: 600; }
+  @media (min-width: 740px) { .stat { font-size: clamp(2.25rem, 2.9vw, 2.75rem); } }
   .stat small { font-size: 0.42em; letter-spacing: -0.02em; color: var(--ink-2); font-weight: 500; }
 
   /* Beschriftungen in den Grafiken: auf dem Bildschirm nie unter 12 px */
   svg text { font-family: var(--font); font-size: 13px; font-weight: 500; fill: var(--ink-2); letter-spacing: 0; }
   @media (max-width: 739px) { svg text { font-size: 16px; } }
 
-  /* 01 Ersatzteil */
+  /* Ersatzteil */
   .orig path:not(.crack) { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }
   .orig .hole { fill: var(--bg-2); stroke: var(--ink-3); stroke-width: 1.5; }
   .broken { transform: translate(-5px, -9px) rotate(-6deg); transform-origin: 56px 86px; }
@@ -410,61 +408,54 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   .loop .ez-layer { animation: ez-fade 7.2s linear infinite both; }
   @keyframes ez-fade { 0%, 85% { opacity: 1; } 91%, 100% { opacity: 0; } }
   .ok circle { fill: var(--green); }
-  .ok path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ok path { fill: none; stroke: var(--on-green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .ok { transform-box: fill-box; transform-origin: 50% 50%; animation: ez-ok 7.2s var(--ease) infinite both; }
   @keyframes ez-ok {
-    0%, 54% { scale: 0; }
-    60%, 83% { scale: 1; }
-    89%, 100% { scale: 0; }
+    0%, 54% { scale: 0.7; opacity: 0; }
+    60%, 83% { scale: 1; opacity: 1; }
+    89%, 100% { scale: 0.7; opacity: 0; }
   }
 
-  /* 02 Scan */
-  .frame path { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; }
-  .body { fill: var(--bg-3); }
-  .dots circle { fill: var(--green); transform-box: fill-box; transform-origin: 50% 50%; animation: sc-pt 5s var(--s) ease-out infinite both; }
-  @keyframes sc-pt {
-    0% { opacity: 0; transform: scale(0); }
-    3% { opacity: 1; transform: scale(1.8); }
-    7%, 70% { opacity: 1; transform: scale(1); }
-    80%, 100% { opacity: 0; transform: scale(1); }
-  }
-  .beam { opacity: 0; animation: sc-beam 5s linear infinite both; }
-  .beam .line { fill: var(--green); }
-  @keyframes sc-beam {
-    0% { opacity: 0; transform: translateY(0); }
-    4% { opacity: 1; }
-    44% { opacity: 1; transform: translateY(156px); }
-    50%, 100% { opacity: 0; transform: translateY(156px); }
-  }
+  /* Vermessung */
+  .teil { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; }
+  .schiene { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.5; }
+  .skala { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+  .schenkel { fill: var(--ink); }
+  .anzeige { fill: var(--bg); }
+  .wert { font-size: 17px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .kontakt { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; }
+  .schieber { animation: sc-zu 5s var(--ease-io) both; }
+  @keyframes sc-zu { 0%, 6% { transform: translateX(34px); } 32%, 100% { transform: none; } }
+  .wert, .kontakt { animation: sc-da 5s linear both; }
+  @keyframes sc-da { 0%, 31% { opacity: 0; } 35%, 100% { opacity: 1; } }
 
-  /* 03 Konstruktion */
-  .grid { opacity: 0.4; }
-  pattern circle { fill: var(--ink-3); }
-  .axis path { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 10 3 2 3; }
-  .shape > * { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 1; animation: cad-draw 6s var(--s) var(--ease-io) infinite both; }
-  @keyframes cad-draw {
-    0% { stroke-dashoffset: 1; opacity: 1; }
-    26%, 84% { stroke-dashoffset: 0; opacity: 1; }
-    94%, 100% { stroke-dashoffset: 0; opacity: 0; }
-  }
-  .dims g { animation: cad-dim 6s var(--s) var(--ease) infinite both; }
-  .dims path { fill: none; stroke: var(--green); stroke-width: 1.3; }
-  .dims path:first-child { stroke-linejoin: round; }
-  .dims text { fill: var(--green-ink); font-weight: 600; }
-  @keyframes cad-dim {
-    0%, 30% { opacity: 0; transform: translateY(4px); }
-    38%, 84% { opacity: 1; transform: none; }
-    94%, 100% { opacity: 0; }
-  }
+  /* Maßanfertigung */
+  .rohr path:first-child { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; }
+  .achse { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 12 4 2 4; }
+  .rohr { animation: ko-links 6s var(--ease-io) both; }
+  .rohr.rechts { animation-name: ko-rechts; }
+  @keyframes ko-links { 0%, 46% { transform: translateX(-14px); } 58%, 100% { transform: none; } }
+  @keyframes ko-rechts { 0%, 46% { transform: translateX(14px); } 58%, 100% { transform: none; } }
+  .koerper { fill: var(--green); animation: ko-koerper 6s linear both; }
+  @keyframes ko-koerper { 0%, 32% { opacity: 0; } 44%, 100% { opacity: 1; } }
+  .innen { fill: none; stroke: var(--on-green); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.7; animation: ko-innen 6s linear both; }
+  @keyframes ko-innen { 0%, 38% { opacity: 0; } 46%, 100% { opacity: 0.7; } }
+  .kontur { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; animation: ko-kontur 6s var(--ease-io) both; }
+  @keyframes ko-kontur { 0%, 12% { stroke-dashoffset: 1; opacity: 1; } 38%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+  .ma path { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-linejoin: round; }
+  .ma text { fill: var(--ink); font-weight: 600; }
+  .ma g { animation: ko-ma 6s var(--s) linear both; }
+  @keyframes ko-ma { 0% { opacity: 0; } 6%, 100% { opacity: 1; } }
+  .breit svg text { font-size: 17px; }
+  @media (max-width: 739px) { .breit svg text { font-size: 25px; } }
 
-  /* 04 Kleinserien */
+  /* Kleinserien */
   .bed { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 4 5; }
   .parts path { fill: var(--green); transform-box: fill-box; transform-origin: 50% 50%; animation: se-pop 5s var(--s) var(--ease) infinite both; }
   .parts path:nth-child(even) { fill: var(--green-2); }
   @keyframes se-pop {
-    0% { opacity: 0; transform: scale(0.2); }
-    5% { opacity: 1; transform: scale(1.12); }
-    9%, 66% { opacity: 1; transform: scale(1); }
+    0% { opacity: 0; transform: scale(0.88); }
+    7%, 66% { opacity: 1; transform: scale(1); }
     74%, 100% { opacity: 0; transform: scale(0.8); }
   }
   .count {
@@ -480,7 +471,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     78%, 100% { --n: 0; }
   }
 
-  /* 05 Prototypen */
+  /* Prototypen */
   .ver { opacity: 0; transform-box: fill-box; transform-origin: 50% 40%; animation: pr-ver 6s var(--s) var(--ease) infinite both; }
   .v3 { opacity: 1; }
   @keyframes pr-ver {

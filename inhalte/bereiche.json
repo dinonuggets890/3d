@@ -13,9 +13,9 @@
       "inNav": true
     },
     {
-      "id": "material",
+      "id": "ablauf",
       "aktiv": true,
-      "nav": "Material",
+      "nav": "Ablauf",
       "inNav": true
     },
     {
@@ -23,6 +23,12 @@
       "aktiv": true,
       "nav": "Materialberater",
       "inNav": false
+    },
+    {
+      "id": "material",
+      "aktiv": true,
+      "nav": "Material",
+      "inNav": true
     },
     {
       "id": "projekte",

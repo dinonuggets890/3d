@@ -1,0 +1,24 @@
+{
+  "eyebrow": "",
+  "titel": "So entsteht Ihr Teil",
+  "rest": "",
+  "text": "",
+  "schritte": [
+    {
+      "titel": "Anfrage",
+      "text": "Sie beschreiben, was das Teil können muss. Ein Foto reicht für den Anfang."
+    },
+    {
+      "titel": "Vermessung",
+      "text": "Ich messe das Original aus oder arbeite nach Ihrer Maßzeichnung."
+    },
+    {
+      "titel": "Konstruktion",
+      "text": "Aus den Maßen wird ein CAD-Modell, ausgelegt auf Material und Belastung."
+    },
+    {
+      "titel": "Druck und Passprobe",
+      "text": "Ich drucke das Teil. Sitzt es noch nicht, passe ich das Modell an und drucke neu."
+    }
+  ]
+}

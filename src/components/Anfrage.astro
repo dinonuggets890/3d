@@ -62,7 +62,7 @@ const E = A.fehler;
         <input type="hidden" name="t" value="" data-t />
 
         <div class="send">
-          <button class="btn btn-primary" type="submit" data-submit>{plain(F.senden)} <span class="arr" aria-hidden="true">→</span></button>
+          <button class="btn btn-primary" type="submit" data-submit>{plain(F.senden)}</button>
           {A.datenschutz?.trim() && <p class="privacy" set:html={line(A.datenschutz)} />}
         </div>
         <div class="status" role="status" aria-live="polite" data-status hidden></div>
