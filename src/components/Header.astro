@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import Icon from './Icon.astro';
 import { u } from '../lib/url';
 import { nav, aktiv, allgemein } from '../lib/inhalte';
 import { site } from '../config/site';
@@ -9,90 +8,68 @@ const links = nav.map((b) => ({ href: `${home}#${b.id}`, label: b.nav }));
 const knopf = allgemein.kopf?.knopf?.trim() || 'Anfragen';
 const ziel = aktiv('anfrage') ? `${home}#anfrage` : `mailto:${site.email}`;
 ---
-<header class="hdr oben" data-ton="hell">
-  <div class="bar">
-    <a href={home} class="home" aria-label={`${site.name}, zur Startseite`}><Logo height={40} /></a>
-    <nav class="main" aria-label="Hauptnavigation">
-      {links.map((l) => <a class="nl" href={l.href}>{l.label}</a>)}
+<header class="hdr" data-header>
+  <div class="wrap bar">
+    <a class="brand" href={home} aria-label={`${site.name}, zur Startseite`}><Logo size={26} /></a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <div class="tools">
-      <button class="tool" data-motion-toggle type="button" aria-pressed="false" aria-label="Animationen anhalten" title="Animationen anhalten">
-        <Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" />
-      </button>
-      <a class="btn btn-primary btn-small" href={ziel}>{knopf}</a>
-      <button class="tool burger" type="button" popovertarget="mnav" aria-label="Menü öffnen"><span></span><span></span></button>
-    </div>
+    <a class="btn btn-primary btn-small cta" href={ziel}>{knopf}</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menü öffnen" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
   </div>
-
-  <nav id="mnav" popover class="mnav band" aria-label="Menü">
-    <div class="mnav-top">
-      <Logo height={40} />
-      <button class="tool" type="button" popovertarget="mnav" popovertargetaction="hide" aria-label="Menü schließen"><Icon name="close" /></button>
-    </div>
-    <ul class="gross">
-      {links.map((l, i) => <li style={`--i:${i}`}><a href={l.href}><span>{l.label}</span></a></li>)}
-    </ul>
-    <ul class="klein">
-      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-      {site.telefon && <li><a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a></li>}
-    </ul>
-    <a class="btn btn-primary" href={ziel}>{knopf} <Icon name="arrow" /></a>
-  </nav>
+  <div id="menu" class="menu" popover>
+    <nav aria-label="Menü">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href={ziel}>{knopf}</a>
+    </nav>
+    <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Menü schließen">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
+  </div>
 </header>
 
 <style>
   .hdr {
-    --k: var(--ink); --hg: 236 239 235;
-    position: fixed; inset: 0 0 auto; z-index: 50; color: var(--k); transition: transform 620ms var(--ease-out), color 420ms;
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 1px 0 transparent; transition: box-shadow 300ms;
   }
-  .hdr[data-ton='dunkel'] { --k: #ECEFEB; --hg: 11 31 24; }
-  /* Ohne JavaScript wechselt die Farbe nicht mit, deshalb bleibt der Kopf oben stehen */
-  :global(html:not(.js)) .hdr { position: absolute; }
-  .hdr.weg { transform: translateY(-110%); }
-  .bar {
-    position: relative; display: flex; align-items: center; gap: 20px; padding: 14px var(--pad); min-height: 76px;
+  .hdr.scrolled { box-shadow: 0 1px 0 var(--line); }
+  .bar { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; margin-right: auto; border-radius: 8px; }
+  .nav { display: none; gap: 4px; }
+  .nav a {
+    text-decoration: none; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); padding: 8px 12px; border-radius: 999px;
+    transition: color 200ms, background-color 200ms;
   }
-  .bar::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(var(--hg) / .95);
-    transition: opacity 420ms, background-color 420ms;
+  .nav a:hover, .nav a[aria-current='true'] { color: var(--ink); }
+  .nav a[aria-current='true'] { background: var(--bg-2); }
+  .menu-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; margin-right: -11px; border: 0; border-radius: 999px; background: transparent;
   }
-  .hdr.oben .bar::before { opacity: 0; }
-  .home { text-decoration: none; display: inline-flex; flex: none; }
-  .main { display: none; margin-inline: auto; align-items: center; gap: 6px; }
-  .nl { position: relative; padding: 11px 14px; border: 0; background: none; text-decoration: none; font-weight: 540; font-size: 1rem; letter-spacing: -.01em; color: inherit; }
-  .nl::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 460ms var(--ease-out); }
-  .nl:hover::after, .nl[aria-current='true']::after { transform: none; transform-origin: left; }
-  .tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  .tool { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 22%, transparent); color: inherit; padding: 0; transition: background-color var(--fast), transform var(--fast); }
-  .tool:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-  .tool:active { transform: scale(.94); }
-  .tool :global(svg) { width: 18px; height: 18px; grid-area: 1/1; }
-  .tool :global(.i-play), :global(html.paused) .tool :global(.i-pause) { display: none; }
-  :global(html.paused) .tool :global(.i-play) { display: block; }
-  :global(html:not(.js)) [data-motion-toggle] { display: none; }
-  .btn { --ink: #0B1713; }
-  .btn:hover { color: #ECEFEB; }
-  .burger { gap: 0; }
-  .burger span { grid-area: 1/1; width: 18px; height: 1.8px; background: currentColor; transform: translateY(-3.5px); transition: transform 320ms var(--ease-out); }
-  .burger span + span { transform: translateY(3.5px); }
-  .burger:hover span { transform: translateY(-3.5px) scaleX(.7); }
-  .burger:hover span + span { transform: translateY(3.5px) scaleX(1); }
-  @media (min-width: 960px) { .main { display: flex; } .tools { margin-left: 0; } .burger { display: none; } }
-  @media (max-width: 460px) { .tools [data-motion-toggle] { display: none; } }
-  @media (max-width: 380px) { .bar { gap: 8px; } .tools :global(.btn) { padding-inline: 14px; } }
+  @media (min-width: 860px) {
+    .nav { display: flex; }
+    .menu-btn { display: none; }
+  }
+  @media (max-width: 380px) { .cta { display: none; } }
 
-  /* Menü: Fläche rollt von oben auf */
-  .mnav { border: 0; margin: 0; max-width: none; max-height: none; width: 100%; color: var(--on-band); transition: clip-path 560ms var(--ease-in-out), overlay 560ms allow-discrete, display 560ms allow-discrete; clip-path: inset(0 0 100% 0); }
-  .mnav:popover-open { clip-path: inset(0 0 0 0); }
-  @starting-style { .mnav:popover-open { clip-path: inset(0 0 100% 0); } }
-  .mnav { position: fixed; inset: 0; height: 100dvh; padding: 14px var(--pad) 32px; overflow-y: auto; }
-  .mnav:popover-open { display: flex; flex-direction: column; gap: 28px; }
-  .mnav-top { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
-  .mnav ul { list-style: none; padding: 0; margin: 0; }
-  .gross a { display: block; overflow: hidden; padding: 5px 0; font-size: clamp(2.4rem, 12vw, 4.4rem); font-weight: 620; letter-spacing: -.045em; line-height: 1.12; text-decoration: none; }
-  .gross span { display: block; }
-  .mnav:popover-open .gross span { animation: hdr-zeile 900ms var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 50ms); }
-  @keyframes hdr-zeile { from { transform: translateY(110%); } }
-  .klein { display: grid; gap: 0; margin-top: auto !important; }
-  .klein a { display: block; padding: 11px 0; text-decoration: none; font-size: 1.05rem; color: var(--muted-band); }
+  .menu {
+    inset: 0 0 auto; width: 100%; max-width: none; margin: 0; padding: 72px var(--pad) 32px; border: 0;
+    background: var(--bg); color: var(--ink); box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.35);
+    opacity: 0; transform: translateY(-12px);
+    transition: opacity 300ms var(--ease), transform 400ms var(--ease), overlay 300ms allow-discrete, display 300ms allow-discrete;
+  }
+  .menu:popover-open { opacity: 1; transform: none; }
+  @starting-style { .menu:popover-open { opacity: 0; transform: translateY(-12px); } }
+  .menu::backdrop { background: rgb(0 0 0 / 0.3); }
+  .menu nav { display: grid; }
+  .menu nav a {
+    text-decoration: none; font-size: 2rem; font-weight: 600; letter-spacing: -0.035em; padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu nav a:last-child { color: var(--green-ink); border: 0; }
+  .close { position: absolute; top: 10px; right: calc(var(--pad) - 11px); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 999px; }
 </style>

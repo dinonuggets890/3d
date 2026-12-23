@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hinweis from '../components/Hinweis.astro';
+import Legal from '../components/Legal.astro';
 import { site } from '../config/site';
 import { allgemein } from '../lib/inhalte';
-import { plain } from '../lib/text';
+import { plain, md } from '../lib/text';
+import { u } from '../lib/url';
 const s = allgemein.seite404;
 ---
 <Base path="/404" title={`${plain(s.titel)} | ${site.name}`} description={plain(s.text)} noindex>
-  <Hinweis titel={s.titel} text={s.text} knopf="Zur Startseite" bild="mass" />
+  <Legal titel={plain(s.titel)}>
+    <Fragment set:html={md(s.text)} />
+    <p><a href={u('/')}>Zur Startseite</a></p>
+  </Legal>
 </Base>

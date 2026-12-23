@@ -1,6 +1,5 @@
 ---
-import Icon from './Icon.astro';
-import { satz } from '../lib/titel';
+import Title from './Title.astro';
 import { kategorien } from '../config/anfrage';
 import { site } from '../config/site';
 import { u, PREVIEW } from '../lib/url';
@@ -9,19 +8,19 @@ import { plain, line } from '../lib/text';
 const F = A.felder;
 const E = A.fehler;
 ---
-<section class="cta" id="anfrage" data-ton="orange" aria-labelledby="a-h">
+<section class="section" id="anfrage" aria-labelledby="a-h">
   <div class="wrap">
-    <div class="oben">
-      {A.eyebrow?.trim() && <p class="eb">{plain(A.eyebrow)}</p>}
-      <h2 id="a-h" class="print">{satz(A.titel)}</h2>
-      {A.text?.trim() && <p class="tx" set:html={line(A.text)} />}
+    <div class="head split">
+      {A.eyebrow?.trim() && <p class="eyebrow">{plain(A.eyebrow)}</p>}
+      <Title id="a-h" lead={plain(A.titel)} />
+      {A.text?.trim() && <p class="lead" set:html={line(A.text)} />}
     </div>
 
     <div class="cols">
-      <form class="form" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate>
+      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate>
         <fieldset class="field">
           <legend>{plain(F.kategorie)}</legend>
-          <div class="pillen">
+          <div class="cats">
             {kategorien.map((k, i) => <label><input type="radio" name="kategorie" value={k.id} required={i === 0} /><span>{k.label}</span></label>)}
           </div>
           <p class="err" data-err="kategorie" hidden>{plain(E.kategorie)}</p>
@@ -63,7 +62,7 @@ const E = A.fehler;
         <input type="hidden" name="t" value="" data-t />
 
         <div class="send">
-          <button class="btn btn-primary" type="submit" data-submit>{plain(F.senden)} <Icon name="arrow" /></button>
+          <button class="btn btn-primary" type="submit" data-submit>{plain(F.senden)} <span class="arr" aria-hidden="true">→</span></button>
           {A.datenschutz?.trim() && <p class="privacy" set:html={line(A.datenschutz)} />}
         </div>
         <div class="status" role="status" aria-live="polite" data-status hidden></div>
@@ -82,45 +81,51 @@ const E = A.fehler;
 </section>
 
 <style>
-  .cta { --sec-bg: #FF5A1F; background: var(--accent); color: #0B1713; padding-block: clamp(96px, 11vw, 190px) clamp(48px, 6vw, 96px); position: relative; }
-  .oben { display: grid; gap: 28px; margin-bottom: clamp(40px, 6vw, 96px); }
-  h2 { font-size: var(--fs-5); line-height: .94; letter-spacing: -.055em; margin: 0; max-width: 11ch; }
-  .eb { margin: 0; font-weight: 580; }
-  .tx { margin: 0; font-size: var(--fs-1); line-height: 1.38; letter-spacing: -.012em; max-width: 40ch; font-weight: 480; }
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  @media (min-width: 1000px) { .cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 72px; align-items: start; } .direct { position: sticky; top: 110px; } }
-  .form { --sec-bg: #F8F9F7; display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding: clamp(24px, 4vw, 64px); border-radius: clamp(20px, 2.4vw, 36px); background: #F8F9F7; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  @media (min-width: 1000px) { .cols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; align-items: start; } }
+  .form { display: grid; gap: 22px; padding: clamp(24px, 3.4vw, 44px); }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-  legend, .field > label { display: block; padding: 0; font-weight: 620; font-size: var(--fs-1); letter-spacing: -.022em; line-height: 1.25; margin-bottom: 14px; }
-  .field > label { margin-bottom: 4px; }
-  em { font-style: normal; font-weight: 460; font-size: 1rem; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
-  input[type='text'], input[type='email'], input[type='tel'], textarea { width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: none; font-size: 1.125rem; transition: border-color 220ms; }
-  textarea { display: block; resize: vertical; min-height: 150px; line-height: 1.5; }
-  input:hover, textarea:hover { border-color: var(--ink); }
-  .form :is(input:not([type='radio']), textarea):focus { outline: none; border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
-  ::placeholder { color: var(--muted); opacity: 1; }
-  [aria-invalid='true'] { border-color: var(--red-text) !important; }
-  .err { margin: 10px 0 0; color: var(--red-text); font-weight: 580; }
-  .two { display: grid; gap: 34px; }
-  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; gap: 32px; } }
+  legend, label:not(.cats label) { display: block; font-weight: 600; font-size: 0.9375rem; margin-bottom: 10px; letter-spacing: -0.01em; }
+  em { font-style: normal; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cats label { position: relative; }
+  .cats input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .cats span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 500;
+    background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 200ms, color 200ms, box-shadow 200ms;
+  }
+  .cats label:hover span { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .cats input:checked + span { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .cats input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+  input[type='text'], input[type='email'], input[type='tel'], textarea {
+    width: 100%; min-height: 52px; padding: 14px 16px; border-radius: 14px; border: 0; background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--line); font-size: 1rem; transition: box-shadow 200ms;
+  }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+  input:hover, textarea:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--green); }
+  ::placeholder { color: var(--ink-2); }
+  [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--warn) !important; }
+  .err { margin-top: 8px; color: var(--warn); font-size: var(--fs-small); font-weight: 500; }
+  .two { display: grid; gap: 22px; }
+  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .mat { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; padding: 8px 8px 8px 20px; border-radius: 99px; background: var(--surface-2); }
-  .mat button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; }
-  .mat button:hover { background: var(--hair); }
-  .send { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; }
-  .send .btn { min-height: 64px; padding-inline: 2em; font-size: 1.125rem; background: #0B1713; color: #fff; }
-  .send .btn::before { background: var(--accent); }
-  .send .btn:hover { color: #0B1713; }
-  .send .btn:disabled { opacity: .5; }
-  .privacy { flex: 1 1 260px; margin: 0; font-size: .95rem; line-height: 1.45; color: var(--muted); }
-  .status { padding: 20px 24px; border-radius: 16px; font-weight: 560; background: var(--surface-2); }
-  .status:global(.ok) { background: #CFE5D6; }
-  .status:global(.bad) { background: #FFD9CB; }
-  .status :global(ul) { margin: 8px 0 0; font-weight: 420; }
-  .direct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .dt { margin: 0; font-weight: 580; }
-  .mail { font-size: clamp(1.4rem, .9rem + 1.6vw, 2.4rem); font-weight: 640; letter-spacing: -.045em; line-height: 1.2; padding-block: 8px; text-decoration: none; width: max-content; max-width: 100%; overflow-wrap: anywhere; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 100% 2px no-repeat; transition: background-size 420ms var(--ease-out); }
-  .mail:hover { background-size: 0 2px; background-position: 100% calc(100% - 6px); }
-  .facts { list-style: none; margin: 24px 0 0; padding: 0; }
-  .facts li { padding: 14px 0; border-top: 1px solid rgb(11 23 19 / .28); font-weight: 480; }
+  .mat { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--green-soft); font-size: 0.9375rem; }
+  .mat button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; font-size: 0.8rem; }
+  .mat button:hover { background: var(--bg); }
+  .send { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: 4px; }
+  .privacy { flex: 1 1 260px; font-size: var(--fs-small); color: var(--ink-2); }
+  .status { padding: 16px 18px; border-radius: 14px; font-weight: 500; }
+  .status.ok { background: var(--green-soft); }
+  .status.bad { background: color-mix(in srgb, var(--warn) 14%, transparent); }
+  .status ul { margin: 8px 0 0 1.2em; font-weight: 400; }
+
+  .direct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: clamp(8px, 2vw, 24px) 0; }
+  .dt { font-size: var(--fs-small); color: var(--ink-2); font-weight: 500; }
+  .mail { position: relative; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: -0.035em; text-decoration: none; width: max-content; max-width: 100%; overflow-wrap: anywhere; }
+  .mail:hover { color: var(--green-ink); }
+  .mail::before { content: ''; position: absolute; inset: -6px 0; } /* Trefferfläche 44 px */
+  .facts { list-style: none; display: grid; gap: 10px; margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .facts li { display: flex; gap: 10px; }
+  .facts li::before { content: '✓'; color: var(--green); font-weight: 700; }
 </style>

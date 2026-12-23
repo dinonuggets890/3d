@@ -1,15 +1,9 @@
 {
   "eyebrow": "",
   "titel": "Leistungen",
-  "rest": "Jedes Teil auf Maß.",
+  "rest": "Vom kaputten Teil zum neuen.",
   "text": "Fünf Dinge, die ich mache. Alle aus einer Hand, alle in {stadt}.",
   "kacheln": [
-    {
-      "id": "konstruktion",
-      "aktiv": true,
-      "titel": "Maßanfertigung",
-      "text": "Halter, Adapter, Gehäuse: Sie sagen, was das Teil können muss und wohin es gehört. Ich konstruiere und drucke es genau dafür."
-    },
     {
       "id": "ersatzteile",
       "aktiv": true,
@@ -19,8 +13,14 @@
     {
       "id": "scan",
       "aktiv": true,
-      "titel": "Vermessung",
-      "text": "Oft reichen Messschieber und Skizze. Ist die Form verwinkelt, erfasse ich sie mit einem 3D-Scan."
+      "titel": "3D-Scan",
+      "text": "Ich erfasse die Form eines Bauteils digital. Als Grundlage für Nachbau, Anpassung oder Dokumentation."
+    },
+    {
+      "id": "konstruktion",
+      "aktiv": true,
+      "titel": "Konstruktion",
+      "text": "Von der Skizze oder dem Messwert zum sauberen CAD-Modell, gleich druckgerecht konstruiert."
     },
     {
       "id": "kleinserien",

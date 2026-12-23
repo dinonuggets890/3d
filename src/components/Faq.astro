@@ -1,19 +1,19 @@
 ---
+import Title from './Title.astro';
 import { faq } from '../lib/inhalte';
 import { plain, md } from '../lib/text';
-import { satz } from '../lib/titel';
 ---
-<section class="section surface" id="faq" aria-labelledby="f-h">
+<section class="section" id="faq" aria-labelledby="f-h">
   <div class="wrap grid">
     <div class="side">
       {faq.eyebrow?.trim() && <p class="eyebrow">{plain(faq.eyebrow)}</p>}
-      <h2 id="f-h" class="title print">{satz(faq.titel)}{faq.rest?.trim() && <> <span class="dim">{plain(faq.rest)}</span></>}</h2>
+      <Title id="f-h" lead={plain(faq.titel)} rest={plain(faq.rest ?? '') || undefined} class="t" />
     </div>
-    <div>
+    <div class="list">
       {faq.fragen.map((f) => (
-        <details name="faq" class="rise">
+        <details name="faq">
           <summary><span>{plain(f.frage)}</span><i aria-hidden="true"></i></summary>
-          <div class="ans md" set:html={md(f.antwort)} />
+          <div class="a" set:html={md(f.antwort)} />
         </details>
       ))}
     </div>
@@ -21,22 +21,30 @@ import { satz } from '../lib/titel';
 </section>
 
 <style>
-  .grid { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 960px) { .grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 80px; } .side { position: sticky; top: 110px; align-self: start; } }
-  .eyebrow { margin-bottom: 14px; }
-  details { border-top: 1px solid var(--hair); interpolate-size: allow-keywords; }
-  details:last-child { border-bottom: 1px solid var(--hair); }
-  summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 24px; cursor: pointer; padding: clamp(18px, 1.8vw, 28px) 0; font-weight: 580; font-size: var(--fs-1); line-height: 1.2; letter-spacing: -.022em; }
+  .grid { display: grid; gap: 40px; }
+  @media (min-width: 960px) { .grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 72px; } .side { position: sticky; top: 100px; align-self: start; } }
+  .t { margin-top: 28px; }
+  .list { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; display: flex; justify-content: space-between; gap: 24px; align-items: center; cursor: pointer;
+    padding: 24px 0; font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.25;
+  }
   summary::-webkit-details-marker { display: none; }
-  summary span { transition: transform 620ms var(--ease-out); }
-  summary:hover span { transform: translateX(10px); }
-  summary i { position: relative; flex: none; width: 24px; height: 24px; transition: transform 620ms var(--ease-out); }
-  summary i::before, summary i::after { content: ''; position: absolute; left: 2px; right: 2px; top: 11px; height: 2px; background: currentColor; }
-  summary i::after { transform: rotate(90deg); transition: transform 620ms var(--ease-out); }
-  details[open] summary i { transform: rotate(180deg); }
-  details[open] summary i::after { transform: none; }
-  details::details-content { block-size: 0; overflow: hidden; transition: block-size 520ms var(--ease-out), content-visibility 520ms allow-discrete; }
-  details[open]::details-content { block-size: auto; }
-  .ans { padding: 0 48px 28px 0; color: var(--muted); max-width: 62ch; }
-  .ans :global(a) { color: var(--ink); }
+  summary:hover span { color: var(--green-ink); }
+  summary span { transition: color 200ms; }
+  summary i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-2); transition: background-color 200ms, transform 400ms var(--ease); }
+  summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.8px; border-radius: 2px; background: var(--ink); translate: -50% -50%; }
+  summary i::after { rotate: 90deg; transition: rotate 400ms var(--ease); }
+  details[open] summary i { background: var(--ink); }
+  details[open] summary i::before, details[open] summary i::after { background: var(--bg); }
+  details[open] summary i::after { rotate: 0deg; }
+  .a { padding: 0 56px 26px 0; color: var(--ink-2); max-width: 40em; }
+  .a :global(p + p), .a :global(ul) { margin-top: 0.7em; }
+  .a :global(ul) { padding-left: 1.2em; }
+  .a :global(a) { color: var(--ink); text-decoration-color: var(--green); text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content { block-size: 0; overflow: clip; transition: block-size 450ms var(--ease), content-visibility 450ms allow-discrete; }
+    details[open]::details-content { block-size: auto; }
+  }
 </style>

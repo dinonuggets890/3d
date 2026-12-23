@@ -9,7 +9,7 @@
   },
   "impressum": {
     "titel": "Impressum",
-    "beschreibung": "Impressum von {name}, 3D-Druck nach Maß in {stadt}.",
+    "beschreibung": "Impressum von {name}, 3D-Druck, 3D-Scan und Konstruktion in {stadt}.",
     "abschnitte": [
       {
         "aktiv": true,
@@ -90,7 +90,7 @@
       {
         "aktiv": true,
         "titel": "Schriften und Inhalte",
-        "text": "Schrift, Grafiken, Fotos und Skripte kommen ausschließlich von diesem Webspace. Es gibt keine Verbindungen zu Schriftdiensten, Kartendiensten, Videoplattformen oder sozialen Netzwerken."
+        "text": "Schrift, Grafiken, Fotos und Skripte kommen ausschließlich von diesem Webspace. Es gibt keine Verbindungen zu Schriftdiensten, Kartendiensten, Videoplattformen oder sozialen Netzwerken. Ob die Seite hell oder dunkel erscheint, richtet sich nach der Einstellung Ihres Geräts; dafür wird nichts gespeichert."
       },
       {
         "aktiv": true,

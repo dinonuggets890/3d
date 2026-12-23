@@ -1,38 +1,11 @@
 {
-  "kicker": "3D-Druck nach Maß in {stadt}",
+  "kicker": "3D-Druck in {stadt}",
   "titel": "Teile, die passen.",
-  "text": "Maßgeschneiderte Teile, Ersatzteile, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis {volumen}.",
+  "text": "Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis {volumen}.",
   "knopf": "Unverbindlich anfragen",
   "link": {
     "text": "Leistungen ansehen",
     "ziel": "leistungen"
   },
-  "animation": true,
-  "film": [
-    {
-      "marke": "Lücke",
-      "titel": "Das passende Teil gibt es nicht.",
-      "text": "Gebrochen, nicht mehr lieferbar oder noch nie gebaut. Manchmal fehlt genau ein Teil, und alles steht."
-    },
-    {
-      "marke": "Maß",
-      "titel": "Also wird Maß genommen.",
-      "text": "Oft reicht der Messschieber. Nur bei verwinkelten Formen lohnt sich ein 3D-Scan."
-    },
-    {
-      "marke": "Entwurf",
-      "titel": "Genau für seinen Platz gezeichnet.",
-      "text": "Ich konstruiere das Teil auf Maß. Schwachstellen lassen sich dabei gleich verstärken."
-    },
-    {
-      "marke": "Druck",
-      "titel": "Schicht für Schicht gedruckt.",
-      "text": "Im Material, das zum Einsatz passt, und so ausgerichtet, dass die Kräfte richtig verlaufen."
-    },
-    {
-      "marke": "Passprobe",
-      "titel": "Es passt. Es läuft.",
-      "text": "Das neue Teil muss sitzen. Tut es das nicht, bessere ich nach."
-    }
-  ]
+  "animation": true
 }

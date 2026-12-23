@@ -6,7 +6,6 @@
  */
 import { material, aktiv } from '../lib/inhalte';
 import { plain, line } from '../lib/text';
-import Icon from './Icon.astro';
 const B = material.berater ?? ({} as Partial<typeof material.berater>);
 const FEST = [
   { id: 'ort', frage: 'Wo wird das Teil eingesetzt?', opt: [['innen', 'Drinnen'], ['aussen', 'Draußen']] },
@@ -27,68 +26,110 @@ const fragen = FEST.map((f, i) => {
 const blatt = aktiv('material');
 const anfragen = aktiv('anfrage');
 ---
-<section class="section band bsec" id="berater" aria-labelledby="b-h">
-  <div class="wrap" data-berater>
-    <div class="head"><h2 class="title print" id="b-h">{plain(B.titel ?? 'Welches Material passt?')}{B.rest?.trim() && <> <span class="dim">{plain(B.rest)}</span></>}</h2></div>
-    <div class="ber">
-      <form class="qs" aria-label="Fragen zum Einsatz des Teils">
-        {fragen.map((f) => (
-          <fieldset class="rise">
-            <legend>{f.frage}</legend>
-            <div class="pillen">
-              {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === 0} /><span>{l}</span></label>)}
-            </div>
-            {f.hint && <p class="fine">{f.hint}</p>}
-          </fieldset>
-        ))}
-      </form>
-
-      <aside class="res" aria-live="polite" aria-atomic="true">
-        <p class="eyebrow" data-b-kick>Empfehlung</p>
-        <p class="pick"><span data-b-name>PETG</span></p>
-        <ul class="why" data-b-why></ul>
-        <p class="vb" data-b-vb hidden></p>
-        <p class="also" data-b-also hidden></p>
-        <div class="out" data-b-outwrap hidden>
-          <p class="fine">Fällt raus</p>
-          <ul data-b-out></ul>
-        </div>
-        {(blatt || anfragen) && (
-          <div class="row act">
-            {anfragen && <a class="btn btn-primary" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')} <Icon name="arrow" /></a>}
-            {blatt && <button type="button" class="btn" data-b-show>{plain(B.knopfDatenblatt || 'Im Datenblatt ansehen')}</button>}
-          </div>
-        )}
-        {B.hinweis?.trim() && <p class="fine" set:html={line(B.hinweis)} />}
-      </aside>
-    </div>
+<section class="section bsec" id="berater" aria-labelledby="b-h">
+<div class="wrap">
+<div class="ber" data-berater>
+  <div class="intro">
+    <h2 class="bt" id="b-h">{plain(B.titel ?? 'Welches Material passt?')}{B.rest?.trim() && <span class="dim"> {plain(B.rest)}</span>}</h2>
   </div>
+  <form class="qs" aria-label="Fragen zum Einsatz des Teils">
+    {fragen.map((f, i) => (
+      <fieldset>
+        <legend><span class="n">{i + 1}</span>{f.frage}</legend>
+        <div class="opts">
+          {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === 0} /><span>{l}</span></label>)}
+        </div>
+        {f.hint && <p class="hint">{f.hint}</p>}
+      </fieldset>
+    ))}
+  </form>
+
+  <aside class="res" aria-live="polite" aria-atomic="true">
+    <p class="kick" data-b-kick>Empfehlung</p>
+    <p class="pick"><span class="sw" data-b-sw></span><span data-b-name>PETG</span></p>
+    <ul class="why" data-b-why></ul>
+    <p class="vb" data-b-vb hidden></p>
+    <p class="also" data-b-also hidden></p>
+    <div class="out" data-b-outwrap hidden>
+      <p class="ol">Fällt raus</p>
+      <ul data-b-out></ul>
+    </div>
+    {(blatt || anfragen) && (
+      <div class="act">
+        {blatt && <button type="button" class="btn btn-light btn-small" data-b-show>{plain(B.knopfDatenblatt || 'Im Datenblatt ansehen')}</button>}
+        {anfragen && <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')} <span class="arr" aria-hidden="true">→</span></a>}
+      </div>
+    )}
+    {B.hinweis?.trim() && <p class="fine" set:html={line(B.hinweis)} />}
+  </aside>
+</div>
+</div>
 </section>
 
 <style>
-  :global(html:not(.js)) .bsec { display: none; }
-  .ber { display: grid; gap: 64px; }
-  @media (min-width: 1000px) { .ber { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; align-items: start; } .res { position: sticky; top: 104px; } }
-  .qs { display: grid; }
-  fieldset { border: 0; border-top: 1px solid var(--hair); margin: 0; padding: 26px 0 30px; min-width: 0; }
-  legend { float: left; width: 100%; padding: 0; font-weight: 620; font-size: var(--fs-1); letter-spacing: -.025em; line-height: 1.2; margin-bottom: 16px; }
+  .bsec { display: none; }
+  :global(html.js) .bsec { display: block; }
+  .ber { display: grid; gap: 20px; }
+  /* Gehört zum Datenblatt: näher dran als ein neuer Abschnitt */
+  :global(html.js #material:has(+ .bsec)) { padding-bottom: clamp(64px, 8vw, 112px); }
+  @media (min-width: 1000px) {
+    .ber { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+    .intro { grid-column: 1 / -1; }
+    .res { position: sticky; top: 88px; grid-row: 2; grid-column: 2; }
+  }
+  .bt { font-size: clamp(2rem, 4.4vw, 3.5rem); letter-spacing: -0.045em; line-height: 1; margin-bottom: clamp(20px, 3vw, 36px); }
+  .bt .dim { color: var(--ink-3); }
+
+  .qs { display: grid; gap: 12px; }
+  fieldset { border: 0; margin: 0; padding: 22px 24px; border-radius: 22px; background: var(--bg-2); min-width: 0; }
+  legend { float: left; width: 100%; display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; margin-bottom: 14px; }
   legend + * { clear: both; }
-  fieldset .fine { margin-top: 12px; }
-  .res { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .pick { margin: 0; overflow: hidden; font-size: clamp(4rem, 1.6rem + 9vw, 11rem); font-weight: 660; letter-spacing: -.065em; line-height: .95; color: var(--accent); white-space: nowrap; padding-bottom: .06em; }
-  .pick span { display: block; }
-  .pick:global(.swap) span { animation: be-rein 900ms var(--ease-out); }
-  @keyframes be-rein { from { transform: translateY(105%); } }
-  ul { list-style: none; margin: 0; padding: 0; }
-  .why { display: grid; gap: 6px; font-size: var(--fs-1); line-height: 1.35; letter-spacing: -.012em; }
-  .res p { margin: 0; }
-  .vb { color: #FFB08A; }
-  .also { color: var(--muted); }
-  .also :global(button) { border: 0; padding: 10px 2px; margin: -10px 0; background: none; color: var(--ink); font-weight: 620; text-decoration: underline; text-underline-offset: .2em; }
-  .out { padding-top: 18px; border-top: 1px solid var(--hair); }
-  .out ul { display: grid; gap: 4px; margin-top: 6px; color: var(--muted); }
-  .out :global(b) { color: var(--ink); }
-  .act { margin-top: 10px; }
-  .btn-primary { color: #0B1713; }
-  .btn-primary::before { background: #ECEFEB; }
+  .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 0.75rem; flex: none; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opts label { position: relative; }
+  .opts input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .opts span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 500; font-size: 0.9375rem;
+    background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 200ms, color 200ms, box-shadow 200ms;
+  }
+  .opts label:hover span { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .opts input:checked + span { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .opts input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+  .hint { margin-top: 10px; font-size: var(--fs-small); color: var(--ink-2); }
+
+  .res {
+    position: relative; overflow: hidden; display: grid; gap: 14px; padding: clamp(26px, 3vw, 36px); border-radius: var(--radius);
+    background: var(--inv-bg); color: var(--inv-ink);
+  }
+  .res::before {
+    content: ''; position: absolute; inset: -40% -20% auto auto; width: 360px; height: 360px; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c, #4cc26a) 45%, transparent), transparent);
+    opacity: 0.55; pointer-events: none; transition: background 600ms;
+  }
+  .res > * { position: relative; }
+  .kick { font-size: var(--fs-small); font-weight: 600; color: #7fdc97; }
+  .pick { display: flex; align-items: center; gap: 14px; font-size: clamp(3rem, 6vw, 4.75rem); font-weight: 600; letter-spacing: -0.06em; line-height: 0.95; }
+  .pick.swap [data-b-name] { animation: be-swap 250ms var(--ease); }
+  @keyframes be-swap { from { opacity: 0; transform: translateY(6px); } }
+  .sw { width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c, #4cc26a); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25); flex: none; transition: background-color 400ms; }
+  .why { list-style: none; display: grid; gap: 8px; }
+  .why :global(li) { display: flex; gap: 10px; align-items: baseline; }
+  .why :global(li)::before { content: '✓'; color: #7fdc97; font-weight: 700; }
+  .vb { color: #f3c76a; }
+  .also { color: var(--inv-ink-2); }
+  .also :global(button) { all: unset; position: relative; cursor: pointer; color: var(--inv-ink); font-weight: 600; text-decoration: underline; text-decoration-color: #7fdc97; text-underline-offset: 3px; }
+  .also :global(button)::before { content: ''; position: absolute; inset: -9px -4px; }
+  .also :global(button:focus-visible) { outline: 2px solid #7fdc97; outline-offset: 2px; border-radius: 4px; }
+  .out { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.12); }
+  .ol { font-size: var(--fs-tiny); font-weight: 500; color: var(--inv-ink-2); margin-bottom: 8px; }
+  .out ul { list-style: none; display: grid; gap: 6px; font-size: 0.9375rem; color: var(--inv-ink-2); }
+  .out :global(li) { display: flex; gap: 10px; align-items: baseline; }
+  .out :global(li)::before { content: '✕'; color: #ff8a78; font-size: 0.75rem; font-weight: 700; }
+  .out :global(b) { color: var(--inv-ink); font-weight: 600; }
+  .act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .btn-light { background: var(--inv-ink); color: var(--inv-bg); }
+  .btn-light:hover { background: #fff; }
+  .btn-ghost-light { color: var(--inv-ink); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28); }
+  .btn-ghost-light:hover { box-shadow: inset 0 0 0 1.5px var(--inv-ink); }
+  .fine { font-size: var(--fs-tiny); color: var(--inv-ink-2); }
 </style>

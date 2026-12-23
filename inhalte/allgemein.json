@@ -16,14 +16,14 @@
     "z": 256
   },
   "seo": {
-    "titel": "Zirbelwerk | 3D-Druck nach Maß in Augsburg",
-    "beschreibung": "Maßgeschneiderte Teile aus dem 3D-Drucker, vermessen und konstruiert in Augsburg. Auch Ersatzteile, Kleinserien, Prototypen. Jetzt anfragen."
+    "titel": "Zirbelwerk | 3D-Druck, 3D-Scan und Konstruktion in Augsburg",
+    "beschreibung": "Ersatzteile nachbauen, 3D-Scan, CAD-Konstruktion, Kleinserien und Prototypen aus Augsburg. Jetzt unverbindlich anfragen."
   },
   "kopf": {
     "knopf": "Anfragen"
   },
   "fuss": {
-    "claim": "Teile nach Maß, konstruiert\nund gedruckt in {stadt}.",
+    "claim": "3D-Druck, 3D-Scan und Konstruktion\naus {stadt}.",
     "linkAnfrage": "Unverbindlich anfragen"
   },
   "seite404": {

@@ -1,150 +1,214 @@
 ---
 /**
- * Datenblatt als Farbfläche: In der Mitte ein Sechseck, dessen Ecken die sechs Eigenschaften zeigen.
- * Beim Umschalten verformt es sich zum nächsten Material. Alles CSS (Radio-Knöpfe und :has), auch ohne JavaScript.
+ * Datenblatt: Materialfamilien mit Varianten, Sechseck-Diagramm und Werten.
+ * Umschalten klappt ohne JavaScript (Radio-Knöpfe und :has). Mit JavaScript
+ * gleitet das Sechseck vom alten zum neuen Material (main.ts).
  */
+import Title from './Title.astro';
 import { familien, standardFamilie, ACHSEN, STUFE, radarPoints, radarPunkt } from '../data/materialien';
-import { materialbild } from '../lib/materialbild';
 import { material as inhalt } from '../lib/inhalte';
-import { satz } from '../lib/titel';
 import { plain, line } from '../lib/text';
 
-const alle = familien.flatMap((f) => f.varianten.map((v) => ({ ...v, fam: f })));
-const bilder = Object.fromEntries(alle.map((v, i) => [v.id, materialbild(v, i)]));
-const E = bilder[familien[standardFamilie].varianten[0].id];
-const PREIS = ['', 'günstig', 'mittel', 'höher'];
-const form = (w: Record<string, number>) => `polygon(${ACHSEN.map((a, i) => radarPunkt(i, w[a.key], 50).map((n) => `${(50 + n).toFixed(2)}%`).join(' ')).join(', ')})`;
-const ringe = [1, 2, 3, 4, 5].map((n) => radarPoints([n, n, n, n, n, n], 50));
-const achsen = ACHSEN.map((_, i) => radarPunkt(i, 5, 50));
+const R = 100;
+const ringe = [1, 2, 3, 4, 5].map((n) => radarPoints([n, n, n, n, n, n], R));
+const achsen = ACHSEN.map((_, i) => radarPunkt(i, 5, R));
+const label = ACHSEN.map((a, i) => {
+  const [x, y] = radarPunkt(i, 5, R + 18);
+  const anchor = Math.abs(x) < 1 ? 'middle' : x > 0 ? 'start' : 'end';
+  return { t: a.label, x: x.toFixed(1), y: (y + (y > 1 ? 12 : y < -1 ? -2 : 4)).toFixed(1), anchor };
+});
+const vals = (w: Record<string, number>) => ACHSEN.map((a) => w[a.key]);
 
-// Welche Familie und Variante sichtbar ist, welche Farbe das Feld und welche Form das Sechseck hat
+// Sichtbarkeit: welche Familie, welche Variante. Ohne JavaScript per CSS.
 const rules = [
-  '.mb .fp, .mb [data-v] { display: none; }',
-  ...alle.flatMap((v) => {
-    const da = `.mb:has(#fam-${v.fam.id}:checked)${v.fam.varianten.length > 1 ? `:has(#var-${v.id}:checked)` : ''}`, b = bilder[v.id];
-    return [
-      `${da} { --g: ${b.grund}; --t: ${b.ton === 'hell' ? '#0B1713' : '#ECEFEB'}; --f: ${b.farbe}; --form: ${form(v.werte)}; --faser: ${b.faser}; }`,
-      `${da} [data-v="${v.id}"] { display: block; }`,
-      `${da} .fp[data-fam="${v.fam.id}"] { display: grid; }`,
-    ];
-  }),
+  '.sheet .fp, .sheet .fp [data-v] { display: none; }',
+  ...familien.map((f) => `.sheet:has(#fam-${f.id}:checked) .fp[data-fam="${f.id}"] { display: grid; }`),
+  ...familien.flatMap((f) =>
+    f.varianten.length === 1
+      ? [`.fp[data-fam="${f.id}"] [data-v] { display: block; }`]
+      : f.varianten.map((v) => `.fp:has(input[value="${v.id}"]:checked) [data-v="${v.id}"] { display: block; }`),
+  ),
 ].join('\n');
 ---
-<section class="mb" id="material" data-sheet data-ton={E.ton} aria-labelledby="m-h">
-  <div class="wrap innen">
-    <div class="kopf">
-      {inhalt.eyebrow?.trim() && <p class="eb">{plain(inhalt.eyebrow)}</p>}
-      <h2 id="m-h" class="print">{satz(inhalt.titel)}{inhalt.rest?.trim() && <> <span class="dim">{plain(inhalt.rest)}</span></>}</h2>
-      {inhalt.text?.trim() && <p class="tx" set:html={line(inhalt.text)} />}
+<section class="section" id="material" aria-labelledby="m-h">
+  <div class="wrap">
+    <div class="head split">
+      {inhalt.eyebrow?.trim() && <p class="eyebrow">{plain(inhalt.eyebrow)}</p>}
+      <Title id="m-h" lead={plain(inhalt.titel)} rest={plain(inhalt.rest ?? '') || undefined} />
+      {inhalt.text?.trim() && <p class="lead" set:html={line(inhalt.text)} />}
     </div>
 
-    <div class="radar" aria-hidden="true">
-      <div class="netz">
-        <svg viewBox="-50 -50 100 100">
-          {ringe.map((p) => <polygon points={p} />)}
-          {achsen.map(([x, y]) => <path d={`M0 0L${x.toFixed(1)} ${y.toFixed(1)}`} />)}
-        </svg>
-        <div class="form"><i></i></div>
-        {ACHSEN.map((a, i) => <span class={`ec e${i}`} style={`left:${(50 + achsen[i][0]).toFixed(1)}%;top:${(50 + achsen[i][1]).toFixed(1)}%`}><span class="lang">{a.label}</span><span class="kurz">{a.kurz}</span></span>)}
-      </div>
-    </div>
-
-    <div class="infos">
-      {familien.map((f) => (
-        <div class="fp" data-fam={f.id}>
-          {f.varianten.length > 1 && (
-            <div class="pillen vt" role="radiogroup" aria-label={`Variante von ${f.name}`}>
-              {f.varianten.map((v, i) => <label><input type="radio" name={`var-${f.id}`} id={`var-${v.id}`} value={v.id} checked={i === 0} /><span>{v.name}</span></label>)}
-            </div>
-          )}
-          {f.varianten.map((v) => (
-            <article data-v={v.id} data-label={v.name} data-ton={bilder[v.id].ton}>
-              <h3><span>{v.name}</span></h3>
-              <p class="lg">{v.lang}</p>
-              <p>{v.kurz}</p>
-              <dl class="sr-only">{ACHSEN.map((a) => <div><dt>{a.label}</dt><dd>{STUFE[v.werte[a.key]]}</dd></div>)}</dl>
-              <dl class="fakten">
-                <div><dt>Formstabil bis</dt><dd>ca. {v.temp} °C</dd></div>
-                <div><dt>Preisklasse</dt><dd>{PREIS[v.preis]}</dd></div>
-                {v.gutFuer.length > 0 && <div class="breit"><dt>Gut für</dt><dd>{v.gutFuer.join(', ')}</dd></div>}
-                {v.beachten?.trim() && <div class="breit"><dt>Zu beachten</dt><dd>{v.beachten}</dd></div>}
-              </dl>
-            </article>
-          ))}
-        </div>
-      ))}
-    </div>
-
-    <div class="wahl">
-      <div class="pillen" role="radiogroup" aria-label="Material wählen">
+    <div class="sheet tile" data-sheet>
+      <div class="fams" role="radiogroup" aria-label="Material wählen" style={`--n:${familien.length}`}>
         {familien.map((f, i) => (
-          <label><input type="radio" name="fam" id={`fam-${f.id}`} value={f.id} checked={i === standardFamilie} /><span><i style={`background:${bilder[f.varianten[0].id].farbe}`}></i>{f.name}</span></label>
+          <label class="fam">
+            <input type="radio" name="fam" id={`fam-${f.id}`} value={f.id} checked={i === standardFamilie} />
+            <span>{f.name}</span>
+          </label>
         ))}
       </div>
-      {inhalt.fussnote?.trim() && <p class="fuss" set:html={line(inhalt.fussnote)} />}
+
+      {familien.map((f) => (
+        <div class="fp" data-fam={f.id}>
+          <div class="id">
+            {f.varianten.map((v) => (
+              <div data-v={v.id}>
+                <div class="idv">
+                  <p class="kick">Datenblatt</p>
+                  <h3 class="nm">{v.name}</h3>
+                  <p class="lang">{v.lang}</p>
+                  <p class="kurz">{v.kurz}</p>
+                </div>
+              </div>
+            ))}
+            {f.varianten.length > 1 && (
+              <div class="vt" role="radiogroup" aria-label={`Variante von ${f.name}`}>
+                {f.varianten.map((v, i) => (
+                  <label><input type="radio" name={`var-${f.id}`} value={v.id} checked={i === 0} /><span>{v.name}</span></label>
+                ))}
+              </div>
+            )}
+            {f.varianten.map((v) => (
+              <div data-v={v.id}>
+                <dl class="facts">
+                  <div><dt>Preisklasse</dt><dd><span aria-hidden="true">{'€'.repeat(v.preis)}<i>{'€'.repeat(3 - v.preis)}</i></span><span class="sr-only">{['', 'günstig', 'mittel', 'höher'][v.preis]}</span></dd></div>
+                  <div><dt>Formstabil bis</dt><dd>ca. {v.temp} °C</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+
+          <div class="radar">
+            <svg viewBox="-200 -132 400 270" role="img" aria-label={`Eigenschaften von ${f.varianten.map((v) => v.name).join(' und ')} im Sechseck`}>
+              {ringe.map((p, i) => <polygon class:list={['ring', { outer: i === 4 }]} points={p} />)}
+              {achsen.map(([x, y]) => <line class="ax" x1="0" y1="0" x2={x.toFixed(1)} y2={y.toFixed(1)} />)}
+              {f.varianten.length > 1 && f.varianten.slice(1).map((v) => (
+                <polygon data-v={v.id} class="ghost" points={radarPoints(vals(f.varianten[0].werte), R)} />
+              ))}
+              {f.varianten.map((v) => (
+                <polygon data-v={v.id} class="shape" points={radarPoints(vals(v.werte), R)} data-vals={vals(v.werte).join(',')} />
+              ))}
+              {label.map((l) => <text x={l.x} y={l.y} text-anchor={l.anchor}>{l.t}</text>)}
+            </svg>
+            {f.varianten.length > 1 && f.varianten.slice(1).map((v) => (
+              <div data-v={v.id}><p class="legend"><span><i class="l1"></i>{v.name}</span> <span><i class="l2"></i>{f.varianten[0].name} zum Vergleich</span></p></div>
+            ))}
+          </div>
+
+          <div class="specs">
+            {f.varianten.map((v) => (
+              <div data-v={v.id}>
+                <ul class="meters">
+                  {ACHSEN.map((a, k) => {
+                    const n = v.werte[a.key];
+                    return (
+                      <li>
+                        <span class="k">{a.label}</span>
+                        <span class="m" aria-hidden="true">{[1, 2, 3, 4, 5].map((s) => <i class:list={{ on: s <= n }} style={`--i:${k * 2 + s}`}></i>)}</span>
+                        <span class="w">{STUFE[n]}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p class="sub">Gut für</p>
+                <ul class="chips">{v.gutFuer.map((t) => <li>{t}</li>)}</ul>
+                <p class="note"><span aria-hidden="true">!</span>{v.beachten}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {inhalt.fussnote?.trim() && <p class="fine" set:html={line(inhalt.fussnote)} />}
     </div>
   </div>
   <style is:inline set:html={rules}></style>
 </section>
 
 <style>
-  .mb { --ink: var(--t); --sec-bg: var(--g); position: relative; min-height: max(100svh, 780px); background: var(--g); color: var(--t); overflow: hidden; transition: background-color 600ms, color 420ms; display: grid; }
-  .mb :global(:focus-visible), .mb :global(input:focus-visible + span) { outline-color: currentColor; }
-  .innen { display: grid; gap: 36px; padding-block: clamp(80px, 8vw, 128px) clamp(28px, 3vw, 44px); }
-  .innen > * { min-width: 0; }
-  h2 { margin: 0 0 24px; max-width: 9ch; hyphens: manual; }
-  .eb { margin: 0 0 14px; font-weight: 560; }
-  .tx { line-height: 1.45; max-width: 34ch; margin: 0; }
+  .sheet { padding: clamp(20px, 3vw, 40px); }
+  .fams {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-3); width: max-content; max-width: 100%;
+    overflow-x: auto; scrollbar-width: none; margin: 0 auto clamp(28px, 4vw, 48px);
+    --thumb: var(--chip);
+  }
+  @media (prefers-color-scheme: dark) { .fams { --thumb: #636366; } }
+  .fams::-webkit-scrollbar { display: none; }
+  .fam { position: relative; flex: none; }
+  .fam input, .vt input { position: absolute; inset: -4px 0; opacity: 0; margin: 0; cursor: pointer; }
+  .fam span {
+    display: block; padding: 9px clamp(14px, 2vw, 22px); border-radius: 999px; font-weight: 600; font-size: 0.9375rem; color: var(--ink-2);
+    transition: background-color 250ms, color 250ms, box-shadow 250ms;
+  }
+  .fam:hover span { color: var(--ink); }
+  .fam input:checked + span { background: var(--thumb); color: var(--ink); box-shadow: var(--shadow); }
+  .fam input:focus-visible + span, .vt input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+  /* Handy: gleich breite Segmente. Muss nach den Grundregeln stehen, sonst gewinnt deren Innenabstand */
+  @media (max-width: 560px) {
+    .fams { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); width: 100%; gap: 2px; }
+    .fam span { padding: 9px 0; text-align: center; font-size: 0.875rem; }
+  }
+  @media (max-width: 359px) {
+    .fams { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px; }
+  }
 
-  .radar { display: grid; place-items: center; }
-  .netz { position: relative; aspect-ratio: 1; }
-  .netz svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: .28; opacity: .3; }
-  .form { position: absolute; inset: 0; clip-path: var(--form); background: var(--f); transition: clip-path 760ms var(--ease-in-out), background-color 500ms; }
-  /* Druckschichten, bei CF und GF zusätzlich kurze Fasern */
-  .form::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .13) 0 2px, transparent 2px 10px); }
-  .form i { position: absolute; inset: 0; opacity: var(--faser); transition: opacity 500ms; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='1.6'%3E%3Cpath d='M6 12l9 4M34 5l-4 9M58 16l10-2M80 8l4 8M14 38l8-6M42 34l9 5M70 40l-3-9M5 62l10 1M30 58l7 7M54 62l3-10M78 60l9-4M16 84l3-9M44 80l10 3M68 84l8-6'/%3E%3C/svg%3E"); }
-  .ec { position: absolute; font-weight: 580; font-size: clamp(.875rem, .8rem + .3vw, 1.05rem); line-height: 1.2; white-space: nowrap; translate: -50% -50%; }
-  .e0 { translate: -50% -150%; } .e3 { translate: -50% 50%; }
-  .e1, .e2 { translate: 12px -50%; } .e4, .e5 { translate: calc(-100% - 12px) -50%; }
+  .fp { grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
+  @media (min-width: 760px) { .fp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .specs { grid-column: 1 / -1; } }
+  @media (min-width: 1140px) { .fp { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; } .specs { grid-column: auto; } }
 
-  h3 { margin: 0 0 8px; font-size: var(--fs-4); line-height: 1; letter-spacing: -.055em; overflow: hidden; padding-bottom: .06em; }
-  h3 span { display: block; }
-  article p { margin: 0 0 18px; line-height: 1.45; font-size: var(--fs-1); letter-spacing: -.012em; }
-  article .lg { font-size: 1rem; margin-bottom: 14px; }
-  .fp { gap: 22px; }
-  .vt { gap: 4px; }
-  .vt span { min-height: 44px; padding-inline: 16px; font-size: .95rem; }
-  dl { margin: 0; display: grid; }
-  .fakten { grid-template-columns: 1fr 1fr; gap: 14px 16px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); line-height: 1.4; }
-  .fakten .breit { grid-column: 1 / -1; }
-  .fakten dt { font-weight: 640; }
-  .fakten dd { margin: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.mb.changed) h3 span { animation: mb-rein 640ms var(--ease-out); }
-    :global(.mb.changed) article :is(p, .fakten) { animation: mb-text 520ms var(--ease-out) backwards 90ms; }
+  .kick { font-size: var(--fs-small); font-weight: 600; color: var(--green-ink); margin-bottom: 6px; }
+  .nm { font-size: clamp(3rem, 7vw, 5.5rem); letter-spacing: -0.06em; line-height: 0.9; font-weight: 600; margin-left: -0.03em; }
+  .lang { color: var(--ink-2); margin-top: 10px; font-size: var(--fs-small); }
+  .kurz { margin-top: 16px; font-size: 1.125rem; letter-spacing: -0.02em; max-width: 22em; }
+  :global(.sheet.changed) .idv { animation: ms-in 250ms var(--ease) both; }
+  @keyframes ms-in { from { opacity: 0; transform: translateY(6px); } }
+
+  .vt { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-top: 22px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .vt label { position: relative; }
+  .vt span { display: block; padding: 8px 16px; text-align: center; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); transition: background-color 250ms, color 250ms; }
+  .vt input:checked + span { background: var(--ink); color: var(--bg); }
+
+  .facts { display: flex; gap: 32px; margin: 24px 0 0; }
+  .facts div { display: grid; gap: 2px; }
+  .facts dt { font-size: var(--fs-tiny); color: var(--ink-2); font-weight: 500; }
+  .facts dd { margin: 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .facts i { font-style: normal; color: var(--ink-3); opacity: 0.6; }
+
+  /* Das Sechseck zeigt dieselben Werte wie die Balken. Auf dem Handy nur die Balken, sonst wird der Abschnitt doppelt so lang */
+  @media (max-width: 759px) { .radar { display: none; } }
+  .radar svg { width: 100%; max-width: 440px; margin-inline: auto; overflow: visible; }
+  .ring { fill: none; stroke: var(--line); stroke-width: 1; }
+  .ring.outer { stroke: var(--line-2); }
+  .ax { stroke: var(--line); stroke-width: 1; }
+  .shape { fill: color-mix(in srgb, var(--green) 22%, transparent); stroke: var(--green); stroke-width: 2.2; stroke-linejoin: round; }
+  .ghost { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linejoin: round; }
+  /* 16 px im Viewbox ergeben bei der schmalsten Breite rund 12 px auf dem Bildschirm */
+  .radar text { font-family: var(--font); font-size: 16px; font-weight: 500; fill: var(--ink-2); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 4px; font-size: var(--fs-tiny); color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 16px; height: 0; border-top: 2.2px solid var(--green); }
+  .legend .l2 { border-top: 1.5px dashed var(--ink-3); }
+
+  .meters { list-style: none; display: grid; gap: 12px; container-type: inline-size; }
+  .meters li { display: grid; grid-template-columns: 7.6em 1fr 5.4em; gap: 14px; align-items: center; font-size: 0.9375rem; }
+  .k { font-weight: 500; }
+  .w { color: var(--ink-2); font-size: var(--fs-small); text-align: right; }
+  .m { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .m i { height: 8px; border-radius: 99px; background: var(--bg-3); }
+  /* Schmal oder große Schrift: Balken in eigene Zeile, sonst schrumpft er auf wenige Pixel */
+  @container (max-width: 16em) {
+    .meters li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+    .meters .m { order: 3; flex: 1 0 100%; }
   }
-  @keyframes mb-rein { from { transform: translateY(105%); } }
-  @keyframes mb-text { from { opacity: 0; transform: translateY(16px); } }
-  .wahl span { gap: 9px; padding: 0 18px 0 10px; min-height: 48px; }
-  .wahl i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .35); }
-  .fuss { margin: 16px 0 0; font-size: .95rem; }
-  .kurz { display: none; }
-  .tx { max-width: 44ch; }
-  .netz { width: min(100%, 480px, 54svh); }
-  @media (max-width: 1359px), (max-height: 859px) {
-    .mb { min-height: 0; } .innen { padding-bottom: clamp(48px, 7vw, 96px); }
-    h2 { max-width: none; }
-    .wahl { order: 1; } .radar { order: 2; padding: 32px 0 28px; } .infos { order: 3; }
+  .m i.on { background: var(--green); transform-origin: left; }
+  :global(.sheet.changed) .m i.on { animation: ms-seg 250ms calc(var(--i) * 12ms) var(--ease) both; }
+  @keyframes ms-seg { from { transform: scaleX(0); opacity: 0; } }
+  .sub { margin: 26px 0 10px; font-size: var(--fs-tiny); font-weight: 500; color: var(--ink-2); }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { padding: 6px 12px; border-radius: 999px; background: var(--chip); font-size: 0.875rem; font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+  .note { display: flex; gap: 10px; align-items: baseline; margin-top: 18px; font-size: 0.9375rem; color: var(--ink-2); }
+  .note span {
+    flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; translate: 0 3px;
+    background: color-mix(in srgb, var(--gold) 28%, transparent); color: var(--ink); font-size: 0.6875rem; font-weight: 700;
   }
-  @media (min-width: 760px) and (max-width: 1359px), (min-width: 1360px) and (max-height: 859px) { .innen { grid-template-columns: 1fr 1fr; align-items: center; } .kopf, .wahl { grid-column: 1 / -1; } .netz { width: min(60%, 420px); } }
-  @media (max-width: 759px) { .netz { width: min(58vw, 340px); } }
-  @media (max-width: 1099px) { .lang { display: none; } .kurz { display: inline; } }
-  @media (min-width: 1360px) and (min-height: 860px) {
-    .innen { grid-template-columns: minmax(0, 1fr) 350px; grid-template-rows: 1fr auto; column-gap: 72px; }
-    .kopf { grid-area: 1 / 1; pointer-events: none; }
-    .radar { grid-area: 1 / 1; align-self: end; justify-self: end; width: min(480px, 54svh); margin: 0 92px 28px 0; }
-    .infos { grid-area: 1 / 2 / 3 / 3; align-self: center; }
-    .wahl { grid-area: 2 / 1; }
-    .tx { max-width: 22ch; }
-  }
+  .fine { margin-top: clamp(24px, 3vw, 36px); font-size: var(--fs-tiny); color: var(--ink-2); text-align: center; }
 </style>

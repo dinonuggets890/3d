@@ -1,6 +1,6 @@
 # Zirbelwerk
 
-Onepager für Zirbelwerk: 3D-Druck nach Maß in Augsburg.
+Onepager für Zirbelwerk: 3D-Druck, 3D-Scan und Konstruktion in Augsburg.
 Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per Formular an info@zirbelwerk.de.
 
 - Vorschau (GitHub Pages, noindex, Formular sendet nicht): https://dinonuggets890.github.io/3d/
@@ -11,16 +11,16 @@ Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per For
 
 Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
-1. **Einstieg:** Zahnräder als flache 2D-Animation, die beim Scrollen Szene für Szene weitergeht: Ein Teil fehlt, es wird Maß genommen, gezeichnet, gedruckt, und es passt.
-2. **Leistungen:** Maßanfertigung, Ersatzteile, Vermessung, Kleinserien und Prototypen, jede mit kleiner 2D-Animation. Ein Klick führt zum Formular mit vorgewählter Kategorie. Dazu der Druckraum: Maße eingeben und sehen, ob das Teil hineinpasst.
-3. **Material:** Farbfläche mit Sechseck, das sich je Material verformt, dazu die Werte. Faservarianten (CF, GF) als Schalter.
+1. **Hero:** Das Logo wird Bahn für Bahn gedruckt, von unten nach oben (ein Klick darauf druckt es neu).
+2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
+3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
 4. **Materialberater:** fünf Fragen, eine Empfehlung.
 5. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.
 6. **Über mich, FAQ, Anfrage**, Footer.
 
 Reihenfolge und Sichtbarkeit der Bereiche nach dem Hero steuert `inhalte/bereiche.json` (im Editor: Bereiche).
 
-Es gibt eine feste Farbwelt, keinen eigenen Dunkelmodus. Animationen laufen nur, solange sie zu sehen sind, lassen sich oben anhalten und entfallen bei „Bewegung reduzieren“.
+Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange sie zu sehen sind, und entfallen bei „Bewegung reduzieren“.
 
 ## Befehle
 
@@ -33,7 +33,7 @@ Es gibt eine feste Farbwelt, keinen eigenen Dunkelmodus. Animationen laufen nur,
 | `npm run preview` | gebauten Stand lokal ansehen |
 | `npm run check` | nach dem Build: Titel, Beschreibungen, Strukturdaten, OG-Bild und Links prüfen |
 | `npm run placeholders` | nach dem Build: `docs/platzhalter.md` neu schreiben |
-| `npm run brand` | Logo-Dateien, Favicons, App-Icons und Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium und Python 3 mit fontTools) |
+| `npm run brand` | Logo-Dateien, Favicons, App-Icons und Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium) |
 | `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
 
 ## Editor
@@ -94,17 +94,14 @@ Inhalte am besten im Editor. Ohne Editor gehen dieselben Änderungen direkt in d
 | Name, Kontakt, Anschrift, Druckvolumen, Seitentitel, Kopf- und Fußzeile | Editor: Allgemein · `inhalte/allgemein.json` |
 | Bereiche an/aus, Reihenfolge, Menü | Editor: Bereiche · `inhalte/bereiche.json` |
 | Texte von Start, Leistungen, Über mich, FAQ, Anfrage | Editor · `inhalte/start.json`, `leistungen.json`, `ueber.json`, `faq.json`, `anfrage.json` |
-| Materialien, Varianten, Werte für die Balken, Texte des Beraters | Editor: Material und Materialberater · `inhalte/material.json` |
+| Materialien, Varianten, Werte für Hexagon und Balken, Texte des Beraters | Editor: Material und Materialberater · `inhalte/material.json` |
 | Projekte, Bewertungen | Editor · `inhalte/projekte.json`, `inhalte/stimmen.json`, Fotos in `inhalte/bilder/` |
 | Impressum, Datenschutz, Umsatzsteuer, Hoster | Editor: Rechtliches · `inhalte/rechtliches.json` |
 | Formular: Auswahl, Beschriftungen, Spam-Schutz | Editor: Anfrage · `inhalte/anfrage.json` |
 | Regeln des Materialberaters | `src/scripts/berater.ts` |
 | Weiterleitungen alter Adressen | `src/config/site.ts` |
-| Farben, Schriftgrößen, Abstände | `src/styles/global.css` |
-| Farbwelten der Materialien im Datenblatt | `src/lib/materialbild.ts` |
-| Animation im Einstieg | Zeichnung und Übergänge in `src/components/Film.astro`, Ablauf in `src/scripts/film.ts`, Zahnräder in `src/lib/zahnrad.ts` |
-| Kleine Animationen der Leistungen | `src/components/Motiv.astro` |
-| Logo-Geometrie | `src/lib/marke.ts`, danach `npm run brand` |
+| Farben, Schriftgrößen, Abstände, hell und dunkel | `src/styles/global.css` |
+| Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run brand` |
 | Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build nach `api/config.php` |
 
 Platzhalter schreibt man als `[TODO …]` direkt in den Text. Sie erscheinen markiert, solange im Editor unter Allgemein „Offene Platzhalter markieren“ an ist.
@@ -134,13 +131,12 @@ src/
   config/        site.ts bringt inhalte/ in feste Form, Formularkategorien
   data/          Materialien (aus inhalte/material.json)
   components/    Abschnitte der Seite (Astro, ohne Framework)
-  scripts/       boot.ts (Start, Auftritte), seite.ts (Menü, Datenblatt, Berater, Formular), berater.ts (Regeln),
-                 film.ts (Szenen im Einstieg), druckraum.ts
+  scripts/       main.ts (Einblenden, Datenblatt, Berater, Formular), berater.ts (Regeln)
   lib/           inhalte.ts (lädt inhalte/), text.ts (Platzhalter und Textformat), Logo, SEO, URL, Bilder
   layouts/       Grundgerüst mit Kopf, Fuß und Meta-Angaben
   pages/         Startseite, Impressum, Datenschutz, Danke, 404, Sitemap, robots.txt
   styles/        global.css
-public/          Logo, Icons, Vorschaubild, api/anfrage.php
+public/          Logo, Icons, OG-Bild, api/anfrage.php
 integrations/    erzeugt beim Build .htaccess, api/config.php und Brotli-Dateien
 scripts/         check.mjs, placeholders.mjs, brand.mjs
 ```
@@ -149,13 +145,11 @@ scripts/         check.mjs, placeholders.mjs, brand.mjs
 
 - Keine Anfragen an fremde Server: Schrift, Bilder und Skripte liegen auf dem eigenen Webspace. Keine Cookies, kein Tracking, kein Cookie-Banner.
 - Ohne JavaScript bleibt alles nutzbar: Inhalte, Datenblatt (per CSS umschaltbar), FAQ und Formular. Mit JavaScript kommen Übergänge und der Berater dazu.
-- Nur flache 2D-Animation mit CSS und SVG, keine Canvas-, 3D- oder Animationsbibliotheken. Ein Skript für die ganze Seite, rund 8 KB. Bewegt werden vor allem Position und Deckkraft, damit es auch auf schwachen Geräten flüssig bleibt.
-- Im Mittelpunkt steht das maßgeschneiderte Teil. Der 3D-Scan ist nur ein Hilfsmittel für schwierige Formen.
-- Die Seite speichert nichts im Browser, auch nicht die Pause-Taste. Das steht so in der Datenschutzerklärung.
-- Keine Angaben zu konkreten Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
+- Bewegung nur mit CSS und SVG, keine Canvas- oder 3D-Bibliotheken. Ein Skript für die ganze Seite, rund 5 KB gzip.
+- Keine Angaben zu Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
 - Bewertungen nur echt und mit Zustimmung, mit einem Hinweis, wie die Echtheit sichergestellt wird (§ 5b Abs. 3 UWG). Keine Bewertungs-Strukturdaten für die eigene Firma.
-- Das Logo ist eine freie Interpretation der Zirbelnuss aus drei Druckschichten: Die Fugen bilden ein Z, das orange Teil steht für das Ersatzteil. Es bildet kein Hoheitszeichen der Stadt Augsburg nach.
+- Das Logo ist eine freie Interpretation der Zirbelnuss aus runden Druckbahnen, einfarbig, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
 ## Schrift
 
-Zirbelwerk Sans als WOFF2 in `src/assets/fonts`: Mona Sans (variabel, SIL Open Font License), reduziert auf Latin mit deutschen Sonderzeichen. Die Lizenz verlangt für gekürzte Fassungen einen eigenen Namen. DM Sans im selben Ordner nutzt nur noch der Editor.
+DM Sans (variabel, SIL Open Font License) als WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen.

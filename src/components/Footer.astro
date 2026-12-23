@@ -4,42 +4,38 @@ import { u } from '../lib/url';
 import { aktiv, allgemein } from '../lib/inhalte';
 import { line } from '../lib/text';
 const jahr = new Date().getFullYear();
-const buchstaben = [...site.name];
 ---
-<footer class="ftr band">
-  <div class="wrap grid">
-    <p class="claim" set:html={line(allgemein.fuss?.claim ?? '')} />
-    <ul>
-      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-      {site.telefon && <li><a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a></li>}
-      {aktiv('anfrage') && allgemein.fuss?.linkAnfrage?.trim() && <li><a href={`${u('/')}#anfrage`}>{allgemein.fuss.linkAnfrage}</a></li>}
-    </ul>
-    <ul>
-      <li><a href={u('/impressum')}>Impressum</a></li>
-      <li><a href={u('/datenschutz')}>Datenschutz</a></li>
-    </ul>
+<footer class="ftr">
+  <div class="wrap">
+    <p class="big" aria-hidden="true">{site.name}<span class="dot">.</span></p>
+    <div class="row">
+      <p class="claim" set:html={line(allgemein.fuss?.claim ?? '')} />
+      <ul class="links">
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        {site.telefon && <li><a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a></li>}
+        {aktiv('anfrage') && allgemein.fuss?.linkAnfrage?.trim() && <li><a href={`${u('/')}#anfrage`}>{allgemein.fuss.linkAnfrage}</a></li>}
+      </ul>
+      <ul class="links">
+        <li><a href={u('/impressum')}>Impressum</a></li>
+        <li><a href={u('/datenschutz')}>Datenschutz</a></li>
+      </ul>
+    </div>
+    <p class="copy">© {jahr} {site.name} · {site.inhaber}</p>
   </div>
-  <div class="wrap legal"><span>© {jahr} {site.name}, {site.inhaber}</span></div>
-  <p class="riese" aria-hidden="true" style={`--n:${Math.max(8, buchstaben.length)}`}>{buchstaben.map((c, i) => <span style={`--i:${i}`}>{c}</span>)}</p>
 </footer>
 
 <style>
-  .ftr { position: relative; overflow: clip; padding-top: clamp(64px, 8vw, 128px); }
-  .grid { display: grid; gap: 40px 32px; }
-  @media (min-width: 640px) { .grid { grid-template-columns: 2fr 1fr 1fr; } }
-  .claim { font-weight: 620; font-size: var(--fs-2); letter-spacing: -.03em; line-height: 1.12; max-width: 22ch; margin: 0; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  ul a { display: inline-block; padding: 5px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1.5px no-repeat; transition: background-size 420ms var(--ease-out); }
-  ul a:hover { background-size: 100% 1.5px; background-position: 0 100%; }
-  .legal { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: clamp(48px, 6vw, 96px); font-size: .95rem; color: var(--muted); }
-  .legal a { color: var(--on-band); }
-  .riese { margin: clamp(16px, 2vw, 32px) 0 -.17em; padding-inline: calc(var(--pad) - .06em); font-size: calc(196vw / var(--n)); font-weight: 680; font-stretch: 104%; letter-spacing: -.06em; line-height: 1; white-space: nowrap; color: #17392D; display: flex; overflow: clip; }
-  .riese span { display: block; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .ftr { view-timeline: --fuss block; }
-      :global(html:not(.paused)) .riese span { animation: fuss-auf linear both; animation-timeline: --fuss; animation-range: contain calc(20% + var(--i) * 3%) contain calc(70% + var(--i) * 3%); }
-    }
+  .ftr { padding: clamp(56px, 7vw, 96px) 0 32px; border-top: 1px solid var(--line); }
+  .wrap { container-type: inline-size; }
+  .big {
+    font-size: 22.4cqi; font-weight: 600; letter-spacing: -0.06em; line-height: 0.82;
+    margin: 0 0 clamp(40px, 6vw, 72px) -0.04em;
   }
-  @keyframes fuss-auf { from { transform: translateY(105%); } }
+  .row { display: grid; gap: 32px; padding-bottom: 48px; }
+  @media (min-width: 760px) { .row { grid-template-columns: 2fr 1fr 1fr; } }
+  .claim { font-size: var(--fs-lead); letter-spacing: -0.02em; color: var(--ink-2); line-height: 1.35; }
+  .links { list-style: none; display: grid; gap: 10px; align-content: start; }
+  .links a { text-decoration: none; font-weight: 500; }
+  .links a:hover { color: var(--green-ink); }
+  .copy { font-size: var(--fs-tiny); color: var(--ink-2); padding-top: 24px; border-top: 1px solid var(--line); }
 </style>

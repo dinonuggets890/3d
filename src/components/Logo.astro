@@ -1,27 +1,20 @@
 ---
-/** Signet und Name. Beim Laden und beim Überfahren baut sich das Signet Schicht für Schicht auf. */
-import { MARKE, MARKE_BOX as B } from '../lib/marke';
+/** Logo (Zirbelnuss aus Druckbahnen) mit Wortmarke, in Textfarbe. */
+import { Z, logoPath } from '../lib/zirbel';
 import { site } from '../config/site';
-interface Props { height?: number; wordmark?: boolean; class?: string; mono?: boolean }
-const { height = 40, wordmark = true, class: cls = '', mono = false } = Astro.props;
+interface Props { size?: number; wordmark?: boolean; class?: string }
+const { size = 28, wordmark = true, class: cls } = Astro.props;
+const w = (Z.w / Z.h) * size;
 ---
-<span class:list={['logo', cls]} style={`--hoehe:${height}px`}>
-  <svg viewBox={`${B.x} ${B.y} ${B.w} ${B.h}`} width={((B.w / B.h) * height).toFixed(1)} height={height} aria-hidden="true" focusable="false" class="signet">
-    {MARKE.map((m, i) => <path d={m.d} style={`--i:${i}`} class:list={{ teil: m.teil }} fill={m.teil && !mono ? 'var(--marke-teil, #FF5A1F)' : 'currentColor'} />)}
+<span class:list={['logo', cls]}>
+  <svg class="sig" viewBox={`0 0 ${Z.w} ${Z.h}`} width={w.toFixed(1)} height={size} aria-hidden="true" focusable="false">
+    <path d={logoPath()} />
   </svg>
   {wordmark && <span class="word">{site.name}</span>}
 </span>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: calc(var(--hoehe) * .28); line-height: 1; }
-  .signet { flex: none; overflow: visible; }
-  .word { font-weight: 640; letter-spacing: -.045em; font-size: calc(var(--hoehe) * .66); }
-  :global(html.motion:not(.paused)) path { animation: logo-schicht 760ms var(--ease-out) both; animation-delay: calc(80ms + var(--i) * 90ms); }
-  :global(html.motion:not(.paused)) .teil { animation: logo-teil 900ms var(--ease-out) both 420ms; }
-  :global(html.motion:not(.paused)) :global(a:hover) path { animation-name: logo-schicht-2; animation-delay: calc(var(--i) * 60ms); }
-  :global(html.motion:not(.paused)) :global(a:hover) .teil { animation-name: logo-teil-2; animation-delay: 160ms; }
-  @keyframes logo-schicht { from { transform: translateY(-34px); opacity: 0; } }
-  @keyframes logo-teil { from { transform: translate(60px, -12px); opacity: 0; } }
-  @keyframes logo-schicht-2 { from { transform: translateY(-16px); } }
-  @keyframes logo-teil-2 { from { transform: translate(38px, -8px); } }
+  .logo { display: inline-flex; align-items: center; gap: 0.5em; line-height: 1; }
+  .sig { flex: none; fill: currentColor; }
+  .word { font-weight: 600; font-size: 1.1875rem; letter-spacing: -0.035em; }
 </style>

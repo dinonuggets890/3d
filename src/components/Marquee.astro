@@ -1,21 +1,30 @@
 ---
-/** Laufband mit allen Materialien. Rein dekorativ. */
+/** Laufband mit allen Materialien unter dem Hero. Rein dekorativ. */
 import { alleVarianten } from '../data/materialien';
 import { material } from '../lib/inhalte';
 import { plain } from '../lib/text';
 const namen = alleVarianten.map((v) => v.name);
 ---
-<div class="mq" aria-hidden="true" data-ton="hell">
-  <div class="belt">
-    {[0, 1].map(() => <ul>{material.laufband?.trim() && <li class="cap">{plain(material.laufband)}</li>}{namen.map((n) => <li>{n}</li>)}</ul>)}
+<div class="mq loop" aria-hidden="true">
+  <div class="wrap row">
+    {material.laufband?.trim() && <p class="cap">{plain(material.laufband)}</p>}
+    <div class="track">
+      <div class="belt">
+        {[0, 1].map(() => <ul>{namen.map((n) => <li>{n}</li>)}</ul>)}
+      </div>
+    </div>
   </div>
 </div>
 
 <style>
-  .mq { overflow: hidden; padding-block: clamp(20px, 2.6vw, 44px); border-block: 1px solid var(--hair); }
-  .belt { display: flex; width: max-content; animation: mq-lauf 48s linear infinite; }
-  ul { list-style: none; display: flex; margin: 0; padding: 0; }
-  li { padding-right: .7em; font-size: clamp(2.4rem, 6vw, 6rem); font-weight: 640; letter-spacing: -.055em; line-height: 1; white-space: nowrap; }
-  .cap { color: var(--red-text); }
-  @keyframes mq-lauf { to { transform: translateX(-50%); } }
+  .mq { padding-block: 8px 0; }
+  .row { display: flex; gap: 32px; align-items: center; border-block: 1px solid var(--line); padding-block: 22px; }
+  .cap { flex: none; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); display: inline-flex; gap: 0.45em; }
+  .cap::before { content: '/'; color: var(--green); font-weight: 600; }
+  .track { flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .belt { display: flex; width: max-content; animation: mq-run 40s linear infinite; }
+  ul { list-style: none; display: flex; }
+  li { padding-right: clamp(32px, 4vw, 56px); font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 600; letter-spacing: -0.03em; color: var(--ink-3); white-space: nowrap; }
+  @keyframes mq-run { to { transform: translateX(-50%); } }
+  @media (max-width: 600px) { .cap { display: none; } }
 </style>

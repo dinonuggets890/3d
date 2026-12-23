@@ -1,12 +1,12 @@
 {
   "name": "Zirbelwerk",
   "short_name": "Zirbelwerk",
-  "description": "Maßgeschneiderte Teile aus dem 3D-Drucker, vermessen und konstruiert in Augsburg. Auch Ersatzteile, Kleinserien, Prototypen. Jetzt anfragen.",
+  "description": "3D-Druck, 3D-Scan und Konstruktion in Augsburg: Ersatzteile, Kleinserien und Prototypen.",
   "lang": "de",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#ECEFEB",
-  "theme_color": "#ECEFEB",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.png",
