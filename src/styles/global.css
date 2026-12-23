@@ -13,7 +13,9 @@
   --line-2: rgb(0 0 0 / 0.16);
   --green: #24583b; /* CI-Farbe, 8,3:1 auf Weiß */
   --green-2: #3b7a56; /* zweiter Ton in Grafiken */
-  --green-ink: #24583b;
+  --green-line: #24583b; /* Linien und kleine Zeichen */
+  --green-ink: #24583b; /* kleine Schrift */
+  --green-seite: #1b412c; /* Schattenseite in Körpern */
   --green-soft: rgb(36 88 59 / 0.14);
   --on-green: #ffffff;
   --gold: #d9a93a;
@@ -56,11 +58,11 @@
     --ink-3: #6e6e73;
     --line: rgb(255 255 255 / 0.12);
     --line-2: rgb(255 255 255 / 0.2);
-    --green: #63b687; /* CI-Farbe aufgehellt: das Original hätte auf Schwarz nur 2,5:1 */
-    --green-2: #4a9a6e;
-    --green-ink: #82c9a2;
-    --green-soft: rgb(99 182 135 / 0.16);
-    --on-green: #0b2015;
+    /* Flächen bleiben genau in der CI-Farbe. Auf Schwarz hat sie nur 2,5:1, deshalb sind Linien und Schrift heller */
+    --green-line: #4f9f73;
+    --green-ink: #4f9f73;
+    --green-seite: #3b7a56;
+    --green-soft: rgb(79 159 115 / 0.18);
     --gold: #e2b64c;
     --gold-2: #c79a33;
     --warn: #ff7a66;
@@ -104,7 +106,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; }
 ::selection { background: var(--green-soft); }
-:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--green-line); outline-offset: 3px; border-radius: 6px; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
@@ -156,7 +158,7 @@ main > .section:last-child { padding-bottom: clamp(64px, 8vw, 104px); }
 
 .link {
   position: relative; display: inline-flex; align-items: center; gap: 0.4em; font-weight: 600; text-decoration: none;
-  padding-bottom: 3px; background: linear-gradient(var(--green), var(--green)) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 3px; background: linear-gradient(var(--green-line), var(--green-line)) 0 100% / 100% 2px no-repeat;
   transition: background-size 280ms var(--ease-out);
 }
 .link:hover { background-size: 0 2px; background-position: 100% 100%; }

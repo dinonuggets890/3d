@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111113; --bg-2: #1c1c1f; --bg-3: #2a2a2e; --ink: #f5f5f7; --ink-2: #a1a1a6; --ink-3: #6e6e73;
-    --line: #2e2e33; --green: #63b687; --green-ink: #82c9a2; --green-soft: #16291f; --warn: #ff7a66; --gold: #e2b14a;
+    --line: #2e2e33; --green: #4f9f73; --green-ink: #4f9f73; --green-soft: #16291f; --warn: #ff7a66; --gold: #e2b14a;
   }
 }
 * { box-sizing: border-box; }

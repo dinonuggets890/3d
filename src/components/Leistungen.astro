@@ -617,7 +617,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   @keyframes ez-flow { to { stroke-dashoffset: -9; } }
   .bed { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
   .ez-b { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.4; }
-  .ez-b.wall { stroke: var(--green); }
+  .ez-b.wall { stroke: var(--green-line); }
   .ez-b.fill { stroke: var(--green-2); }
   .loop .ez-b { animation: ez-draw 3.6s 1.9s linear both; }
   .ok circle { fill: var(--green); }
@@ -632,7 +632,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   .schenkel { fill: var(--ink); }
   .anzeige { fill: var(--bg); }
   .wert { font-size: 17px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
-  .kontakt { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; }
+  .kontakt { fill: none; stroke: var(--green-line); stroke-width: 4; stroke-linecap: round; }
   /* Erst Messschieber (akt1), dann Scan (akt2). Grundzustand ist das fertige Netz. */
   .akt1 { opacity: 0; animation: sc-weg 260ms 2.6s ease-out both; }
   @keyframes sc-weg { from { opacity: 1; } to { opacity: 0; } }
@@ -640,12 +640,12 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   .spalte { animation: sc-auf 200ms var(--s) ease-out both; }
   @keyframes sc-auf { from { opacity: 0; } to { opacity: 1; } }
   .hebel { opacity: 0; animation: sc-weg 400ms 5.7s ease-out both; }
-  .tri { fill: var(--green-soft); stroke: var(--green); stroke-width: 1; stroke-linejoin: round; }
-  .pt { fill: none; stroke: var(--green); stroke-width: 3.6; stroke-linecap: round; }
+  .tri { fill: var(--green-soft); stroke: var(--green-line); stroke-width: 1; stroke-linejoin: round; }
+  .pt { fill: none; stroke: var(--green-line); stroke-width: 3.6; stroke-linecap: round; }
   .scanner { opacity: 0; animation: sc-fahrt 2.1s 3.5s linear both, sc-weg 300ms 5.7s ease-out both; }
   @keyframes sc-fahrt { from { transform: translateX(38px); } to { transform: translateX(284px); } }
-  .strahl { fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; }
-  .licht { fill: var(--green); opacity: 0.14; }
+  .strahl { fill: none; stroke: var(--green-line); stroke-width: 2; stroke-linecap: round; }
+  .licht { fill: var(--green-line); opacity: 0.14; }
   .kopf { fill: var(--ink); }
   .linse { fill: var(--bg-2); }
   .schieber { animation: sc-zu 5s var(--ease-io) both; }
@@ -664,7 +664,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   @keyframes ko-koerper { 0%, 32% { opacity: 0; } 44%, 100% { opacity: 1; } }
   .innen { fill: none; stroke: var(--on-green); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.7; animation: ko-innen 6s linear both; }
   @keyframes ko-innen { 0%, 38% { opacity: 0; } 46%, 100% { opacity: 0.7; } }
-  .kontur { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; animation: ko-kontur 6s var(--ease-io) both; }
+  .kontur { fill: none; stroke: var(--green-line); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; animation: ko-kontur 6s var(--ease-io) both; }
   @keyframes ko-kontur { 0%, 12% { stroke-dashoffset: 1; opacity: 1; } 38%, 100% { stroke-dashoffset: 0; opacity: 1; } }
   .ma path { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-linejoin: round; }
   .ma text { fill: var(--ink); font-weight: 600; }
@@ -699,24 +699,24 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   .ver { transform-origin: 160px 104px; }
   .platte { fill: var(--bg); stroke: var(--line-2); stroke-width: 1.5; }
   .ts { fill: none; stroke: var(--ink-3); stroke-width: 3; stroke-linecap: round; opacity: 0.5; }
-  .ts.an { stroke: var(--green); opacity: 1; animation: pr-an 160ms var(--s) ease-out both; }
+  .ts.an { stroke: var(--green-line); opacity: 1; animation: pr-an 160ms var(--s) ease-out both; }
   @keyframes pr-an { from { stroke: var(--ink-3); opacity: 0.5; } }
   .nabe { fill: var(--green-2); }
   .sketch { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 6; }
   .test { fill: var(--bg-3); stroke: var(--ink-2); stroke-width: 2; }
   .final { fill: var(--green); }
-  .mark { fill: var(--bg-2); }
+  .mark { fill: var(--on-green); }
 
   /* Druckraum */
   .floor { fill: var(--green-soft); opacity: 0.6; }
   .edges path, .back path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; animation: vol-draw 900ms var(--s) var(--ease-io) both; }
   .back path { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 0.02 0.03; animation: none; }
   @keyframes vol-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  .layer path { fill: var(--green-soft); stroke: var(--green); stroke-width: 1.6; stroke-linejoin: round; }
+  .layer path { fill: var(--green-soft); stroke: var(--green-line); stroke-width: 1.6; stroke-linejoin: round; }
   .schicht { animation: sc-auf 120ms var(--s) ease-out both; }
   .fo { fill: color-mix(in srgb, var(--green) 72%, white); }
   .fr { fill: var(--green); }
-  .fl { fill: color-mix(in srgb, var(--green) 74%, black); }
+  .fl { fill: var(--green-seite); }
   .rot { fill: var(--warn); }
   .rot.fo { fill: color-mix(in srgb, var(--warn) 74%, white); }
   .keil .fo { fill: var(--ink); }

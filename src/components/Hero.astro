@@ -122,7 +122,7 @@ const ruhig = start.animation === false;
   .bahn, .fertig { fill: var(--green); }
   .fertig { animation: h-da 1s linear both; }
   .nz { fill: var(--ink); opacity: 0; }
-  .fil { fill: var(--green); }
+  .fil { fill: var(--green-line); }
 
   /* Lineal: Der Zapfen steht auf einer Skala, die zu den Rändern ausläuft */
   .lineal {
@@ -145,7 +145,7 @@ const ruhig = start.animation === false;
   /* Lücke und Maßlinien gibt es nur während der Animation, der Grundzustand ist das fertige Logo */
   .luecke { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: 0; animation: h-luecke 1s linear both; }
   .mass { opacity: 0; animation: h-mass 1s linear both; }
-  .mass path { fill: none; stroke: var(--green); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .mass path { fill: none; stroke: var(--green-line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .hilf.h { transform-origin: 380px 0; animation: h-breit 500ms 350ms var(--ease-out) both; }
   .hilf.v { transform-origin: 0 580px; animation: h-hoch 500ms 430ms var(--ease-out) both; }
   .pfeil { animation: h-da 250ms 760ms ease-out both; }

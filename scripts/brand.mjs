@@ -25,7 +25,7 @@ const { site } = await import(pathToFileURL(path.join(root, 'src/config/site.ts'
 const INK = '#1d1d1f';
 const PAPER = '#f5f5f7';
 const GREEN = '#24583b'; // CI-Farbe
-const GREEN_D = '#63b687'; // CI-Farbe aufgehellt, auf Dunkel
+const GREEN_D = GREEN; // auch auf Dunkel
 const d = logoPath();
 
 // 1. Vektordateien
@@ -53,10 +53,10 @@ const png = async (size, { bg = 'transparent', fill = INK, gruen = GREEN, scale 
   return page.screenshot({ omitBackground: bg === 'transparent' });
 };
 writeFileSync(pub('logo/zirbelwerk-signet.png'), await png(600, { bg: '#ffffff', scale: 0.8 }));
-writeFileSync(pub('apple-touch-icon.png'), await png(180, { bg: INK, fill: '#ffffff', gruen: GREEN_D, scale: 0.62 }));
-writeFileSync(pub('icon-192.png'), await png(192, { bg: INK, fill: '#ffffff', gruen: GREEN_D, scale: 0.62 }));
-writeFileSync(pub('icon-512.png'), await png(512, { bg: INK, fill: '#ffffff', gruen: GREEN_D, scale: 0.62 }));
-writeFileSync(pub('icon-maskable-512.png'), await png(512, { bg: INK, fill: '#ffffff', gruen: GREEN_D, scale: 0.5 }));
+writeFileSync(pub('apple-touch-icon.png'), await png(180, { bg: '#ffffff', scale: 0.62 }));
+writeFileSync(pub('icon-192.png'), await png(192, { bg: '#ffffff', scale: 0.62 }));
+writeFileSync(pub('icon-512.png'), await png(512, { bg: '#ffffff', scale: 0.62 }));
+writeFileSync(pub('icon-maskable-512.png'), await png(512, { bg: '#ffffff', scale: 0.5 }));
 
 // favicon.ico mit 16, 32 und 48 px (PNG-Einträge)
 const sizes = [16, 32, 48];

@@ -47,7 +47,7 @@ import { plain, line } from '../lib/text';
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border-left: 1.5px solid var(--ink-3);
     background: repeating-linear-gradient(180deg, transparent 0 9px, var(--ink-3) 9px 10px);
   }
-  li:not(.spur)::before { content: ''; position: absolute; left: -40px; top: 11px; width: 18px; height: 2px; background: var(--green); }
+  li:not(.spur)::before { content: ''; position: absolute; left: -40px; top: 11px; width: 18px; height: 2px; background: var(--green-line); }
 
   /* Breit: Lineal liegt oben, jeder Schritt beginnt an einem langen Strich */
   @media (min-width: 900px) {
@@ -60,10 +60,10 @@ import { plain, line } from '../lib/text';
 
   /* Grüne Bahn und Düse */
   .spur { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; pointer-events: none; }
-  .bahn { position: absolute; inset: 0; background: var(--green); transform-origin: 0 0; }
+  .bahn { position: absolute; inset: 0; background: var(--green-line); transform-origin: 0 0; }
   .kopf { position: absolute; inset: 0; transform: translateY(100%); }
   .kopf svg { display: none; fill: var(--ink); }
-  .kopf::before { content: ''; position: absolute; left: -4px; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); }
+  .kopf::before { content: ''; position: absolute; left: -4px; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--green-line); }
   @media (min-width: 900px) {
     .spur { right: 0; bottom: auto; width: auto; height: 3px; }
     .kopf { transform: translateX(100%); }
