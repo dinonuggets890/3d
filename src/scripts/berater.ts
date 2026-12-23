@@ -1,33 +1,54 @@
 /**
- * Materialberater: fünf Antworten, eine Empfehlung mit Begründung.
- * Erst wird ausgeschlossen, was nicht passt (mit Grund), dann unter dem Rest
- * das einfachste und günstigste Material gewählt, gewichtet nach der Priorität.
- * Passt nichts, wird das Material vorgeschlagen, das am nächsten dran ist.
+ * Materialberater: sechs Antworten, dazu ein Urteil für jedes Material.
+ * Harte Befunde schließen aus, weiche sind Abstriche, mit denen man leben oder die man lösen kann
+ * (etwa Lack gegen UV). Unter den passenden gewinnt das einfachste und günstigste,
+ * gewichtet nach der Priorität. Passt nichts, steht vorn, was am nächsten dran ist.
  */
-import { alleVarianten, familien } from '../data/materialien';
+import { alleVarianten } from '../data/materialien';
 
-type V = (typeof alleVarianten)[number];
+export type V = (typeof alleVarianten)[number];
 export interface Antworten {
   ort: 'innen' | 'aussen';
-  waerme: 'normal' | 'warm' | 'heiss';
+  /** Einsatztemperatur in °C */
+  waerme: number;
   last: 'kaum' | 'normal' | 'stark';
-  art: 'starr' | 'flexibel';
+  kontakt: 'trocken' | 'wasser' | 'chemie';
+  art: 'starr' | 'elastisch' | 'weich';
   prio: 'ausgewogen' | 'preis' | 'genau' | 'optik';
 }
-const TEMP = { normal: 0, warm: 80, heiss: 120 } as const;
+export interface Befund {
+  /** Was im Prüfstand passiert */
+  was: 'hitze' | 'sonne' | 'last' | 'stoss' | 'biegt' | 'starr' | 'haerte' | 'feuchte' | 'chemie';
+  hart: boolean;
+  text: string;
+  kurz: string;
+}
+export type Klasse = 'passt' | 'abstriche' | 'raus';
+export interface Urteil { v: V; klasse: Klasse; befunde: Befund[]; warum: string[] }
 
-/** Alle Gründe, warum ein Material nicht passt. Leer heißt: passt. */
-export function gruende(v: V, a: Antworten): string[] {
+/** Alles, was gegen ein Material spricht. Leer heißt: passt. */
+export function befunde(v: V, a: Antworten): Befund[] {
   const w = v.werte;
-  const g: string[] = [];
-  if (a.art === 'flexibel' && w.flex < 4) g.push('ist starr, nicht gummiartig');
-  if (a.art === 'starr' && w.flex >= 4) g.push('gibt unter Last nach');
-  if (a.ort === 'aussen' && w.wetter < 4) g.push('ist nicht dauerhaft UV- und wetterfest');
-  const t = TEMP[a.waerme];
-  if (t && v.temp < t) g.push(`wird schon ab ca. ${v.temp} °C weich`);
-  if (a.art === 'starr' && a.last === 'stark' && w.steif < 4) g.push('ist für hohe Last nicht steif genug');
-  if (a.art === 'starr' && a.last !== 'kaum' && w.zaeh < 3) g.push('bricht bei Stößen eher');
-  return g;
+  const b: Befund[] = [];
+  const add = (was: Befund['was'], hart: boolean, kurz: string, text: string) => b.push({ was, hart, kurz, text });
+  const starr = a.art === 'starr';
+  if (!starr && w.flex < 4) add('starr', true, 'zu starr', 'ist starr und federt nicht');
+  if (starr && w.flex >= 4) add('biegt', true, 'zu weich', 'gibt unter Last nach');
+  if (v.temp < a.waerme) add('hitze', true, `bis ${v.temp} °C`, `wird schon ab etwa ${v.temp} °C weich`);
+  else if (v.temp < a.waerme + 10) add('hitze', false, 'knapp', `hat bei ${a.waerme} °C kaum noch Reserve`);
+  if (a.ort === 'aussen' && w.wetter <= 2) add('sonne', true, 'UV', 'versprödet auf Dauer in der Sonne');
+  else if (a.ort === 'aussen' && w.wetter === 3) add('sonne', false, 'UV-Schutz', 'braucht draußen einen UV-Schutz, etwa Lack');
+  if (a.kontakt === 'chemie' && v.chemie <= 2) add('chemie', true, 'Chemie', 'verträgt Öl und Lösemittel schlecht');
+  else if (a.kontakt === 'chemie' && v.chemie === 3) add('chemie', false, 'Stoff prüfen', 'hält nicht jedem Stoff stand, das prüfe ich vorher');
+  if (a.kontakt === 'wasser' && v.feuchte <= 2) add('feuchte', false, 'nimmt Wasser auf', 'nimmt Feuchtigkeit auf und wird dadurch etwas weicher');
+  if (starr && a.last === 'stark') {
+    if (w.steif <= 2) add('last', true, 'Last', 'ist für hohe Last nicht steif genug');
+    else if (w.steif === 3) add('last', false, 'dicker', 'muss für hohe Last dicker ausgelegt werden');
+  }
+  if (starr && a.last !== 'kaum' && w.zaeh <= 2) add('stoss', a.last === 'stark' && w.steif < 5, 'Stöße', 'bricht bei Stößen eher');
+  if (a.art === 'weich' && w.flex === 4) add('haerte', false, 'fester', 'federt, ist aber fester als gewünscht');
+  if (a.art === 'elastisch' && w.flex === 5) add('haerte', false, 'weicher', 'ist weicher als gewünscht');
+  return b.sort((x, y) => Number(y.hart) - Number(x.hart));
 }
 
 function punkte(v: V, a: Antworten) {
@@ -41,47 +62,35 @@ function punkte(v: V, a: Antworten) {
   if (a.last === 'normal') s += w.zaeh * 0.4;
   if (a.last === 'kaum') s += w.mass * 0.3;
   if (a.ort === 'aussen') s += w.wetter * 0.3;
-  if (a.art === 'flexibel') s += w.flex;
-  return s + w.mass * 0.05;
+  if (a.kontakt === 'chemie') s += v.chemie * 0.8;
+  if (a.kontakt === 'wasser') s += v.feuchte * 0.3;
+  // Mehr Wärmereserve als nötig kostet nur: Hochleistung erst, wenn sie gebraucht wird
+  return s + w.mass * 0.05 - Math.max(0, v.temp - a.waerme) / 40;
 }
 
 function warum(v: V, a: Antworten) {
   const w = v.werte;
   const r: string[] = [];
-  if (a.art === 'flexibel') r.push('flexibel und gummiartig, dämpft und dichtet');
+  if (a.art === 'weich' && w.flex >= 5) r.push('weich und dehnbar, dämpft und dichtet');
+  if (a.art === 'elastisch' && w.flex === 4) r.push('federt und behält dabei seine Form');
+  if (a.waerme >= 60 && v.temp >= a.waerme) r.push(`formstabil bis etwa ${v.temp} °C`);
   if (a.ort === 'aussen' && w.wetter >= 4) r.push('UV- und wetterbeständig');
-  if (a.waerme !== 'normal' && v.temp >= TEMP[a.waerme]) r.push(`formstabil bis ca. ${v.temp} °C`);
-  if (a.art === 'starr' && a.last === 'stark') r.push(w.steif >= 5 ? 'sehr steif und fest, auch unter Dauerlast' : 'steif und fest genug für hohe Last');
-  if (a.art === 'starr' && a.last === 'normal') r.push(w.zaeh >= 4 ? 'zäh, bricht nicht so schnell' : 'zäh genug für den Alltag');
+  if (a.kontakt === 'chemie' && v.chemie >= 4) r.push(v.chemie >= 5 ? 'sehr beständig gegen Öl und Chemikalien' : 'beständig gegen Öl und Fett');
+  if (a.kontakt === 'wasser' && v.feuchte >= 4) r.push('nimmt kaum Feuchtigkeit auf');
+  if (a.art === 'starr' && a.last === 'stark' && w.steif >= 4) r.push(w.steif >= 5 ? 'sehr steif, auch unter hoher Last' : 'steif genug für hohe Last');
+  if (a.art === 'starr' && a.last === 'normal' && w.zaeh >= 3) r.push(w.zaeh >= 4 ? 'zäh, bricht nicht so schnell' : 'zäh genug für den Alltag');
   if ((a.prio === 'genau' || a.last === 'kaum') && w.mass >= 4) r.push(w.mass >= 5 ? 'sehr maßhaltig, saubere Kanten' : 'maßhaltig');
   if (a.prio === 'optik' && v.optik >= 3) r.push('matte, hochwertige Oberfläche');
   if (v.preis === 1) r.push('günstig im Druck');
-  else if (a.prio === 'preis') r.push('das günstigste Material, das alles erfüllt');
-  return [...new Set(r)].slice(0, 3);
+  return r.slice(0, 3);
 }
 
-export function empfehlen(a: Antworten) {
-  // Starr oder flexibel ist nicht verhandelbar, deshalb zählt dieser Grund dreifach
-  const gewicht = (g: string[]) => g.reduce((n, x) => n + (/gummiartig|nachgeben|gibt unter/.test(x) ? 3 : 1), 0);
-  const bewertet = alleVarianten
-    .map((v) => ({ v, g: gruende(v, a), s: punkte(v, a) }))
-    .sort((x, y) => gewicht(x.g) - gewicht(y.g) || y.s - x.s);
-  const passend = bewertet.filter((x) => x.g.length === 0);
-  const top = bewertet[0];
-  const exakt = top.g.length === 0;
-  const auch = passend.slice(1, 3).map((x) => x.v);
-  // Raus: je Familie das Grundmaterial, wenn es nicht passt, mit dem ersten Grund
-  const raus = familien
-    .map((f) => bewertet.find((x) => x.v.id === f.varianten[0].id)!)
-    .filter((x) => x.g.length > 0 && x.v.id !== top.v.id)
-    .slice(0, 3)
-    .map((x) => ({ name: x.v.name, grund: x.g[0] }));
-  return {
-    v: top.v,
-    exakt,
-    warum: exakt ? warum(top.v, a) : [],
-    vorbehalt: exakt ? '' : `${top.v.name} kommt am nächsten, ${top.g[0]}.`,
-    auch,
-    raus,
-  };
+/** Alle Materialien, das beste zuerst. */
+export function urteilen(a: Antworten): Urteil[] {
+  // Starr oder flexibel ist nicht verhandelbar, deshalb zählt das dreifach
+  const schwere = (b: Befund[]) => b.reduce((n, x) => n + (x.hart ? (x.was === 'biegt' || x.was === 'starr' ? 30 : 10) : 1), 0);
+  return alleVarianten
+    .map((v) => ({ v, b: befunde(v, a), s: punkte(v, a) }))
+    .sort((x, y) => schwere(x.b) - schwere(y.b) || y.s - x.s)
+    .map(({ v, b }) => ({ v, befunde: b, warum: warum(v, a), klasse: b.some((x) => x.hart) ? 'raus' : b.length ? 'abstriche' : 'passt' }));
 }

@@ -22,6 +22,10 @@ export interface Variante {
   aufwand: 1 | 2 | 3;
   /** Optik: 3 = matt und hochwertig, Schichten kaum sichtbar */
   optik: 1 | 2 | 3;
+  /** Beständigkeit gegen Öl und Chemikalien, 1 bis 5, nur für den Berater */
+  chemie: number;
+  /** Unempfindlich gegen Feuchtigkeit, 1 bis 5, nur für den Berater */
+  feuchte: number;
   gutFuer: string[];
   beachten: string;
   farbe: string;
@@ -66,6 +70,8 @@ export const familien: Familie[] = (inhalt.familien as unknown as Familie[])
         preis: stufe(v.preis, 3) as Variante['preis'],
         aufwand: stufe(v.aufwand, 3) as Variante['aufwand'],
         optik: stufe(v.optik, 3) as Variante['optik'],
+        chemie: stufe(v.chemie ?? 3, 5),
+        feuchte: stufe(v.feuchte ?? 3, 5),
         gutFuer: (v.gutFuer ?? []).filter((x) => x.trim()),
         farbe: /^#[0-9a-f]{3,8}$/i.test(v.farbe ?? '') ? v.farbe : '#8a8f98',
       })),

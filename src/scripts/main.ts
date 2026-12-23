@@ -3,7 +3,8 @@
  * Kopfzeile, Hero-Animation wiederholen, Datenblatt, Materialberater, Formular.
  * Alles ist optional: ohne JavaScript bleiben Inhalte, Datenblatt, FAQ und Formular nutzbar.
  */
-import { empfehlen, type Antworten } from './berater';
+import { adapter, adapterBei } from '../lib/adapter';
+import { berater } from './pruefstand';
 import { alleVarianten } from '../data/materialien';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -58,12 +59,25 @@ const spule = (anims: Animation[], von: number, dann: () => void) => {
 /* Leistungs-Grafiken: warten am Anfang, laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem
    fertigen Bild stehen (data-rest, Sekunden). Mit der Maus darauf spulen sie zurück (data-weich: blenden aus und ein) und laufen noch einmal. */
 if (!still) {
+  // Grafiken, deren Form sich mit den Maßen ändert, werden je Bild neu gezeichnet
+  const zeichne: Record<string, (card: HTMLElement, sek: number) => void> = {
+    rohr: (card, sek) => {
+      const { d, t } = adapter(adapterBei(sek));
+      $$('[data-p]', card).forEach((p) => p.setAttribute('d', d[p.dataset.p as keyof typeof d]));
+      $$('[data-t]', card).forEach((x) => { const n = t[x.dataset.t as keyof typeof t]; if (x.textContent !== n) x.textContent = n; });
+    },
+  };
   const laeuft = new WeakSet<HTMLElement>();
   const start = (card: HTMLElement) => {
     if (laeuft.has(card)) return;
     laeuft.add(card);
     const rest = Number(card.dataset.rest) * 1000;
     const anims = cssAblauf(card);
+    const male = zeichne[card.dataset.zeichne ?? ''];
+    if (male) {
+      const bild = () => { male(card, Number(anims[0]?.currentTime ?? 0) / 1000); if (laeuft.has(card)) requestAnimationFrame(bild); };
+      requestAnimationFrame(bild);
+    }
     const los = () => {
       anims.forEach((a) => { a.currentTime = 0; a.play(); });
       setTimeout(() => {
@@ -90,6 +104,7 @@ if (!still) {
   );
   $$('.loop[data-rest]').forEach((card) => {
     cssAblauf(card).forEach((a) => { a.pause(); a.currentTime = 0; });
+    zeichne[card.dataset.zeichne ?? '']?.(card, 0);
     once.observe(card);
     // Kurz warten, damit beim Scrollen unter dem Mauszeiger nicht jede Kachel zurückspult
     let gleich = 0;
@@ -99,7 +114,11 @@ if (!still) {
   // Gedruckt wird immer das fertige Bild
   addEventListener('beforeprint', () => {
     $$('.warte').forEach((el) => el.classList.remove('warte'));
-    $$('.loop[data-rest]').forEach((card) => { if (!laeuft.has(card)) cssAblauf(card).forEach((a) => { a.currentTime = Number(card.dataset.rest) * 1000; }); });
+    $$('.loop[data-rest]').forEach((card) => { 
+      if (laeuft.has(card)) return;
+      cssAblauf(card).forEach((a) => { a.currentTime = Number(card.dataset.rest) * 1000; });
+      zeichne[card.dataset.zeichne ?? '']?.(card, Number(card.dataset.rest));
+    });
   });
 }
 
@@ -187,55 +206,7 @@ if (sheet) {
 
 /* Materialberater */
 const ber = $('[data-berater]');
-const LABEL: Record<string, string> = { innen: 'drinnen', aussen: 'draußen', warm: 'warm', heiss: 'heiß', kaum: 'kaum Last', stark: 'starke Last', flexibel: 'flexibel', preis: 'günstig', genau: 'passgenau', optik: 'Optik' };
-let berText = '';
-if (ber) {
-  const form = $<HTMLFormElement>('form', ber)!;
-  const name = $('[data-b-name]', ber)!;
-  const pick = name.parentElement!;
-  const res = $('.res', ber)!;
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  let current = '';
-  const update = () => {
-    const a = Object.fromEntries(new FormData(form)) as unknown as Antworten;
-    const r = empfehlen(a);
-    current = r.v.id;
-    if (name.textContent !== r.v.name) {
-      name.textContent = r.v.name;
-      pick.classList.remove('swap'); void pick.offsetWidth; pick.classList.add('swap');
-    }
-    res.style.setProperty('--c', r.v.farbe);
-    $('[data-b-kick]', ber)!.textContent = r.exakt ? 'Empfehlung' : 'Am nächsten dran';
-    $('[data-b-why]', ber)!.innerHTML = r.warum.map((w) => `<li>${esc(w[0].toUpperCase() + w.slice(1))}</li>`).join('');
-    const vb = $('[data-b-vb]', ber)!;
-    vb.hidden = r.exakt;
-    vb.textContent = r.exakt ? '' : `${r.vorbehalt} Das klären wir am besten direkt.`;
-    const also = $('[data-b-also]', ber)!;
-    also.hidden = !r.auch.length;
-    const alt = (v: { id: string; name: string }) => (sheet ? `<button type="button" data-v="${v.id}">${esc(v.name)}</button>` : `<b>${esc(v.name)}</b>`);
-    also.innerHTML = r.auch.length ? `Auch möglich: ${r.auch.map(alt).join(' oder ')}` : '';
-    const out = $('[data-b-out]', ber)!;
-    $('[data-b-outwrap]', ber)!.hidden = !r.raus.length;
-    out.innerHTML = r.raus.map((x) => `<li><span><b>${esc(x.name)}</b> ${esc(x.grund)}</span></li>`).join('');
-    const tags = Object.values(a).map((x) => LABEL[x]).filter(Boolean);
-    berText = `${r.v.name}${tags.length ? ` (${tags.join(', ')})` : ''}`;
-  };
-  form.addEventListener('change', update);
-  update();
-  $('[data-b-show]', ber)?.addEventListener('click', () => showVariant?.(current));
-  $('[data-b-also]', ber)!.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-v]');
-    if (b) showVariant?.(b.dataset.v!);
-  });
-  $('[data-b-ask]', ber)?.addEventListener('click', () => {
-    const f = $('[data-form]');
-    if (!f) return;
-    $<HTMLInputElement>('[data-mat-in]', f)!.value = berText;
-    $('[data-mat-name]', f)!.textContent = berText;
-    $('[data-mat]', f)!.hidden = false;
-    setTimeout(() => $<HTMLTextAreaElement>('textarea', f)?.focus({ preventScroll: true }), 600);
-  });
-}
+if (ber) berater(ber, showVariant);
 
 /* Formular */
 const form = $<HTMLFormElement>('[data-form]');

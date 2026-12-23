@@ -33,11 +33,17 @@
       "aktiv": true,
       "titel": "Prototypen",
       "text": "Ideen schnell zum Anfassen. Testen, anpassen, neu drucken, bis es passt."
+    },
+    {
+      "id": "guss",
+      "aktiv": true,
+      "titel": "Formenbau und Guss",
+      "text": "Es muss nicht immer Kunststoff sein: Ich konstruiere und drucke die Gussform. Damit entstehen Teile aus Silikon, Beton oder Harz."
     }
   ],
   "druckraum": {
     "aktiv": true,
     "label": "Druckraum",
-    "text": "So groß darf ein Teil in einem Stück sein. Was größer ist, teile ich auf und verbinde es danach sauber."
+    "text": "So groß darf ein Teil in einem Stück sein. Was größer ist, teile ich auf und verbinde es, zum Beispiel mit einem Keil."
   }
 }

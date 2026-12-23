@@ -2,13 +2,13 @@
   "eyebrow": "",
   "titel": "Materialien im Vergleich",
   "rest": "",
-  "text": "Sechs Grundmaterialien, manche davon auch mit Fasern. **CF** steht für Kohlefaser, **GF** für Glasfaser: Sie machen ein Material steifer und maßhaltiger.",
+  "text": "Sieben Grundmaterialien, vom einfachen PLA bis zu PPS für große Hitze. **CF** steht für Kohlefaser, **GF** für Glasfaser: Sie machen ein Material steifer und maßhaltiger. Bei TPU steht die Zahl für die Härte.",
   "standard": "PETG",
   "fussnote": "Richtwerte im Vergleich untereinander. Je nach Hersteller und Sorte weichen sie ab.",
   "laufband": "Gedruckt in",
   "berater": {
     "titel": "Welches Material passt?",
-    "rest": "Fünf Fragen, eine Empfehlung.",
+    "rest": "Stellen Sie ein, was das Teil aushalten muss, und sehen Sie zu, welches Material übrig bleibt.",
     "hinweis": "Eine erste Orientierung. Welches Material es am Ende wird, klären wir nach Ihrer Anfrage gemeinsam.",
     "fragen": [
       {
@@ -21,11 +21,11 @@
       },
       {
         "frage": "Wie warm wird es?",
-        "hinweis": "Warm: etwa im Auto im Sommer. Heiß: nahe Motor oder Heizung.",
+        "hinweis": "",
         "antworten": [
-          "Normal",
-          "Warm, bis 80 °C",
-          "Heiß, über 100 °C"
+          "Raumtemperatur",
+          "Auto im Sommer",
+          "Nahe am Motor"
         ]
       },
       {
@@ -38,11 +38,21 @@
         ]
       },
       {
+        "frage": "Womit kommt es in Kontakt?",
+        "hinweis": "",
+        "antworten": [
+          "Bleibt trocken",
+          "Wasser",
+          "Öl oder Chemie"
+        ]
+      },
+      {
         "frage": "Starr oder flexibel?",
         "hinweis": "",
         "antworten": [
           "Starr",
-          "Flexibel wie Gummi"
+          "Elastisch",
+          "Weich wie Gummi"
         ]
       },
       {
@@ -85,7 +95,9 @@
             "Passproben"
           ],
           "beachten": "Wird schon bei mäßiger Wärme weich, etwa im Auto im Sommer.",
-          "farbe": "#43a35e"
+          "farbe": "#43a35e",
+          "chemie": 2,
+          "feuchte": 3
         }
       ]
     },
@@ -114,7 +126,9 @@
             "Kontakt mit Wasser"
           ],
           "beachten": "Für Dauereinsatz in praller Sonne nicht die erste Wahl.",
-          "farbe": "#3a86c8"
+          "farbe": "#3a86c8",
+          "chemie": 3,
+          "feuchte": 5
         },
         {
           "name": "PETG-CF",
@@ -138,7 +152,9 @@
             "Sichtteile"
           ],
           "beachten": "Etwas spröder als reines PETG.",
-          "farbe": "#2f3236"
+          "farbe": "#2f3236",
+          "chemie": 3,
+          "feuchte": 5
         }
       ]
     },
@@ -167,7 +183,9 @@
             "Auto-Innenraum"
           ],
           "beachten": "Vergilbt und versprödet auf Dauer in der Sonne.",
-          "farbe": "#9aa0a6"
+          "farbe": "#9aa0a6",
+          "chemie": 2,
+          "feuchte": 5
         },
         {
           "name": "ABS-CF",
@@ -191,7 +209,9 @@
             "Halter im Innenraum"
           ],
           "beachten": "Weniger schlagzäh als reines ABS.",
-          "farbe": "#2f3236"
+          "farbe": "#2f3236",
+          "chemie": 2,
+          "feuchte": 5
         }
       ]
     },
@@ -220,7 +240,9 @@
             "Abdeckungen im Freien"
           ],
           "beachten": "Etwas teurer als ABS.",
-          "farbe": "#d8d2c4"
+          "farbe": "#d8d2c4",
+          "chemie": 2,
+          "feuchte": 5
         },
         {
           "name": "ASA-CF",
@@ -244,12 +266,14 @@
             "Sichtteile draußen"
           ],
           "beachten": "Weniger schlagzäh als reines ASA.",
-          "farbe": "#2f3236"
+          "farbe": "#2f3236",
+          "chemie": 2,
+          "feuchte": 5
         }
       ]
     },
     {
-      "name": "PA6",
+      "name": "PA",
       "varianten": [
         {
           "name": "PA6-CF",
@@ -273,7 +297,9 @@
             "Hoch belastete Vorrichtungen"
           ],
           "beachten": "Aufwendig im Druck, daher teurer.",
-          "farbe": "#3b3e42"
+          "farbe": "#3b3e42",
+          "chemie": 4,
+          "feuchte": 2
         },
         {
           "name": "PA6-GF",
@@ -297,7 +323,92 @@
             "Robuste Gehäuse"
           ],
           "beachten": "Etwas weniger steif als PA6-CF.",
-          "farbe": "#cfd3d6"
+          "farbe": "#cfd3d6",
+          "chemie": 4,
+          "feuchte": 2
+        },
+        {
+          "name": "PAHT-CF",
+          "lang": "Hochtemperatur-Polyamid mit Kohlefaser",
+          "kurz": "Wie PA6-CF, aber für mehr Wärme und weniger anfällig für Feuchtigkeit.",
+          "werte": {
+            "steif": 4,
+            "zaeh": 4,
+            "waerme": 5,
+            "wetter": 3,
+            "flex": 1,
+            "mass": 5
+          },
+          "temp": 180,
+          "preis": 3,
+          "aufwand": 3,
+          "optik": 3,
+          "gutFuer": [
+            "Halter nahe am Motor",
+            "Teile in feuchter Umgebung",
+            "Vorrichtungen und Mechanik"
+          ],
+          "beachten": "Draußen auf Dauer mit UV-Schutz.",
+          "farbe": "#34383d",
+          "chemie": 4,
+          "feuchte": 4
+        },
+        {
+          "name": "PPA-CF",
+          "lang": "Polyphthalamid mit Kohlefaser",
+          "kurz": "Sehr steif und fest, auch wenn es heiß und feucht wird.",
+          "werte": {
+            "steif": 5,
+            "zaeh": 3,
+            "waerme": 5,
+            "wetter": 3,
+            "flex": 1,
+            "mass": 5
+          },
+          "temp": 200,
+          "preis": 3,
+          "aufwand": 3,
+          "optik": 3,
+          "gutFuer": [
+            "Ersatz für einfache Metallteile",
+            "Hohe Last bei Hitze",
+            "Kontakt mit Öl und Kraftstoff"
+          ],
+          "beachten": "Aufwendig im Druck und eher spröde bei Stößen.",
+          "farbe": "#2b2f35",
+          "chemie": 5,
+          "feuchte": 4
+        }
+      ]
+    },
+    {
+      "name": "PPS",
+      "varianten": [
+        {
+          "name": "PPS-CF",
+          "lang": "Polyphenylensulfid mit Kohlefaser",
+          "kurz": "Für die härtesten Fälle: große Hitze und Chemikalien.",
+          "werte": {
+            "steif": 5,
+            "zaeh": 2,
+            "waerme": 5,
+            "wetter": 3,
+            "flex": 1,
+            "mass": 5
+          },
+          "temp": 240,
+          "preis": 3,
+          "aufwand": 3,
+          "optik": 3,
+          "gutFuer": [
+            "Dauerhaft hohe Temperaturen",
+            "Kontakt mit Chemikalien",
+            "Teile an Motor und Heizung"
+          ],
+          "beachten": "Bricht bei Stößen eher als Polyamid.",
+          "farbe": "#25282c",
+          "chemie": 5,
+          "feuchte": 5
         }
       ]
     },
@@ -305,9 +416,35 @@
       "name": "TPU",
       "varianten": [
         {
-          "name": "TPU",
-          "lang": "Thermoplastisches Polyurethan",
-          "kurz": "Gummiartig und flexibel: dämpft, dichtet, greift.",
+          "name": "TPU 90A",
+          "lang": "Thermoplastisches Polyurethan, Härte 90 Shore A",
+          "kurz": "Elastisch und zäh, federt zurück und behält seine Form.",
+          "werte": {
+            "steif": 2,
+            "zaeh": 5,
+            "waerme": 2,
+            "wetter": 4,
+            "flex": 4,
+            "mass": 3
+          },
+          "temp": 60,
+          "preis": 2,
+          "aufwand": 2,
+          "optik": 1,
+          "gutFuer": [
+            "Puffer und Füße",
+            "Schutzkappen und Griffe",
+            "Kantenschutz"
+          ],
+          "beachten": "Gibt unter Last nach, nicht für tragende Teile.",
+          "farbe": "#e0663a",
+          "chemie": 4,
+          "feuchte": 4
+        },
+        {
+          "name": "TPU 85A",
+          "lang": "Thermoplastisches Polyurethan, Härte 85 Shore A",
+          "kurz": "Spürbar weicher als 90A: dämpft, dichtet, greift.",
           "werte": {
             "steif": 1,
             "zaeh": 5,
@@ -318,15 +455,17 @@
           },
           "temp": 60,
           "preis": 2,
-          "aufwand": 2,
+          "aufwand": 3,
           "optik": 1,
           "gutFuer": [
-            "Puffer, Füße, Dichtungen",
-            "Schutzkappen und Griffe",
-            "Kantenschutz"
+            "Dichtungen",
+            "Rutschfeste Auflagen",
+            "Dämpfer"
           ],
-          "beachten": "Gibt unter Last nach, nicht für tragende Teile.",
-          "farbe": "#e0663a"
+          "beachten": "Sehr weich, feine Details werden weniger scharf.",
+          "farbe": "#ee8a5f",
+          "chemie": 4,
+          "feuchte": 4
         }
       ]
     }

@@ -46,6 +46,8 @@ const variante = [
     ],
   },
   { type: 'number', key: 'temp', label: 'Formstabil bis (°C)', min: 0, max: 400, step: 5 },
+  { type: 'scale', key: 'chemie', label: 'Beständig gegen Öl und Chemie', min: 1, max: 5, hint: 'Nur für den Berater.' },
+  { type: 'scale', key: 'feuchte', label: 'Unempfindlich gegen Feuchtigkeit', min: 1, max: 5, hint: 'Nur für den Berater.' },
   { type: 'scale', key: 'preis', label: 'Preisklasse', min: 1, max: 3, labels: ['günstig', 'mittel', 'höher'] },
   { type: 'scale', key: 'aufwand', label: 'Aufwand im Druck', min: 1, max: 3, labels: ['einfach', 'mittel', 'aufwendig'], hint: 'Fließt in die Empfehlung des Beraters ein.' },
   { type: 'scale', key: 'optik', label: 'Optik', min: 1, max: 3, labels: ['normal', 'gut', 'matt, hochwertig'], hint: 'Zählt im Berater bei „Optik“.' },
@@ -56,7 +58,7 @@ const variante = [
 const NEUE_VARIANTE = {
   name: 'Neu', lang: '', kurz: '', farbe: '#8a8f98',
   werte: { steif: 3, zaeh: 3, waerme: 3, wetter: 3, flex: 2, mass: 3 },
-  temp: 70, preis: 2, aufwand: 2, optik: 2, gutFuer: [], beachten: '',
+  temp: 70, chemie: 3, feuchte: 3, preis: 2, aufwand: 2, optik: 2, gutFuer: [], beachten: '',
 };
 
 export const SEITEN = [
@@ -195,7 +197,7 @@ export const SEITEN = [
           { type: 'text', key: 'name', label: 'Name des Materials', hint: 'z. B. PETG. Steht als Reiter im Datenblatt.' },
           {
             type: 'list', key: 'varianten', label: 'Varianten', sortable: true,
-            hint: 'Die erste Variante ist das Grundmaterial. Weitere, z. B. mit Kohlefaser (CF) oder Glasfaser (GF), erscheinen als Umschalter.',
+            hint: 'Die erste Variante ist das Grundmaterial. Weitere, z. B. mit Kohlefaser (CF), Glasfaser (GF) oder anderer Härte, erscheinen als Umschalter.',
             itemTitle: (v) => v.name || 'Neue Variante',
             neu: () => structuredClone(NEUE_VARIANTE),
             item: variante,
@@ -206,7 +208,7 @@ export const SEITEN = [
   },
   {
     id: 'berater', titel: 'Materialberater', datei: 'material', pfad: 'berater', ziel: '#berater', bereich: 'berater',
-    text: 'Fünf Fragen, eine Empfehlung. Die Logik bleibt gleich, die Texte lassen sich anpassen. Die Empfehlung rechnet mit den Werten aus „Material“.',
+    text: 'Sechs Fragen, ein Prüfstand und alle Materialien im Vergleich. Die Logik bleibt gleich, die Texte lassen sich anpassen. Gerechnet wird mit den Werten aus „Material“. Bei der Wärme sind die drei Antworten Marken am Regler (20, 80 und 130 °C).',
     felder: [
       { type: 'text', key: 'titel', label: 'Titel' },
       { type: 'text', key: 'rest', label: 'Titel, grauer Teil' },

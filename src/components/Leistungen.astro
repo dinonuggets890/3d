@@ -8,6 +8,8 @@ import Title from './Title.astro';
 import { site } from '../config/site';
 import { leistungen as inhalt } from '../lib/inhalte';
 import { plain, line } from '../lib/text';
+import { adapter, adapterEnde, adapterDauer } from '../lib/adapter';
+import { ablaufCss, koerper, schacht, iso as isoP, WEICH, AUS, type P2 } from '../lib/grafik';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -92,7 +94,10 @@ for (const l of lines) {
 const TOT = Math.ceil(sAt);
 const DB = TOT + 400; // Strichlänge-Basis, größer als jede Strecke
 const DC = 2 * TOT + 400; // Lücke, größer als Strecke plus Bahnlänge
-const ezCss = `@keyframes ez-draw { 0%, 3% { stroke-dashoffset: ${DB} } 53%, 100% { stroke-dashoffset: ${DB - TOT} } } .ez-b { stroke-dashoffset: ${DB - TOT} }`;
+const ezCss = `@keyframes ez-draw { from { stroke-dashoffset: ${DB} } to { stroke-dashoffset: ${DB - TOT} } } .ez-b { stroke-dashoffset: ${DB - TOT} }`
+  + ablaufCss('ez-riss', 1.2, [[0.55, 'stroke-dashoffset:1;opacity:0'], [0.58, 'stroke-dashoffset:1;opacity:.85'], [1.05, 'stroke-dashoffset:0;opacity:.85']])
+  + ablaufCss('ez-knick', 1.8, [[0.3, `transform:none${WEICH}`], [1.05, `transform:translate(-1px,-1px) rotate(-1.6deg)${AUS}`], [1.25, 'transform:translate(-6px,-11px) rotate(-8.5deg);animation-timing-function:ease-in-out'], [1.55, 'transform:translate(-5px,-9px) rotate(-6deg)']])
+  + ablaufCss('ez-kraft', 1.8, [[0, `opacity:0;transform:translateX(14px)${AUS}`], [0.3, `opacity:1;transform:none${WEICH}`], [1.05, `opacity:1;transform:translateX(-5px)${AUS}`], [1.25, 'opacity:1;transform:translateX(-14px)'], [1.6, 'opacity:0;transform:translateX(-14px)']]);
 const OUTLINE = 'M0 150H200V108H56V45H104V75H136V18H0Z';
 const CRACK = 'M-6 88L10 81L20 91L31 82L42 90L62 84';
 
@@ -196,11 +201,23 @@ const polar = (r: (a: number) => number, cx = 160, cy = 104, n = 180) => {
   return d + 'Z';
 };
 const hole = (r: number, cx = 160, cy = 104) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const PR = 7.4;
+const teilstriche = Array.from({ length: 19 }, (_, i) => {
+  const w = -135 + i * 15, a = ((w - 90) * Math.PI) / 180;
+  const p = (r: number) => `${r1(160 + r * Math.cos(a))} ${r1(98 + r * Math.sin(a))}`;
+  return { d: `M${p(45)}L${p(53)}`, an: w <= 75, s: r1(5.9 + ((w + 135) / 210) * 1.1) };
+});
+const prCss = [
+  ...[0, 1.7].map((t, i) => ablaufCss(`pr-${i + 1}`, PR, [[t, `opacity:0;transform:scale(.92)${AUS}`], [t + 0.35, 'opacity:1;transform:none'], [t + 1.5, 'opacity:1;transform:none'], [t + 1.75, 'opacity:0;transform:scale(1.04)']])),
+  ablaufCss('pr-3', PR, [[3.4, `opacity:0;transform:translateY(0) scale(.92)${AUS}`], [3.75, 'opacity:1;transform:translateY(0) scale(1)'], [4.7, `opacity:1;transform:translateY(0) scale(1)${WEICH}`], [5.4, `opacity:1;transform:translateY(-6px) scale(.58) rotate(-135deg)`], [5.8, `opacity:1;transform:translateY(-6px) scale(.58) rotate(-135deg)${WEICH}`], [7.1, 'opacity:1;transform:translateY(-6px) scale(.58) rotate(75deg)']]),
+  ablaufCss('pr-t3', PR, [[3.4, 'opacity:0'], [3.7, 'opacity:1'], [4.7, 'opacity:1'], [4.9, 'opacity:0']]),
+  ablaufCss('pr-platte', PR, [[4.8, `opacity:0;transform:scale(1.06)${AUS}`], [5.3, 'opacity:1;transform:none']]),
+].join('');
 const V2 = polar((a) => 50 + 5 * Math.cos(6 * a)) + hole(16);
 const V3 = polar((a) => 54 + 2.6 * Math.cos(16 * a)) + hole(13);
 
 /* ---------- Druckraum: isometrischer Würfel ---------- */
-const S = 118;
+const S = 118; // Kantenlänge im Bild
 const iso = (x: number, y: number, z: number) => [r1(200 + (x - y) * 0.866), r1(246 - (x + y) * 0.5 - z)] as const;
 const P = {
   a: iso(0, 0, 0), b: iso(S, 0, 0), c: iso(S, S, 0), d: iso(0, S, 0),
@@ -211,9 +228,57 @@ const front = [ln(P.a, P.b), ln(P.a, P.d), ln(P.a, P.A), ln(P.b, P.B), ln(P.d, P
 const back = [ln(P.c, P.b), ln(P.c, P.d), ln(P.c, P.C)];
 const floor = `M${P.a.join(' ')}L${P.b.join(' ')}L${P.c.join(' ')}L${P.d.join(' ')}Z`;
 const v = site.druckvolumen;
+/* Erst ein Halter, der hineinpasst. Dann eine Schiene, die zu lang ist: geteilt, gedruckt und mit einem Keil verbunden. */
+const VT = 10;
+const rechteck = (x0: number, y0: number, x1: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const HO = 5; // Schichthöhe im Bild
+const halter = Array.from({ length: 14 }, (_, i) => ({
+  f: koerper(i < 3 ? rechteck(22, 28, 98, 90) : rechteck(83, 28, 98, 90), i * HO, (i + 1) * HO),
+  s: r1(1.1 + i * 0.11),
+}));
+const LS = 190, BS = 34, HS = 22, MS = LS / 2; // Schiene: Länge, Breite, Höhe, Teilung
+const schiene = koerper(rechteck(0, 0, LS, BS), 0, HS);
+const ueber = koerper(rechteck(S - 8, 0, LS, BS), 0, HS).filter((f) => f.k !== 'fl');
+const teilA = koerper([[0, 0], [MS, 0], [MS, 13], [MS - 17, 7], [MS - 17, 27], [MS, 21], [MS, BS], [0, BS]], 0, HS);
+const teilB = koerper([[MS, 0], [LS, 0], [LS, BS], [MS, BS], [MS, 21], [MS + 17, 27], [MS + 17, 7], [MS, 13]], 0, HS);
+const keilPlan: P2[] = [[MS - 17, 7], [MS, 13], [MS + 17, 7], [MS + 17, 27], [MS, 21], [MS - 17, 27]];
+const keil = koerper(keilPlan, 0, HS);
+const keilWeg = schacht(keilPlan, HS, HS + 90);
+const an = (x: number, y: number) => { const [a, b] = isoP(x, y, 0); return `transform:translate(${r1(200 + a)}px,${r1(246 + b)}px)`; };
+const ZIEL = 'transform:translate(368px,222px)';
+const blende = (n: string, ab: number, bis?: number) =>
+  ablaufCss(n, VT, [[ab, 'opacity:0'], [ab + 0.3, 'opacity:1'], ...(bis ? ([[bis, 'opacity:1'], [bis + 0.25, 'opacity:0']] as [number, string][]) : [])]);
+const volCss = [
+  ablaufCss('vo-halter', VT, [[0, 'opacity:1'], [3.5, 'opacity:1'], [3.8, 'opacity:0'], [9.2, 'opacity:0'], [9.6, 'opacity:1']]),
+  ablaufCss('vo-ebene', VT, [[0.9, 'opacity:0;transform:none'], [1.1, 'opacity:1;transform:none'], [2.65, `opacity:1;transform:translateY(-${14 * HO}px)`], [2.9, `opacity:0;transform:translateY(-${14 * HO}px)`]]),
+  ablaufCss('vo-ganz', VT, [[3.9, `opacity:0;transform:translateX(16px)${AUS}`], [4.4, 'opacity:1;transform:none'], [5.7, 'opacity:1;transform:none'], [5.72, 'opacity:0;transform:none']]),
+  blende('vo-rot', 4.5, 5.35),
+  ablaufCss('vo-a', VT, [[5.7, `opacity:0;${an(8, 42)}`], [5.72, `opacity:1;${an(8, 42)}${WEICH}`], [6.5, `opacity:1;${an(14, 12)}`], [7.4, `opacity:1;${an(14, 12)}${WEICH}`], [8.2, `opacity:1;${ZIEL}`]]),
+  ablaufCss('vo-b', VT, [[5.7, `opacity:0;${an(8, 42)}`], [5.72, `opacity:1;${an(8, 42)}${WEICH}`], [6.5, `opacity:1;${an(14 - MS, 70)}`], [7.4, `opacity:1;${an(14 - MS, 70)}${WEICH}`], [8.2, `opacity:1;${ZIEL}`]]),
+  ablaufCss('vo-keil', VT, [[8.3, `opacity:0;transform:translateY(-74px)${AUS}`], [8.55, `opacity:1;transform:translateY(-60px)${WEICH}`], [9.1, 'opacity:1;transform:none']]),
+  blende('vo-t1', 2.6, 3.5), blende('vo-t2', 4.3, 5.4), blende('vo-t3', 5.9, 7.2), blende('vo-t4', 8.7),
+].join('');
+
+/* ---------- Formenbau: Form zu, gießen, öffnen, Teil heraus. Dreimal dieselbe Form, drei Materialien ---------- */
+const HOHL = 'M145 62V86.4C126 88 112 100 112 116C112 134 134 138 136 152C137 164 122 170 122 190H178C178 170 163 164 164 152C166 138 188 134 188 116C188 100 174 88 155 86.4V62Z';
+const KNAUF = 'M150 86C128 86 112 98 112 116C112 134 134 138 136 152C137 164 122 170 122 190H178C178 170 163 164 164 152C166 138 188 134 188 116C188 98 172 86 150 86Z';
+const GT = 8.2;
+const guss = [{ id: 'silikon', name: 'Silikon', x: 306 }, { id: 'beton', name: 'Beton', x: 401 }, { id: 'harz', name: 'Harz', x: 496 }].map((g, k) => ({ ...g, k, t: k * 2.7 }));
+const koernung = [[128, 108], [141, 97], [160, 104], [176, 112], [150, 118], [168, 124], [134, 122], [148, 138], [156, 158], [144, 170], [165, 176], [132, 182], [151, 184]];
+const haelfte = (n: string, w: number) => ablaufCss(n, GT, guss.flatMap(({ t }): [number, string][] => [[t + 1.2, `transform:none${WEICH}`], [t + 1.6, `transform:translateX(${w}px)`], [t + 2, `transform:translateX(${w}px)${WEICH}`], [t + 2.5, 'transform:none']]));
+const gussCss = [
+  haelfte('gu-l', -42), haelfte('gu-r', 42),
+  ...guss.flatMap(({ k, t, x }) => [
+    ablaufCss(`gu-f${k}`, GT, [[t + 0.25, 'opacity:1;transform:translateY(130px)'], [t + 1.1, 'opacity:1;transform:none'], [t + 1.2, 'opacity:1;transform:none'], [t + 1.21, 'opacity:0;transform:none']]),
+    ablaufCss(`gu-s${k}`, GT, [[t + 0.1, `opacity:1;transform:scaleY(0)`], [t + 0.25, 'opacity:1;transform:none'], [t + 1.05, 'opacity:1;transform:none'], [t + 1.15, 'opacity:0;transform:none']]),
+    ablaufCss(`gu-p${k}`, GT, [[t + 1.17, 'opacity:0;transform:none'], [t + 1.18, 'opacity:1;transform:none'], [t + 1.5, `opacity:1;transform:none;animation-timing-function:cubic-bezier(.5,0,.75,.5)`], [t + 1.85, `opacity:1;transform:translate(${(x - 150) / 2}px,-26px);animation-timing-function:cubic-bezier(.25,.5,.5,1)`], [t + 2.25, `opacity:1;transform:translateX(${x - 150}px)`]]),
+    ablaufCss(`gu-t${k}`, GT, [[t + 2.05, 'opacity:0'], [t + 2.3, 'opacity:1']]),
+  ]),
+].join('');
+const AD = adapter(adapterEnde);
 
 // Kacheln: feste Reihenfolge, jede mit eigener Grafik. Aus dem Editor kommen Titel, Text und an/aus.
-const REIHE = ['konstruktion', 'scan', 'ersatzteile', 'kleinserien', 'prototypen'] as const;
+const REIHE = ['konstruktion', 'scan', 'ersatzteile', 'kleinserien', 'prototypen', 'guss'] as const;
 type Id = (typeof REIHE)[number] | 'vol';
 const da = inhalt.kacheln.filter((k) => (REIHE as readonly string[]).includes(k.id));
 const L = Object.fromEntries(
@@ -226,7 +291,7 @@ const raum = inhalt.druckraum && inhalt.druckraum.aktiv !== false ? inhalt.druck
 const kacheln: Id[] = [...REIHE.filter((id) => L[id]), ...(raum ? (['vol'] as const) : [])];
 
 // Raster ohne Lücken: Wunschbreite je Kachel (2 Spalten, 3 Spalten), die letzte Kachel einer Reihe füllt den Rest
-const WUNSCH: Partial<Record<Id, [number, number]>> = { konstruktion: [2, 2], ersatzteile: [2, 2], vol: [2, 2] };
+const WUNSCH: Partial<Record<Id, [number, number]>> = { konstruktion: [2, 2], ersatzteile: [2, 2], guss: [2, 2], vol: [2, 2] };
 const packen = (cap: number, idx: 0 | 1) => {
   const out: number[] = [];
   let frei = cap;
@@ -260,7 +325,7 @@ const platz: Partial<Record<Id, string>> = {};
   });
 }
 // Jede Grafik läuft einmal und bleibt dann an diesem Punkt stehen (Sekunden ab Start, main.ts)
-const REST: Record<Id, number> = { ersatzteile: 5, scan: 6.6, konstruktion: 3.8, kleinserien: 2.6, prototypen: 5, vol: 5.4 };
+const REST: Record<Id, number> = { ersatzteile: 6, scan: 6.6, konstruktion: adapterDauer, kleinserien: 2.6, prototypen: PR, guss: GT, vol: VT };
 const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id === 'vol' && 'vol'];
 ---
 <section class="section" id="leistungen" aria-labelledby="l-h">
@@ -274,24 +339,24 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     <div class="bento">
       <!-- Maßanfertigung: ein Adapter für zwei Rohre, die nicht zusammenpassen -->
       {L.konstruktion && (
-      <article data-rein class:list={cls('konstruktion')} style={platz.konstruktion} data-rest={REST.konstruktion} aria-labelledby="s-konstruktion">
+      <article data-rein class:list={cls('konstruktion')} style={platz.konstruktion} data-rest={REST.konstruktion} data-zeichne="rohr" aria-labelledby="s-konstruktion">
         <div class="txt">
           <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
           <p set:html={L.konstruktion.text} />
         </div>
         <div class="art breit">
-          <svg viewBox="0 0 560 250" role="img" aria-label="Zwei Rohre mit verschiedenen Durchmessern, dazwischen entsteht ein Adapter, der auf beide passt">
-            <g class="rohr links"><path d="M20 65H196V185H20" /><path class="achse" d="M4 125H214" /></g>
-            <g class="rohr rechts"><path d="M540 95H364V155H540" /><path class="achse" d="M556 125H346" /></g>
+          <svg viewBox="0 0 560 250" role="img" aria-label="Zwei Rohre mit verschiedenen Durchmessern, dazwischen ein Adapter. Ändern sich Durchmesser oder Länge, ändert sich der Adapter mit">
+            <g class="rohr links"><path data-p="rohrL" d={AD.d.rohrL} /><path class="achse" d="M4 125H214" /></g>
+            <g class="rohr rechts"><path data-p="rohrR" d={AD.d.rohrR} /><path class="achse" d="M556 125H346" /></g>
             <g class="adapter">
-              <path class="koerper" d="M146 53H222L338 83H414V167H338L222 197H146Z" />
-              <path class="innen" d="M146 65H196V185H146M414 95H364V155H414" />
-              <path class="kontur" pathLength="1" d="M146 53H222L338 83H414V167H338L222 197H146Z" />
+              <path class="koerper" data-p="koerper" d={AD.d.koerper} />
+              <path class="innen" data-p="innen" d={AD.d.innen} />
+              <path class="kontur" data-p="koerper" pathLength="1" d={AD.d.koerper} />
             </g>
             <g class="ma">
-              <g style="--s:0s"><path d="M50 67v116M50 67l-4 8h8zM50 183l-4-8h8z" /><text x="60" y="118">Ø 40</text></g>
-              <g style="--s:.12s"><path d="M448 97v56M448 97l-4 8h8zM448 153l-4-8h8z" /><text x="458" y="118">Ø 20</text></g>
-              <g style="--s:.24s"><path d="M146 205v27M414 175v57M150 224h260M148 224l8-4v8zM412 224l-8-4v8z" /><text x="280" y="216" text-anchor="middle">90</text></g>
+              <g style="--s:0s"><path data-p="massL" d={AD.d.massL} /><text x="60" y="118" data-t="l">{AD.t.l}</text></g>
+              <g style="--s:.12s"><path data-p="massR" d={AD.d.massR} /><text x="458" y="118" data-t="r">{AD.t.r}</text></g>
+              <g style="--s:.24s"><path data-p="massU" d={AD.d.massU} /><text x="280" y="220" text-anchor="middle" data-t="lang">{AD.t.lang}</text></g>
             </g>
           </svg>
         </div>
@@ -344,7 +409,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
           <p set:html={L.ersatzteile.text} />
         </div>
         <div class="art">
-          <svg viewBox="0 0 560 210" role="img" aria-label="Ein gebrochener Halter und daneben sein Nachbau, liegend gedruckt: erst die Außenwand, dann das Infill">
+          <svg viewBox="0 0 560 210" role="img" aria-label="Ein Halter bekommt unter Druck einen Riss und bricht. Daneben wird sein Nachbau gedruckt: erst die Außenwand, dann das Infill">
             <defs>
               <clipPath id="ez-up"><path d="M-20 -20H230V86L62 84L42 90L31 82L20 91L10 81L-6 88L-20 88Z" /></clipPath>
               <clipPath id="ez-lo"><path d="M-20 88L-6 88L10 81L20 91L31 82L42 90L62 84L230 86V170H-20Z" /></clipPath>
@@ -354,10 +419,9 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
                 <path d={OUTLINE} />
                 {HOLES.map(([hx, hy]) => <circle cx={hx} cy={hy} r={HR} class="hole" />)}
               </g>
-              <g clip-path="url(#ez-up)" class="broken">
-                <path d={OUTLINE} />
-              </g>
-              <path d={CRACK} class="crack" />
+              <g class="ez-knick"><g clip-path="url(#ez-up)"><path d={OUTLINE} /></g></g>
+              <path d={CRACK} class="crack ez-riss" pathLength="1" />
+              <path d="M196 32H148M157 24L148 32L157 40" class="kraft ez-kraft" />
             </g>
             <path class="flow" d="M262 104H300" />
             <path class="flow-head" d="M296 98l6 6-6 6" />
@@ -398,10 +462,53 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
           <p set:html={L.prototypen.text} />
         </div>
         <div class="art">
-          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Drehknopf in drei Versionen, vom Entwurf zum fertigen Teil">
-            <g class="ver v1" style="--s:0s"><circle cx="160" cy="104" r="52" class="sketch" /><text x="160" y="192" text-anchor="middle">V1 · Entwurf</text></g>
-            <g class="ver v2" style="--s:2s"><path d={V2} fill-rule="evenodd" class="test" /><text x="160" y="192" text-anchor="middle">V2 · Test</text></g>
-            <g class="ver v3" style="--s:4s"><path d={V3} fill-rule="evenodd" class="final" /><rect x="157" y="56" width="6" height="16" rx="3" class="mark" /><text x="160" y="192" text-anchor="middle">V3 · Passt</text></g>
+          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Drehknopf in drei Versionen, vom Entwurf bis zum fertigen Teil, das eingebaut wird und sich dreht">
+            <g class="ver pr-1"><circle cx="160" cy="104" r="52" class="sketch" /><text x="160" y="198" text-anchor="middle">V1 · Entwurf</text></g>
+            <g class="ver pr-2"><path d={V2} fill-rule="evenodd" class="test" /><text x="160" y="198" text-anchor="middle">V2 · Test</text></g>
+            <g class="ver pr-platte">
+              <rect class="platte" x="76" y="22" width="168" height="150" rx="24" />
+              {teilstriche.map((t) => <path class:list={['ts', { an: t.an }]} d={t.d} style={`--s:${t.s}s`} />)}
+              <text x="160" y="198" text-anchor="middle">Eingebaut</text>
+            </g>
+            <g class="ver pr-3"><path d={V3} fill-rule="evenodd" class="final" /><circle class="nabe" cx="160" cy="104" r="13" /><rect x="156.5" y="54" width="7" height="24" rx="3.5" class="mark" /></g>
+            <text class="pr-t3" x="160" y="198" text-anchor="middle">V3 · Passt</text>
+          </svg>
+        </div>
+      </article>
+      )}
+
+      <!-- Formenbau und Guss -->
+      {L.guss && (
+      <article data-rein class:list={cls('guss')} style={platz.guss} data-rest={REST.guss} data-weich aria-labelledby="s-guss">
+        <div class="txt">
+          <h3 id="s-guss">{L.guss.titel}</h3>
+          <p set:html={L.guss.text} />
+        </div>
+        <div class="art breit guss">
+          <svg viewBox="50 0 496 250" role="img" aria-label="Eine zweiteilige Gussform wird dreimal gefüllt und geöffnet. Heraus kommt derselbe Knauf aus Silikon, Beton und Harz">
+            <defs>
+              <clipPath id="gu-hohl"><path d={HOHL} /></clipPath>
+              <clipPath id="gu-links"><rect x="80" y="60" width="70" height="152" /></clipPath>
+              <clipPath id="gu-rechts"><rect x="150" y="60" width="70" height="152" /></clipPath>
+            </defs>
+            <path class="bord" d="M258 190.75H544" />
+            <g clip-path="url(#gu-hohl)">{guss.map((g) => <rect class={`gu-f${g.k} m-${g.id}`} x="108" y="62" width="84" height="130" />)}</g>
+            {guss.map((g) => <rect class={`strahlg gu-s${g.k} m-${g.id}`} x="147" y="46" width="6" height="142" />)}
+            {(['l', 'r'] as const).map((h) => (
+              <g class={`gu-${h}`}><g clip-path={`url(#gu-${h === 'l' ? 'links' : 'rechts'})`}>
+                <path class="form" fill-rule="evenodd" d={`M90 62H210A6 6 0 0 1 216 68V200A6 6 0 0 1 210 206H90A6 6 0 0 1 84 200V68A6 6 0 0 1 90 62Z${HOHL}`} />
+                <path class="formlinie" d="M91 76H122M178 76H209M91 146H118M182 146H209M91 160H118M182 160H209" />
+              </g></g>
+            ))}
+            <path class="trichter" d="M130 14H170L156 38V50H144V38Z" />
+            {guss.map((g) => (
+              <g class={`gu-p${g.k}`}>
+                <path class={`knauf m-${g.id}`} d={KNAUF} />
+                {g.id === 'beton' && <path class="korn" d={koernung.map(([x, y]) => `M${x} ${y}h.01`).join('')} />}
+                {g.id === 'harz' && <path class="glanz" d="M124 112C126 102 134 96 144 95" />}
+              </g>
+            ))}
+            {guss.map((g) => <text class={`gu-t${g.k}`} x={g.x} y="226" text-anchor="middle">{g.name}</text>)}
           </svg>
         </div>
       </article>
@@ -409,7 +516,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Druckraum -->
       {raum && (
-      <article data-rein class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} aria-labelledby="s-vol">
+      <article data-rein class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} data-weich aria-labelledby="s-vol">
         <div class="txt">
           {/* Überschrift ist das Wort, die Zahl steht groß darunter */}
           <h3 id="s-vol" class="nr">{plain(raum?.label?.trim() || 'Druckraum')}</h3>
@@ -417,15 +524,30 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
           {raum?.text?.trim() && <p set:html={line(raum.text)} />}
         </div>
         <div class="art">
-          <svg viewBox="40 0 320 262" role="img" aria-label={`Würfel mit ${v.x} Millimetern Kantenlänge, in dem eine Druckschicht nach oben fährt`}>
+          <svg viewBox="16 0 524 292" role="img" aria-label={`Druckraum mit ${v.x} Millimetern Breite. Ein Halter passt hinein. Eine zu lange Schiene wird in zwei Teilen gedruckt und mit einem Keil verbunden`}>
+            <defs><clipPath id="vo-schacht">{keilWeg.map((d) => <path d={d} />)}</clipPath></defs>
             <path class="floor" d={floor} />
-            <g class="back">{back.map((d, i) => <path d={d} pathLength="1" style={`--s:${i * 0.08}s`} />)}</g>
-            <g class="layer"><path d={floor} /></g>
-            <g class="edges">{front.map((d, i) => <path d={d} pathLength="1" style={`--s:${0.2 + i * 0.07}s`} />)}</g>
+            <g class="back">{back.map((d) => <path d={d} pathLength="1" />)}</g>
+            <g class="vo-halter"><g transform="translate(200 246)">{halter.map((h) => <g class="schicht" style={`--s:${h.s}s`}>{h.f.map((f) => <path class={f.k} d={f.d} />)}</g>)}</g></g>
+            <g class="vo-ebene layer"><path d={floor} /></g>
+            <g class="vo-ganz"><g transform={`translate(${200 + isoP(8, 42, 0)[0]} ${246 + isoP(8, 42, 0)[1]})`}>
+              {schiene.map((f) => <path class={f.k} d={f.d} />)}
+              <g class="vo-rot">{ueber.map((f) => <path class={`rot ${f.k}`} d={f.d} />)}</g>
+            </g></g>
+            <g class="vo-b">{teilB.map((f) => <path class={f.k} d={f.d} />)}</g>
+            <g class="vo-a">{teilA.map((f) => <path class={f.k} d={f.d} />)}</g>
+            <g transform="translate(368 222)" clip-path="url(#vo-schacht)"><g class="vo-keil keil">{keil.map((f) => <path class={f.k} d={f.d} />)}</g></g>
+            <g class="edges">{front.map((d, i) => <path d={d} pathLength="1" style={`--s:${r1(0.1 + i * 0.07)}s`} />)}</g>
             <g class="lbl">
               <text x={P.b[0] - 30} y={P.b[1] + 48} text-anchor="start">{v.x} mm</text>
               <text x={P.d[0] + 30} y={P.d[1] + 48} text-anchor="end">{v.y} mm</text>
-              <text x={P.b[0] + 12} y={(P.b[1] + P.B[1]) / 2 + 4}>{v.z} mm</text>
+              <text x={P.d[0] - 10} y={(P.d[1] + P.D[1]) / 2 + 6} text-anchor="end">{v.z} mm</text>
+            </g>
+            <g class="bu">
+              <text class="vo-t1" x="200" y="284" text-anchor="middle">Passt in einem Stück</text>
+              <text class="vo-t2" x="200" y="284" text-anchor="middle">Zu lang für den Druckraum</text>
+              <text class="vo-t3" x="200" y="284" text-anchor="middle">In zwei Teilen gedruckt</text>
+              <text class="vo-t4" x="404" y="284" text-anchor="middle">Mit einem Keil verbunden</text>
             </g>
           </svg>
         </div>
@@ -433,7 +555,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
       )}
     </div>
   </div>
-  <style is:inline set:html={ezCss}></style>
+  <style is:inline set:html={ezCss + prCss + volCss + gussCss}></style>
 </section>
 
 <style>
@@ -471,7 +593,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   @media (max-width: 739px) {
     .art { padding: 4px 20px 22px; }
     .art svg { max-height: 176px; }
-    .vol .art svg { max-height: 220px; }
+    .vol .art svg { max-height: 260px; }
     .count { right: 20px; bottom: 18px; }
   }
   .stat { white-space: nowrap; font-size: clamp(1.75rem, 8.4vw, 3rem); letter-spacing: -0.055em; line-height: 0.95; font-weight: 600; }
@@ -483,28 +605,24 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   @media (max-width: 739px) { svg text { font-size: 16px; } }
 
   /* Ersatzteil */
-  .orig path:not(.crack) { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }
+  .orig path:not(.crack, .kraft) { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }
   .orig .hole { fill: var(--bg-2); stroke: var(--ink-3); stroke-width: 1.5; }
-  .broken { transform: translate(-5px, -9px) rotate(-6deg); transform-origin: 56px 86px; }
-  .crack { fill: none; stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+  .ez-knick { transform-origin: 28px 88px; }
+  .kraft { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .crack { fill: none; stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; }
   .flow, .flow-head { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .flow { stroke-dasharray: 3 6; animation: ez-flow 900ms linear infinite; }
+  .flow { stroke-dasharray: 3 6; animation: ez-flow 900ms linear infinite, sc-auf 300ms 1.6s ease-out both; }
+  .flow-head { animation: sc-auf 300ms 1.6s ease-out both; }
   @keyframes ez-flow { to { stroke-dashoffset: -9; } }
   .bed { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
   .ez-b { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.4; }
   .ez-b.wall { stroke: var(--green); }
   .ez-b.fill { stroke: var(--green-2); }
-  .loop .ez-b { animation: ez-draw 7.2s linear infinite both; }
-  .loop .ez-layer { animation: ez-fade 7.2s linear infinite both; }
-  @keyframes ez-fade { 0%, 85% { opacity: 1; } 91%, 100% { opacity: 0; } }
+  .loop .ez-b { animation: ez-draw 3.6s 1.9s linear both; }
   .ok circle { fill: var(--green); }
   .ok path { fill: none; stroke: var(--on-green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .ok { transform-box: fill-box; transform-origin: 50% 50%; animation: ez-ok 7.2s var(--ease) infinite both; }
-  @keyframes ez-ok {
-    0%, 54% { scale: 0.7; opacity: 0; }
-    60%, 83% { scale: 1; opacity: 1; }
-    89%, 100% { scale: 0.7; opacity: 0; }
-  }
+  .ok { transform-box: fill-box; transform-origin: 50% 50%; animation: ez-ok 400ms 5.5s var(--ease) both; }
+  @keyframes ez-ok { from { scale: 0.7; opacity: 0; } to { scale: 1; opacity: 1; } }
 
   /* Vermessung */
   .teil { fill: var(--bg-3); stroke: var(--ink-3); stroke-width: 1.5; }
@@ -577,13 +695,12 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   }
 
   /* Prototypen */
-  .ver { opacity: 0; transform-box: fill-box; transform-origin: 50% 40%; animation: pr-ver 6s var(--s) var(--ease) infinite both; }
-  .v3 { opacity: 1; }
-  @keyframes pr-ver {
-    0% { opacity: 0; transform: scale(0.92); }
-    6%, 30% { opacity: 1; transform: scale(1); }
-    34%, 100% { opacity: 0; transform: scale(1.04); }
-  }
+  .ver { transform-origin: 160px 104px; }
+  .platte { fill: var(--bg); stroke: var(--line-2); stroke-width: 1.5; }
+  .ts { fill: none; stroke: var(--ink-3); stroke-width: 3; stroke-linecap: round; opacity: 0.5; }
+  .ts.an { stroke: var(--green); opacity: 1; animation: pr-an 160ms var(--s) ease-out both; }
+  @keyframes pr-an { from { stroke: var(--ink-3); opacity: 0.5; } }
+  .nabe { fill: var(--green-2); }
   .sketch { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 6; }
   .test { fill: var(--bg-3); stroke: var(--ink-2); stroke-width: 2; }
   .final { fill: var(--green); }
@@ -591,20 +708,37 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
   /* Druckraum */
   .floor { fill: var(--green-soft); opacity: 0.6; }
-  .edges path, .back path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; animation: vol-draw 6.5s var(--s) var(--ease-io) infinite both; }
+  .edges path, .back path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; animation: vol-draw 900ms var(--s) var(--ease-io) both; }
   .back path { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 0.02 0.03; animation: none; }
-  @keyframes vol-draw {
-    0% { stroke-dashoffset: 1; opacity: 1; }
-    22%, 88% { stroke-dashoffset: 0; opacity: 1; }
-    96%, 100% { stroke-dashoffset: 0; opacity: 0; }
-  }
+  @keyframes vol-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .layer path { fill: var(--green-soft); stroke: var(--green); stroke-width: 1.6; stroke-linejoin: round; }
-  .layer { opacity: 0; animation: vol-layer 6.5s var(--ease-io) infinite both; }
-  @keyframes vol-layer {
-    0%, 26% { opacity: 0; transform: translateY(0); }
-    30% { opacity: 1; transform: translateY(0); }
-    74% { opacity: 1; transform: translateY(-118px); }
-    80%, 100% { opacity: 0; transform: translateY(-118px); }
-  }
+  .schicht { animation: sc-auf 120ms var(--s) ease-out both; }
+  .fo { fill: color-mix(in srgb, var(--green) 72%, white); }
+  .fr { fill: var(--green); }
+  .fl { fill: color-mix(in srgb, var(--green) 74%, black); }
+  .rot { fill: var(--warn); }
+  .rot.fo { fill: color-mix(in srgb, var(--warn) 74%, white); }
+  .keil .fo { fill: var(--ink); }
+  .keil .fr, .keil .fl { fill: color-mix(in srgb, var(--ink) 74%, var(--bg-2)); }
+  .bu text { fill: var(--ink); font-weight: 600; }
+  .vol svg text { font-size: 17px; }
+  @media (max-width: 739px) { .vol svg text { font-size: 22px; } }
+
+  /* Formenbau: grün ist, was gedruckt wird, also die Form */
+  .form { fill: var(--green); }
+  .formlinie { fill: none; stroke: var(--on-green); stroke-width: 1.5; opacity: 0.28; stroke-linecap: round; }
+  .trichter { fill: var(--ink); }
+  .bord { stroke: var(--line-2); stroke-width: 1.5; }
+  .strahlg { transform-origin: 0 46px; }
+  .m-silikon { fill: var(--silikon); }
+  .m-beton { fill: var(--beton); }
+  .m-harz { fill: var(--gold); }
+  .guss { --silikon: #ffffff; --beton: #a3a3a8; }
+  @media (prefers-color-scheme: dark) { .guss { --silikon: #d9dade; --beton: #7c7c82; } }
+  .knauf { stroke: rgb(0 0 0 / 0.28); stroke-width: 1.5; }
+  .knauf.m-harz { fill-opacity: 0.86; stroke: var(--gold-2); }
+  .korn { fill: none; stroke: rgb(0 0 0 / 0.38); stroke-width: 3; stroke-linecap: round; }
+  .glanz { fill: none; stroke: rgb(255 255 255 / 0.8); stroke-width: 3.5; stroke-linecap: round; }
+
   .lbl text { font-weight: 600; fill: var(--ink-2); }
 </style>

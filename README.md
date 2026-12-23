@@ -12,9 +12,9 @@ Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per For
 Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
 1. **Hero:** Im Logo fehlt eine Schuppe. Die Lücke wird vermessen, dann druckt die Düse das passende Teil hinein (ein Klick darauf spielt es noch einmal).
-2. **Leistungen:** Maßanfertigung, Vermessung, Ersatzteile, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen. Bei der Vermessung misst erst der Messschieber, dann erfasst ein 3D-Scan eine verwinkelte Form.
+2. **Leistungen:** Maßanfertigung, Vermessung, Ersatzteile, Kleinserien, Prototypen und Formenbau, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen. Bei der Vermessung misst erst der Messschieber, dann erfasst ein 3D-Scan eine verwinkelte Form.
 3. **Ablauf:** die vier Schritte von der Anfrage bis zur Passprobe, aufgereiht an einem Lineal. Beim Scrollen zieht die Düse eine grüne Bahn daran entlang.
-4. **Materialberater:** fünf Fragen, eine Empfehlung.
+4. **Materialberater:** sechs Fragen, ein Prüfstand, der auf jede Antwort reagiert, und alle Materialien sortiert nach „Passt“, „Mit Abstrichen“ und „Fällt raus“.
 5. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
 6. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.
 7. **Über mich, FAQ, Anfrage**, Footer.
@@ -99,7 +99,7 @@ Inhalte am besten im Editor. Ohne Editor gehen dieselben Änderungen direkt in d
 | Projekte, Bewertungen | Editor · `inhalte/projekte.json`, `inhalte/stimmen.json`, Fotos in `inhalte/bilder/` |
 | Impressum, Datenschutz, Umsatzsteuer, Hoster | Editor: Rechtliches · `inhalte/rechtliches.json` |
 | Formular: Auswahl, Beschriftungen, Spam-Schutz | Editor: Anfrage · `inhalte/anfrage.json` |
-| Regeln des Materialberaters | `src/scripts/berater.ts` |
+| Regeln des Materialberaters | `src/scripts/berater.ts`, Prüfstand in `src/scripts/pruefstand.ts` |
 | Weiterleitungen alter Adressen | `src/config/site.ts` |
 | Farben, Schriftgrößen, Abstände, hell und dunkel | `src/styles/global.css` |
 | Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run brand` |

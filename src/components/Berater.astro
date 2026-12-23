@@ -1,24 +1,27 @@
 ---
 /**
- * Materialberater. Braucht JavaScript; ohne bleibt der Bereich aus.
+ * Materialberater mit Prüfstand. Braucht JavaScript; ohne bleibt der Bereich aus.
  * Fragen und Antwortwerte sind fest (die Logik in berater.ts hängt daran),
- * die Texte kommen aus inhalte/material.json.
+ * die Texte kommen aus inhalte/material.json. Bewegung und Sortierung: pruefstand.ts.
  */
 import Title from './Title.astro';
 import { material, aktiv } from '../lib/inhalte';
+import { alleVarianten } from '../data/materialien';
 import { plain, line } from '../lib/text';
 const B = material.berater ?? ({} as Partial<typeof material.berater>);
 const FEST = [
   { id: 'ort', frage: 'Wo wird das Teil eingesetzt?', opt: [['innen', 'Drinnen'], ['aussen', 'Draußen']] },
-  { id: 'waerme', frage: 'Wie warm wird es?', hint: 'Warm: etwa im Auto im Sommer. Heiß: nahe Motor oder Heizung.', opt: [['normal', 'Normal'], ['warm', 'Warm, bis 80 °C'], ['heiss', 'Heiß, über 100 °C']] },
-  { id: 'last', frage: 'Wie stark wird es belastet?', hint: 'Kaum: Abdeckung, Deko. Normal: Halter, Clip. Stark: tragend, Zahnrad.', opt: [['kaum', 'Kaum'], ['normal', 'Normal'], ['stark', 'Stark']] },
-  { id: 'art', frage: 'Starr oder flexibel?', opt: [['starr', 'Starr'], ['flexibel', 'Flexibel wie Gummi']] },
+  { id: 'waerme', frage: 'Wie warm wird es?', opt: [['20', 'Raumtemperatur'], ['80', 'Auto im Sommer'], ['130', 'Nahe am Motor']] },
+  { id: 'last', frage: 'Wie stark wird es belastet?', hint: 'Kaum: Abdeckung, Deko. Normal: Halter, Clip. Stark: tragend, Zahnrad.', opt: [['kaum', 'Kaum'], ['normal', 'Normal'], ['stark', 'Stark']], start: 1 },
+  { id: 'kontakt', frage: 'Womit kommt es in Kontakt?', opt: [['trocken', 'Bleibt trocken'], ['wasser', 'Wasser'], ['chemie', 'Öl oder Chemie']] },
+  { id: 'art', frage: 'Starr oder flexibel?', opt: [['starr', 'Starr'], ['elastisch', 'Elastisch'], ['weich', 'Weich wie Gummi']] },
   { id: 'prio', frage: 'Was ist am wichtigsten?', opt: [['ausgewogen', 'Ausgewogen'], ['preis', 'Günstig'], ['genau', 'Passgenau'], ['optik', 'Optik']] },
 ];
 const fragen = FEST.map((f, i) => {
   const t = B.fragen?.[i];
   return {
     id: f.id,
+    start: f.start ?? 0,
     frage: plain(t?.frage?.trim() || f.frage),
     hint: t ? plain(t.hinweis ?? '') : (f.hint ?? ''),
     opt: f.opt.map(([v, l], k) => [v, plain(t?.antworten?.[k]?.trim() || l)]),
@@ -27,6 +30,11 @@ const fragen = FEST.map((f, i) => {
 const kopf = plain(B.titel?.trim() || 'Welches Material passt?');
 const blatt = aktiv('material');
 const anfragen = aktiv('anfrage');
+const MIN = 20, MAX = Math.max(160, ...alleVarianten.map((v) => v.temp)) + 10;
+const lage = (t: number) => ((t - MIN) / (MAX - MIN)).toFixed(4);
+const grenzen = [...new Set(alleVarianten.map((v) => v.temp))].filter((t) => t > MIN).sort((a, b) => a - b);
+const REIHEN = [['passt', 'Passt'], ['abstriche', 'Mit Abstrichen'], ['raus', 'Fällt raus']];
+const tropfen = [[104, 0], [168, 0.5], [226, 0.95]];
 ---
 <section class="section bsec" id="berater" aria-labelledby="b-h">
 <div class="wrap">
@@ -39,32 +47,78 @@ const anfragen = aktiv('anfrage');
     {fragen.map((f) => (
       <fieldset>
         <legend>{f.frage}</legend>
-        <div class="opts">
-          {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === 0} /><span>{l}</span></label>)}
-        </div>
+        {f.id === 'waerme' ? (
+          <div class="regler">
+            <output data-b-grad>{MIN} °C</output>
+            <div class="bahn">
+              <input type="range" name="waerme" min={MIN} max={MAX} step="5" value={MIN} aria-label={f.frage} />
+              <div class="grenzen" aria-hidden="true">{grenzen.map((t) => <i data-grenze={t} style={`--p:${lage(t)}`}></i>)}</div>
+            </div>
+            <div class="marken">{f.opt.map(([v, l]) => <button type="button" data-setz={v}>{l}</button>)}</div>
+          </div>
+        ) : (
+          <div class="opts">
+            {f.opt.map(([v, l], k) => <label><input type="radio" name={f.id} value={v} checked={k === f.start} /><span>{l}</span></label>)}
+          </div>
+        )}
         {f.hint && <p class="hint">{f.hint}</p>}
       </fieldset>
     ))}
   </form>
 
-  <aside class="res" data-rein aria-live="polite" aria-atomic="true">
-    <p class="kick" data-b-kick>Empfehlung</p>
-    <p class="pick"><span class="sw" data-b-sw></span><span data-b-name>PETG</span></p>
-    <ul class="why" data-b-why></ul>
-    <p class="vb" data-b-vb hidden></p>
-    <p class="also" data-b-also hidden></p>
-    <div class="out" data-b-outwrap hidden>
-      <p class="ol">Fällt raus</p>
-      <ul data-b-out></ul>
-    </div>
-    {(blatt || anfragen) && (
-      <div class="act">
-        {blatt && <button type="button" class="btn btn-light btn-small" data-b-show>{plain(B.knopfDatenblatt || 'Im Datenblatt ansehen')}</button>}
-        {anfragen && <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')}</a>}
+  <div class="res" data-res>
+    <div class="stand">
+      <svg viewBox="0 0 400 250" data-stand data-ort="innen" data-kontakt="trocken" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="ps-cf" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 1.5H4M3.5 5H7" stroke="#fff" stroke-opacity=".28" stroke-width="1.3" /></pattern>
+          <pattern id="ps-gf" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><path d="M0 2H4M5 6H9" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" /></pattern>
+        </defs>
+        <g class="sonne"><circle cx="346" cy="50" r="17" /><path d="M346 22v-9M346 87v-9M318 50h-9M383 50h-9M326.2 30.200l-6.4-6.400M372.2 76.200l-6.4-6.400M326.2 69.800l-6.4 6.400M372.2 23.800l-6.4 6.4" /></g>
+        <path class="dach" d="M30 28H372V60M346 28V44M334 58a12 14 0 0 1 24 0z" />
+        <path class="boden" d="M14 237H386" />
+        <path class="wand" d="M44 20V237M44 44l-14 14M44 72l-14 14M44 100l-14 14M44 128l-14 14M44 156l-14 14M44 184l-14 14M44 212l-14 14" />
+        <g class="glut">{[96, 142, 188, 234].map((x, i) => <path style={`--i:${i}`} d={`M${x} 226c-8-10 8-18 0-28s8-18 0-28`} />)}</g>
+        <g data-last><path class="seil" d="M0 0V16" /><g data-gewicht><path class="gewicht" d="M-6 0H6A4 4 0 0 1 10 4V8H16L22 40A4 4 0 0 1 18 44H-18A4 4 0 0 1-22 40L-16 8H-10V4A4 4 0 0 1-6 0Z" /></g></g>
+        <g class="arm">
+          <g class="heil"><path data-a0 /><path class="faser" data-faser /></g>
+          <g class="entzwei"><path data-a1 /><path class="faser" data-faser /><g data-teil><path data-a2 /><path class="faser" data-faser /></g></g>
+          <rect class="platte" x="46" y="50" width="13" height="52" rx="4" />
+          <g class="spuren" data-spuren><path class="spur-uv" d="M108 66l5 8-4 9M150 67l-4 7 5 8M188 69l4 6-4 7M226 70l-4 6 3 6" /><path class="spur-ch" d="M112 72h.01M128 79h.01M150 71h.01M171 78h.01M190 73h.01M214 77h.01M238 74h.01" /></g>
+        </g>
+        <g class="tropfen">{tropfen.map(([x, s]) => <path style={`--s:${s}s`} d={`M${x} 34c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z`} />)}</g>
+        <text class="grad" x="64" y="24" data-grad>20 °C</text>
+      </svg>
+      <div class="wahl">
+        <p class="kick" data-b-kick>Empfehlung</p>
+        <p class="pick"><span class="sw"></span><span class="bn" data-b-name>PETG</span></p>
       </div>
-    )}
-    {B.hinweis?.trim() && <p class="fine" set:html={line(B.hinweis)} />}
-  </aside>
+    </div>
+    <div class="mehr">
+      <ul class="why" data-b-why></ul>
+      <button type="button" class="zurueck" data-b-zurueck hidden></button>
+      {(blatt || anfragen) && (
+        <div class="act">
+          {blatt && <button type="button" class="btn btn-light btn-small" data-b-show>{plain(B.knopfDatenblatt || 'Im Datenblatt ansehen')}</button>}
+          {anfragen && <a class="btn btn-ghost-light btn-small" href="#anfrage" data-b-ask>{plain(B.knopfAnfrage || 'Damit anfragen')}</a>}
+        </div>
+      )}
+      {B.hinweis?.trim() && <p class="fine" set:html={line(B.hinweis)} />}
+    </div>
+  </div>
+
+  <div class="feld" data-feld data-rein role="group" aria-label="Alle Materialien, sortiert nach Eignung">
+    {REIHEN.map(([k, l], i) => (
+      <div class="reihe" data-k={k}>
+        <p class="rl">{l} <span data-n>{i ? 0 : alleVarianten.length}</span></p>
+        <div class="tk">
+          {i === 0 && alleVarianten.map((v) => (
+            <button type="button" class="tok" data-v={v.id} aria-pressed="false"><i style={`--c:${v.farbe}`}></i>{v.name}<small data-grund></small></button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="sr-only" aria-live="polite" data-b-live></p>
 </div>
 </div>
 </section>
@@ -75,18 +129,18 @@ const anfragen = aktiv('anfrage');
   .ber { display: grid; gap: 20px; }
   /* Das Datenblatt gehört dazu: näher dran als ein neuer Abschnitt */
   :global(html.js) .bsec:has(+ :global(#material)) { padding-bottom: clamp(64px, 8vw, 112px); }
-  @media (min-width: 1000px) { .ber { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: stretch; } }
+  @media (min-width: 1000px) { .ber { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; } .feld { grid-column: 1 / -1; } }
 
   /* Alle Fragen in einer Fläche, links die Frage, rechts die Antworten */
   .qs { padding: 6px clamp(20px, 2.6vw, 36px); border-radius: var(--radius); background: var(--bg-2); display: grid; align-content: space-evenly; }
-  fieldset { border: 0; margin: 0; padding: 20px 0; min-width: 0; display: flow-root; }
+  fieldset { border: 0; margin: 0; padding: 17px 0; min-width: 0; display: flow-root; }
   fieldset + fieldset { border-top: 1px solid var(--line); }
   legend { float: left; width: 100%; padding: 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 12px; }
   legend + * { clear: both; }
   @media (min-width: 640px) {
-    legend { width: 38%; margin: 0; padding: 11px 20px 0 0; }
+    legend { width: 33%; margin: 0; padding: 11px 20px 0 0; }
     legend + * { clear: none; }
-    .opts, .hint { margin-left: 38%; }
+    .opts, .hint { margin-left: 33%; }
   }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; }
   .opts label { position: relative; }
@@ -100,29 +154,121 @@ const anfragen = aktiv('anfrage');
   .opts input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
   .hint { margin-top: 10px; font-size: var(--fs-small); color: var(--ink-2); }
 
-  .res {
-    display: grid; gap: 14px; align-content: start; padding: clamp(26px, 3vw, 36px); border-radius: var(--radius);
-    background: var(--inv-bg); color: var(--inv-ink);
+  /* Wärme: Regler mit den Grenzen aller Materialien als Striche */
+  .regler { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  @media (min-width: 640px) { .regler { margin-left: 33%; } }
+  .regler output { font-weight: 600; font-size: 1.25rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bahn { position: relative; }
+  .bahn input { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; --p: 0; }
+  .bahn input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--ink) calc(var(--p) * 100%), var(--bg-3) 0); }
+  .bahn input::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--ink) calc(var(--p) * 100%), var(--bg-3) 0); }
+  .bahn input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--bg-2); }
+  .bahn input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--bg-2); }
+  .bahn input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 12px; }
+  .grenzen { position: absolute; left: 14px; right: 14px; bottom: 1px; height: 7px; pointer-events: none; }
+  .grenzen i { position: absolute; left: calc(var(--p) * 100%); width: 2px; height: 7px; margin-left: -1px; border-radius: 2px; background: var(--green); transition: background-color 200ms, transform 200ms var(--ease-out); transform-origin: 50% 0; }
+  .grenzen i:global(.weg) { background: var(--ink-3); transform: scaleY(0.5); }
+  .marken { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .marken button {
+    min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-2); cursor: pointer;
+    background: none; box-shadow: inset 0 0 0 1px var(--line-2); transition: color 160ms, box-shadow 160ms, transform 160ms var(--ease-out);
   }
+  .marken button:active, .tok:active { transform: scale(0.97); }
+  .marken button:global(.an) { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .marken button:focus-visible, .tok:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  @media (max-width: 639px) { .marken button { min-height: 44px; } }
+
+  /* Prüfstand */
+  .res { background: var(--inv-bg); color: var(--inv-ink); border-radius: var(--radius); display: flex; flex-direction: column; }
+  .stand { contain: layout; padding: clamp(18px, 2.2vw, 28px) clamp(20px, 3vw, 36px) 0; }
+  .stand svg { display: block; width: 100%; max-height: 300px; overflow: visible; --teil: #3a86c8; --glut: 0; }
+  .mehr { display: grid; gap: 12px; align-content: start; padding: 16px clamp(20px, 3vw, 36px) clamp(24px, 3vw, 36px); flex: 1; }
+  .boden, .wand, .dach { fill: none; stroke: rgb(255 255 255 / 0.26); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dach { transition: opacity 350ms ease, transform 500ms var(--ease-out); }
+  .sonne { fill: #f3c76a; stroke: #f3c76a; stroke-width: 3; stroke-linecap: round; opacity: 0; transform: translateY(46px) rotate(-40deg); transform-origin: 346px 50px; transition: opacity 350ms ease, transform 700ms var(--ease-out); }
+  .sonne path { fill: none; }
+  [data-ort='aussen'] .sonne { opacity: 1; transform: none; }
+  [data-ort='aussen'] .dach { opacity: 0; transform: translateY(-12px); }
+  .grad { font-family: var(--font); font-size: 17px; font-weight: 600; fill: var(--inv-ink); font-variant-numeric: tabular-nums; transition: transform 400ms var(--ease-out); }
+  [data-ort='innen'] .grad { transform: translateY(26px); }
+  .glut { fill: none; stroke: color-mix(in srgb, #f3c76a, #ff6a4d calc(var(--glut) * 100%)); stroke-width: 4; stroke-linecap: round; opacity: calc(var(--glut) * 0.95); transition: opacity 300ms ease; }
+  .glut path { stroke-dasharray: 16 14; animation: ps-glut 1.1s calc(var(--i) * -0.27s) linear infinite paused; }
+  @keyframes ps-glut { to { stroke-dashoffset: -30; } }
+  .res:global(.sichtbar) :global(.warm) .glut path { animation-play-state: running; }
+  .tropfen { opacity: 0; transition: opacity 250ms ease; fill: #7cc4ff; }
+  [data-kontakt='wasser'] .tropfen, [data-kontakt='chemie'] .tropfen { opacity: 1; }
+  [data-kontakt='chemie'] .tropfen { fill: #e2b64c; }
+  .tropfen path { animation: ps-fall 1.5s var(--s) cubic-bezier(0.5, 0, 0.9, 0.6) infinite paused; }
+  .res:global(.sichtbar) [data-kontakt='wasser'] .tropfen path, .res:global(.sichtbar) [data-kontakt='chemie'] .tropfen path { animation-play-state: running; }
+  @keyframes ps-fall { 0% { transform: translateY(-14px); opacity: 0; } 15% { opacity: 1; } 55% { transform: translateY(16px); opacity: 1; } 62%, 100% { transform: translateY(20px); opacity: 0; } }
+  .arm [data-a0], .arm [data-a1], .arm [data-a2] { fill: var(--teil); stroke: rgb(255 255 255 / 0.5); stroke-width: 1.5; stroke-linejoin: round; transition: fill 300ms ease; }
+  .entzwei, svg:global(.bruch) .heil { visibility: hidden; }
+  svg:global(.bruch) .entzwei { visibility: visible; }
+  svg:global(.bruch) .spuren { display: none; }
+  .faser { fill: none; }
+  [data-faser='cf'] .faser { fill: url(#ps-cf); }
+  [data-faser='gf'] .faser { fill: url(#ps-gf); }
+  .platte { fill: #c9cace; }
+  .seil { fill: none; stroke: var(--inv-ink-2); stroke-width: 2.5; }
+  .gewicht { fill: var(--inv-ink); }
+  .spuren path { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 300ms ease; }
+  .spur-uv { stroke: rgb(0 0 0 / 0.55); stroke-width: 2; }
+  .spur-ch { stroke: rgb(0 0 0 / 0.5); stroke-width: 8; }
+  [data-schaden='chemie'] .spur-ch, [data-schaden='sonne'] .spur-uv { opacity: 1; transition: opacity 600ms 150ms ease; }
+  [data-schaden='sonne'] .arm [data-a0], [data-schaden='sonne'] .arm [data-a1], [data-schaden='sonne'] .arm [data-a2] { fill: color-mix(in srgb, var(--teil) 45%, #e9e4d6); transition: fill 700ms ease; }
+
+  .wahl { padding-top: 14px; }
   .kick { font-size: var(--fs-small); font-weight: 600; color: #7fdc97; }
-  .pick { display: flex; align-items: center; gap: 14px; font-size: clamp(3rem, 6vw, 4.75rem); font-weight: 600; letter-spacing: -0.06em; line-height: 0.95; }
-  .pick.swap [data-b-name] { animation: be-swap 250ms var(--ease); }
-  @keyframes be-swap { from { opacity: 0; transform: translateY(6px); } }
-  .sw { width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c, #4cc26a); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25); flex: none; transition: background-color 400ms; }
-  .why { list-style: none; display: grid; gap: 8px; }
-  .why :global(li) { display: flex; gap: 10px; align-items: baseline; }
-  .why :global(li)::before { content: '✓'; color: #7fdc97; font-weight: 700; }
-  .vb { color: #f3c76a; }
-  .also { color: var(--inv-ink-2); }
-  .also :global(button) { all: unset; position: relative; cursor: pointer; color: var(--inv-ink); font-weight: 600; text-decoration: underline; text-decoration-color: #7fdc97; text-underline-offset: 3px; }
-  .also :global(button)::before { content: ''; position: absolute; inset: -9px -4px; }
-  .also :global(button:focus-visible) { outline: 2px solid #7fdc97; outline-offset: 2px; border-radius: 4px; }
-  .out { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.12); }
-  .ol { font-size: var(--fs-tiny); font-weight: 500; color: var(--inv-ink-2); margin-bottom: 8px; }
-  .out ul { list-style: none; display: grid; gap: 6px; font-size: 0.9375rem; color: var(--inv-ink-2); }
-  .out :global(li) { display: flex; gap: 10px; align-items: baseline; }
-  .out :global(li)::before { content: '✕'; color: #ff8a78; font-size: 0.75rem; font-weight: 700; }
-  .out :global(b) { color: var(--inv-ink); font-weight: 600; }
+  [data-klasse='abstriche'] .kick { color: #f3c76a; }
+  [data-klasse='raus'] .kick { color: #ff9a8a; }
+  .pick { display: flex; align-items: center; gap: 14px; margin-top: 4px; font-size: clamp(2.5rem, 4.6vw, 4rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1; white-space: nowrap; }
+  .bn { display: inline-block; }
+  .sw { width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--c, #3a86c8); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.45); flex: none; transition: background-color 300ms; }
+  .why { list-style: none; display: grid; gap: 8px; align-content: start; min-height: 5.6em; }
+  .why :global(li) { display: flex; gap: 10px; align-items: baseline; line-height: 1.4; }
+  .why :global(li)::before { content: '✓'; flex: none; width: 1em; color: #7fdc97; font-weight: 700; }
+  .why :global(.naja)::before { content: '!'; color: #f3c76a; text-align: center; }
+  .why :global(.nein)::before { content: '✕'; color: #ff8a78; }
+  .zurueck { justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--inv-ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: #7fdc97; text-underline-offset: 4px; }
+  @media (min-width: 1000px) { .zurueck[hidden] { display: block; visibility: hidden; } }
+  .zurueck:focus-visible { outline: 2px solid #7fdc97; outline-offset: 2px; border-radius: 4px; }
+
+  /* Handy: Der Prüfstand bleibt oben stehen, während man antwortet */
+  @media (max-width: 999px) {
+    .ber { display: flex; flex-direction: column; }
+    .res { display: contents; }
+    .stand { order: 1; z-index: 5; background: var(--inv-bg); color: var(--inv-ink); border-radius: 22px; padding: 12px 18px 14px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+    .stand svg { max-height: 150px; }
+    .grad { font-size: 26px; }
+    .wahl { padding: 0; }
+    .pick { font-size: clamp(1.5rem, 6.6vw, 2.75rem); gap: 9px; }
+    .qs { order: 2; }
+    .feld { order: 3; }
+    .mehr { order: 4; background: var(--inv-bg); color: var(--inv-ink); border-radius: var(--radius); padding-top: 24px; }
+  }
+  @media (max-width: 999px) and (min-height: 600px) { .stand { position: sticky; top: 72px; } }
+
+  /* Alle Materialien in drei Reihen */
+  .feld { contain: layout; padding: 10px clamp(20px, 2.6vw, 36px); border-radius: var(--radius); background: var(--bg-2); min-height: 250px; }
+  .reihe { display: grid; gap: 10px; padding: 14px 0; }
+  .reihe + .reihe { border-top: 1px solid var(--line); }
+  @media (min-width: 640px) { .reihe { grid-template-columns: 9.5em minmax(0, 1fr); align-items: start; } .rl { padding-top: 10px; } }
+  .rl { font-weight: 600; letter-spacing: -0.02em; }
+  .rl span { margin-left: 4px; color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .tk { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; }
+  .tok {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em;
+    background: var(--chip); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: background-color 200ms, color 200ms, box-shadow 200ms;
+  }
+  .tok i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line-2); }
+  .tok small { font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+  .tok small:empty { display: none; }
+  .tok[data-klasse='raus'] { background: transparent; color: var(--ink-2); }
+  .tok[data-klasse='raus'] i { opacity: 0.45; }
+  .tok:global(.top) { box-shadow: inset 0 0 0 2px var(--green); }
+  .tok[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .tok[aria-pressed='true'] small { color: inherit; opacity: 0.75; }
+  @media (hover: hover) and (pointer: fine) { .tok:hover:not([aria-pressed='true']) { box-shadow: inset 0 0 0 1px var(--ink-3); } .marken button:hover { color: var(--ink); } }
   .act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
   .btn-light { background: var(--inv-ink); color: var(--inv-bg); }
   .btn-light:hover { background: #fff; }
