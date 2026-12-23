@@ -42,8 +42,8 @@ export const site = {
   flags: {
     /** /referenzen bauen und verlinken (erst mit echten, freigegebenen Projekten) */
     referenzen: false,
-    /** Platzhalter auf der Seite sichtbar markieren */
-    platzhalterSichtbar: true,
+    /** Offene Platzhalter auf allen Seiten markieren. Aus: nur in Impressum und Datenschutz, sonst ausgeblendet. */
+    platzhalterSichtbar: false,
   },
   /** Selbst gehostetes Umami, sonst null. Keine Drittanbieter. */
   umami: null as null | { src: string; websiteId: string },

@@ -7,8 +7,8 @@ teaser: Form und Oberfläche digital erfassen.
 h1: 3D-Scan von Bauteilen in Augsburg
 lead: Mit dem 3D-Scanner erfasse ich die Form eines Bauteils als Punktwolke. Daraus entsteht die Grundlage für Nachbau, Anpassung oder Dokumentation.
 visual: scan
-visualTitel: Live-Scan eines Drehknopfs
-visualText: Der Scanner tastet das Teil Bahn für Bahn ab. Drehen Sie das Modell mit Maus, Finger oder Pfeiltasten und schalten Sie zwischen Punktwolke, Drahtgitter und Druck um.
+visualTitel: Probieren Sie den Scan aus
+visualText: Der Scanner tastet das Teil Bahn für Bahn ab. Drehen Sie das Modell mit Maus, Finger oder Pfeiltasten und schalten Sie zwischen Punktwolke, CAD-Modell und Druck um.
 punkte:
   - titel: Freiformen erfassen
     text: Rundungen, Griffmulden und organische Formen, die mit dem Messschieber kaum zu greifen sind.

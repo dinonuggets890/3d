@@ -1,8 +1,8 @@
 ---
 /** Platzhalter: <Ph>Adresse</Ph> erzeugt [TODO Adresse]. art: TODO | BEISPIEL | PREIS */
 import { site } from '../config/site';
-interface Props { art?: 'TODO' | 'BEISPIEL' | 'PREIS' }
-const { art = 'TODO' } = Astro.props;
+interface Props { art?: 'TODO' | 'BEISPIEL' | 'PREIS'; /** auch zeigen, wenn Platzhalter sonst ausgeblendet sind (Rechtstexte) */ immer?: boolean }
+const { art = 'TODO', immer = false } = Astro.props;
 const inhalt = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
 ---
-{site.flags.platzhalterSichtbar && <mark class="ph" data-ph={art.toLowerCase()}>[{art}{inhalt ? ' ' : ''}<Fragment set:html={inhalt} />]</mark>}
+{(immer || site.flags.platzhalterSichtbar) && <mark class="ph" data-ph={art.toLowerCase()}>[{art}{inhalt ? ' ' : ''}<Fragment set:html={inhalt} />]</mark>}

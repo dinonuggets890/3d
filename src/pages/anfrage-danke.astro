@@ -5,12 +5,11 @@ import { u } from '../lib/url';
 ---
 <Base path="/anfrage-danke" noindex>
   <section class="section danke">
-    <div class="wrap in">
+    <div class="wrap innen">
       <div class="seal" aria-hidden="true">
         <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" /><path d="M36 62l16 16 32-36" /></svg>
       </div>
-      <p class="eyebrow">Anfrage angekommen</p>
-      <h1 class="print">Bassd.</h1>
+      <h1 class="print">Vielen Dank.</h1>
       <p class="lead">Ihre Anfrage ist angekommen. Ich lese sie selbst und melde mich bei Ihnen, meistens per E-Mail. Falls Sie noch etwas ergänzen möchten, antworten Sie einfach auf meine Nachricht.</p>
       <div class="row">
         <a class="btn btn-primary" href={u('/')}>Zur Startseite <Icon name="arrow" /></a>
@@ -22,7 +21,7 @@ import { u } from '../lib/url';
 
 <style>
   .danke { min-height: 70vh; display: grid; align-items: center; }
-  .in { display: grid; justify-items: start; gap: 6px; }
+  .innen { display: grid; justify-items: start; gap: 6px; }
   h1 { font-size: clamp(3.5rem, 12vw, 9rem); margin: 0 0 .1em; line-height: .9; }
   .seal { width: 96px; height: 96px; margin-bottom: 18px; }
   .seal svg { width: 100%; height: 100%; }

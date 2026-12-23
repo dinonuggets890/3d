@@ -33,29 +33,29 @@ const { variante } = Astro.props;
 
 <style>
   .pr { width: 100%; height: auto; }
-  .frame { fill: #2A2F33; stroke: #3E454B; stroke-width: 2; }
+  .frame { fill: #123026; stroke: #2B5747; stroke-width: 2; }
   .glass { fill: rgb(124 203 126 / .08); stroke: rgb(255 255 255 / .1); }
-  .rail { fill: #50575D; }
-  .hb { fill: #6E7479; }
+  .rail { fill: #2B5747; }
+  .hb { fill: #A3B5AC; }
   .tip { fill: #C9CDD1; }
   .hot { fill: #FF6A3D; filter: drop-shadow(0 0 3px #FF6A3D); }
-  .plate { fill: #B98C2C; }
-  .part { fill: #2E8B47; transform-box: fill-box; transform-origin: 50% 100%; animation: printer-grow 6s steps(12, end) infinite; }
-  .foot { fill: #1C2023; }
+  .plate { fill: #DB4308; }
+  .part { fill: #FF5A1F; transform-box: fill-box; transform-origin: 50% 100%; animation: printer-grow 6s steps(12, end) infinite; }
+  .foot { fill: #07140F; }
   .head { animation: printer-move 1.6s ease-in-out infinite alternate; }
   .gantry { animation: printer-lift 6s steps(12, end) infinite; }
-  .tool { fill: #50575D; stroke: rgb(255 255 255 / .15); }
-  .t0 { fill: #2E8B47; } .t1 { fill: #D9A93A; } .t2 { fill: #C93A1C; } .t3 { fill: #ECE8E1; }
+  .tool { fill: #2B5747; stroke: rgb(255 255 255 / .15); }
+  .t0 { fill: #FF5A1F; } .t1 { fill: #FF5A1F; } .t2 { fill: #8FD3B6; } .t3 { fill: #ECE8E1; }
   .pr-p3c .head .hb { animation: printer-swap 6s steps(1, end) infinite; }
   @keyframes printer-move { from { transform: translate(84px, 46px); } to { transform: translate(116px, 46px); } }
   @keyframes printer-lift { from { transform: translateY(58px); } to { transform: translateY(42px); } }
   @keyframes printer-grow { 0% { transform: scaleY(0); } 85%, 100% { transform: scaleY(1); } }
-  @keyframes printer-swap { 0% { fill: #2E8B47; } 33% { fill: #D9A93A; } 66% { fill: #C93A1C; } }
-  .turn { fill: #2A2F33; stroke: #3E454B; }
+  @keyframes printer-swap { 0% { fill: #FF5A1F; } 33% { fill: #FF5A1F; } 66% { fill: #8FD3B6; } }
+  .turn { fill: #123026; stroke: #2B5747; }
   .obj { fill: #9AA0A6; opacity: .35; }
-  .lens { fill: #1B1D1F; stroke: #7CCB7E; stroke-width: 1.4; }
+  .lens { fill: #1B1D1F; stroke: #8FD3B6; stroke-width: 1.4; }
   .beam { fill: rgb(124 203 126 / .14); animation: printer-sweep 2.8s ease-in-out infinite alternate; transform-origin: 146px 59px; }
-  .pt { fill: #7CCB7E; opacity: 0; animation: printer-pt 2.8s linear infinite; animation-delay: calc(var(--k) * .1s); }
+  .pt { fill: #8FD3B6; opacity: 0; animation: printer-pt 2.8s linear infinite; animation-delay: calc(var(--k) * .1s); }
   @keyframes printer-sweep { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
   @keyframes printer-pt { 20%, 70% { opacity: 1; } 100% { opacity: .2; } }
 </style>

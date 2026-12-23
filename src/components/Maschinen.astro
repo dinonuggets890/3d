@@ -1,7 +1,5 @@
 ---
 import Printer from './Printer.astro';
-import Ph from './Ph.astro';
-import VolumeChecker from './VolumeChecker.astro';
 const maschinen = [
   { id: 'p1s', name: 'Bambu Lab P1S', rolle: 'Arbeitspferd', punkte: ['Geschlossener Bauraum', 'Bauraum 256 × 256 × 256 mm', 'Für ABS, ASA und technische Materialien'] },
   { id: 'p3c', name: 'Bambu Lab P3C', rolle: 'Mehrfarbe und Multimaterial', punkte: ['Geschlossener Bauraum', 'Automatischer Werkzeugwechsel (Swaptek)', 'Druckplatte 256 × 256 mm'] },
@@ -11,37 +9,28 @@ const maschinen = [
 <section class="section band" id="maschinen" aria-labelledby="ms-h">
   <div class="wrap">
     <div class="head split">
-      <div>
-        <p class="eyebrow">Maschinenpark</p>
-        <h2 id="ms-h" class="print">Geschlossene Drucker, echter Scanner.</h2>
-      </div>
+      <h2 id="ms-h" class="print">Geschlossene Drucker, echter Scanner.</h2>
       <p class="lead">Geschlossene Bauräume halten die Wärme im Drucker. Das braucht es für Materialien wie ABS, ASA und Faserverbunde, damit sich nichts verzieht.</p>
     </div>
     <ul class="ms">
       {maschinen.map((m) => (
-        <li class="card rise">
+        <li class="rise">
           <Printer variante={m.id} />
-          <p class="mono role">{m.rolle}</p>
           <h3>{m.name}</h3>
-          <ul class="facts">
-            {m.punkte.map((p) => <li>{p}</li>)}
-            {m.id === 'p3c' && <li>Bauhöhe <Ph>Bauhöhe P3C</Ph></li>}
-          </ul>
+          <p>{m.rolle}</p>
+          <ul>{m.punkte.map((p) => <li>{p}</li>)}</ul>
         </li>
       ))}
     </ul>
-    <VolumeChecker />
   </div>
 </section>
 
 <style>
-  .ms { list-style: none; padding: 0; margin: 0 0 clamp(40px, 6vw, 72px); display: grid; gap: 16px; }
+  .ms { list-style: none; padding: 0; margin: 0; display: grid; gap: 64px 48px; }
   @media (min-width: 860px) { .ms { grid-template-columns: repeat(3, 1fr); } }
-  .card { background: var(--band-2); }
-  .card :global(.pr) { max-width: 240px; margin: 0 auto 10px; }
-  .role { color: var(--gold); margin: 0 0 4px; font-size: .68rem; }
-  h3 { font-size: var(--fs-2); }
-  .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; color: var(--muted); }
-  .facts li { padding-left: 18px; position: relative; }
-  .facts li::before { content: ''; position: absolute; left: 0; top: .62em; width: 9px; height: 3px; border-radius: 2px; background: var(--leaf); }
+  .ms > li > :global(.pr) { max-width: 320px; margin-bottom: 28px; }
+  h3 { font-size: var(--fs-2); margin: 0; }
+  p { margin: 4px 0 20px; color: var(--green-text); }
+  .ms ul { list-style: none; padding: 0; margin: 0; }
+  .ms ul li { padding: 10px 0; border-top: 1px solid var(--hair); color: var(--muted); line-height: 1.4; }
 </style>

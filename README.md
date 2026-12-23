@@ -17,7 +17,9 @@ Gebaut mit Astro als statische Seite, Hosting bei Strato (Apache mit PHP), Anfra
 | `npm run preview` | gebauten Stand lokal ansehen |
 | `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
 | `npm run placeholders` | nach dem Build: `docs/platzhalter.md` neu schreiben |
-| `npm run brand` | nach dem Build: Logo-Dateien, Favicons und OG-Bilder neu erzeugen (braucht Python mit fontTools und Playwright) |
+| `npm run stills` | nach dem Build: Standbilder der 3D-Szenen nach `public/stills` rendern (braucht Playwright, danach neu bauen) |
+| `npm run brand` | nach dem Build: Logo-Dateien, Favicons und OG-Bilder neu erzeugen (braucht Python mit fontTools und brotli sowie Playwright) |
+| `npm run check` | nach dem Build: Titel, Links, Strukturdaten und Dateien prüfen |
 
 ## Wo ändere ich was?
 
@@ -32,13 +34,15 @@ Gebaut mit Astro als statische Seite, Hosting bei Strato (Apache mit PHP), Anfra
 | Materialien mit Werten, Vor- und Nachteilen | `src/content/materialien.json` |
 | Häufige Fragen | `src/content/faq.json` |
 | Referenzen (erst echte, freigegebene Projekte) | `src/content/projekte/*.md`, dann `site.flags.referenzen` auf `true` |
-| Farben, Schriftgrößen, Abstände | `src/styles/global.css` |
-| Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run build && npm run brand` |
+| Farben, Schriftgrößen, Abstände, Textanimationen | `src/styles/global.css` |
+| Film auf der Startseite: Zeitachse, Kamera, Farbwelten | `src/scripts/islands/film.ts`, Texte in `src/components/Film.astro` |
+| 3D-Bauteile | `src/scripts/gl/teile.ts` |
+| Logo-Geometrie | `src/lib/marke.ts`, danach `npm run build && npm run brand` |
 | Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build aus `site.ts` nach `api/config.php` |
 | 301-Weiterleitungen | `site.redirects`, landen beim Build in `.htaccess` |
 
 Platzhalter schreibt man im Code als `<Ph>Telefon</Ph>` (wird zu „[TODO Telefon]“), in Markdown als `[TODO …]`, `[PREIS]` oder `[BEISPIEL]`.
-Sind alle erledigt, `site.flags.platzhalterSichtbar` auf `false` setzen.
+Normale Seiten blenden sie aus, Impressum und Datenschutz zeigen sie immer (`<Ph immer>`). Mit `site.flags.platzhalterSichtbar` auf `true` erscheinen alle zum Durchgehen.
 
 ## Strato einrichten
 
@@ -63,13 +67,13 @@ src/
   content/       Leistungen (Markdown), Materialien und FAQ (JSON), Referenzen
   components/    Abschnitte und interaktive Visuals (Astro, ohne Framework)
   scripts/       boot.ts lädt Islands erst, wenn sie gebraucht werden
-    engine/      Canvas-Renderer für die Schichtmodelle (Druck, Scan, Drahtgitter)
+    gl/          3D-Bühne mit three.js: Licht, Druckschichten, Punktwolke, Drahtgitter, Bauteile
     islands/     je ein kleines Skript pro interaktivem Element
-  lib/           Geometrie (Signet, Kartenteile, Prüfstand), SEO-Helfer
+  lib/           Geometrie (Signet, Prüfstand), SEO-Helfer
   pages/         Seiten, Sitemap, robots.txt
-public/          Logo, Icons, OG-Bilder, api/anfrage.php
+public/          Logo, Icons, OG-Bilder, Standbilder, api/anfrage.php
 integrations/    erzeugt beim Build .htaccess, api/config.php und Brotli-Dateien
-scripts/         brand.mjs, placeholders.mjs
+scripts/         brand.mjs, stills.mjs, placeholders.mjs, check.mjs
 tools/design/    Kontrastprüfung, Konzept-Build, Wortmarke als Pfade
 ```
 
@@ -78,13 +82,15 @@ tools/design/    Kontrastprüfung, Konzept-Build, Wortmarke als Pfade
 - Keine Anfragen an fremde Server: Schriften, Bilder und Skripte liegen auf dem eigenen Webspace, keine Cookies, kein Cookie-Banner.
 - Alles funktioniert ohne JavaScript: Inhalte, Materialtabelle mit Filtern, FAQ und Formular. Mit JavaScript kommen Animationen, Rechner und Berater dazu.
 - Bewegung lässt sich über den Pause-Knopf in der Kopfzeile anhalten und folgt `prefers-reduced-motion`.
-- Budget: JavaScript pro Seite unter 30 KB gzip, Canvas-Engine nur auf Seiten, die sie brauchen.
+- Budget: JavaScript ohne 3D unter 30 KB gzip pro Seite. Die 3D-Bibliothek (rund 150 KB gzip) lädt erst, wenn eine 3D-Fläche gebraucht wird.
+- Ohne WebGL oder ohne Grafikchip zeigen alle 3D-Flächen Standbilder. Mit `#gl` an der Adresse läuft die 3D-Fassung trotzdem, zum Testen.
 - Keine erfundenen Fakten, Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
-- Das Signet ist eine freie Interpretation der Zirbelnuss in Grün und Gold, ohne Schild, Krone oder Gesicht, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
+- Texte in klarem Hochdeutsch, kein Dialekt.
+- Das Signet ist eine Zirbelnuss aus drei Druckschichten. Die Fugen bilden ein Z, das orange Teil steht für das nachgebaute Ersatzteil. Es bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
 ## Schriften
 
-Archivo und Martian Mono, beide unter der SIL Open Font License, als variable WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen.
+Mona Sans unter der SIL Open Font License, als variable WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen. Archivo und Martian Mono liegen dort nur noch für das Konzept aus Phase 1.
 
 ## Konzept (Phase 1)
 

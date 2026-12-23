@@ -23,7 +23,6 @@ const trail = [{ name: 'Start', path: '/' }, { name: 'Referenzen', path: '/refer
   <section class="section">
     <div class="wrap">
       <Crumbs trail={trail} />
-      <p class="eyebrow">Aus der Werkstatt</p>
       <h1 class="print">Referenzen</h1>
       {inhalte.length === 0 && <p class="lead">Hier erscheinen bald ausgewählte Projekte.</p>}
       <div class="list">
@@ -45,5 +44,5 @@ const trail = [{ name: 'Start', path: '/' }, { name: 'Referenzen', path: '/refer
   h1 { font-size: clamp(2.4rem, 5vw, 4.4rem); margin: 0 0 24px; }
   .list { display: grid; gap: 24px; margin-top: 32px; }
   .proj h2 { font-size: var(--fs-3); margin: 6px 0 10px; }
-  .meta { font-size: .66rem; color: var(--muted); margin: 0; }
+  .meta { font-size: .875rem; color: var(--muted); margin: 0; }
 </style>

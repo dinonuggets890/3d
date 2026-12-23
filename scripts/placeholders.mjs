@@ -1,7 +1,7 @@
 /**
  * Listet alle offenen Platzhalter und schreibt docs/platzhalter.md.
- * Quelle sind die gebauten Seiten (sichtbare [TODO], [PREIS], [BEISPIEL]) und die
- * offenen Felder (null) in src/config/site.ts und src/config/preise.ts.
+ * Quellen: die gebauten Seiten (sichtbare Platzhalter), die Texte in src (dort auch die ausgeblendeten)
+ * und die offenen Felder (null) in src/config/site.ts und src/config/preise.ts.
  * Aufruf: npm run build && npm run placeholders
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -40,6 +40,20 @@ const alle = seiten.length;
 const zeilen = [...fund.entries()]
   .map(([t, s]) => ({ t, s: [...s].sort(), art: (t.match(/^\[(TODO|PREIS|BEISPIEL)/) || [, 'TODO'])[1] }))
   .sort((a, b) => a.art.localeCompare(b.art) || b.s.length - a.s.length || a.t.localeCompare(b.t));
+
+// 1b. Platzhalter in den Quelltexten, auch wenn sie auf der Seite ausgeblendet sind
+const dateien = ['src/content', 'src/config', 'src/pages', 'src/components'].flatMap((d) =>
+  readdirSync(path.join(root, d), { recursive: true }).map((f) => path.join(d, String(f))).filter((f) => /\.(md|json|ts|astro)$/.test(f)),
+);
+const quelle = new Map();
+for (const f of dateien.sort()) {
+  const roh = readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const hier = [...roh.matchAll(/\[(?:TODO [^\]]*|PREIS|BEISPIEL)\]/g)].map((m) => m[0]).concat([...roh.matchAll(/<Ph(?: art="(\w+)")?>([^<]*)<\/Ph>/g)].map((m) => `[${m[1] ?? 'TODO'}${m[2] ? ` ${m[2]}` : ''}]`));
+  if (!hier.length) continue;
+  const n = new Map();
+  hier.forEach((t) => n.set(t, (n.get(t) ?? 0) + 1));
+  quelle.set(f, [...n].map(([t, k]) => (k > 1 ? `${t} (${k}×)` : t)));
+}
 
 // 2. Offene Felder in der Konfiguration
 const offen = (obj, prefix) =>
@@ -81,8 +95,8 @@ const pruefen = [
 const md = `# Offene Platzhalter
 
 Automatisch erzeugt mit \`npm run placeholders\` am ${new Date().toISOString().slice(0, 10)}.
-Platzhalter erscheinen auf der Seite als markierte Felder, solange \`site.flags.platzhalterSichtbar\` an ist.
-Vor dem Livegang: alle Punkte erledigen, dann den Schalter ausschalten.
+Normale Seiten zeigen keine Platzhalter, der Satz bleibt ohne sie stehen. Impressum und Datenschutz zeigen sie weiter.
+Zum Durchgehen \`site.flags.platzhalterSichtbar\` einschalten, dann erscheinen alle als markierte Felder.
 
 ## Zentrale Angaben (src/config)
 
@@ -91,6 +105,12 @@ ${konfig.length ? konfig.map((k) => `- [ ] \`${k}\`${hinweis[k] ? `: ${hinweis[k
 ## Von Hand prüfen
 
 ${pruefen.map((p) => `- [ ] ${p}`).join('\n')}
+
+## In den Texten
+
+Bei [BEISPIEL] steht ein Vorschlag im Text. Bitte bestätigen oder streichen, dann die Markierung entfernen.
+
+${[...quelle].map(([f, l]) => `- \`${f}\`: ${l.join(', ')}`).join('\n')}
 
 ## Sichtbar auf der Website (${zeilen.length})
 

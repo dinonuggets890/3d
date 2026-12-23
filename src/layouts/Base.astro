@@ -33,8 +33,7 @@ const speculation = JSON.stringify({
     <meta name="description" content={meta.description} />
     <meta name="robots" content={robots} />
     {path !== '/404' && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#F4F1EB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ECEFEB" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:site_name" content={site.name} />
@@ -50,16 +49,11 @@ const speculation = JSON.stringify({
     <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
     <link rel="manifest" href={u('/site.webmanifest')} />
     <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-mono" />
     <script is:inline>
       (function () {
-        var d = document.documentElement, s = localStorage;
+        var d = document.documentElement;
         d.classList.add('js');
-        try {
-          var t = s.getItem('zw-theme');
-          if (t === 'light' || t === 'dark') d.dataset.theme = t;
-          if (s.getItem('zw-motion') === 'paused') d.classList.add('paused');
-        } catch (e) {}
+        try { if (localStorage.getItem('zw-motion') === 'paused') d.classList.add('paused'); } catch (e) {}
       })();
     </script>
     <script type="speculationrules" set:html={speculation} />
@@ -68,10 +62,9 @@ const speculation = JSON.stringify({
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#inhalt">Zum Inhalt springen</a>
-    <div class="filament" aria-hidden="true"></div>
     <Header path={path} />
     {PREVIEW && (
-      <div class="preview-flag" role="note">Vorschau. Inhalte mit Platzhaltern, Formular sendet noch nicht.</div>
+      <div class="preview-flag" role="note">Vorschau, das Formular sendet noch nicht</div>
     )}
     <main id="inhalt" tabindex="-1">
       <slot />
@@ -86,8 +79,7 @@ const speculation = JSON.stringify({
 <style>
   main { display: block; outline: none; }
   .preview-flag {
-    position: fixed; right: 12px; bottom: 12px; z-index: 70; max-width: 260px; padding: 8px 12px; border-radius: 10px;
-    background: var(--ink); color: var(--bg); font-family: var(--font-mono), monospace; font-size: .68rem; line-height: 1.4;
-    box-shadow: 0 6px 24px rgb(0 0 0 / .25); pointer-events: none; opacity: .92;
+    position: fixed; right: 12px; bottom: 12px; z-index: 70; padding: 8px 14px; border-radius: 99px;
+    background: #0B1713; color: #ECEFEB; font-size: .8125rem; line-height: 1.4; pointer-events: none;
   }
 </style>

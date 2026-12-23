@@ -219,4 +219,4 @@ if (!empty($conf['bestaetigung'])) {
     @mail($email, mb_encode_mimeheader('Ihre Anfrage bei ' . $conf['name'], 'UTF-8', 'Q'), $txt, $k2, '-f' . $absender);
 }
 
-antwort(true, 'Bassd. Ihre Anfrage ist angekommen.', 200);
+antwort(true, 'Vielen Dank. Ihre Anfrage ist angekommen.', 200);

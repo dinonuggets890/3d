@@ -1,7 +1,7 @@
 """
-Wortmarke als Pfade: schneidet Archivo bei Breite 125 und Gewicht 800 aus der
+Wortmarke als Pfade: schneidet Mona Sans mit Gewicht 640 aus der
 Variablen Schrift und gibt die Umrisse als JSON aus (Schrifteinheiten, y nach oben).
-Aufruf: python3 tools/design/wordmark.py Zirbel werk
+Aufruf: python3 tools/design/wordmark.py Zirbelwerk
 Wird von scripts/brand.mjs genutzt, damit die Logo-Dateien ohne Schrift auskommen.
 """
 import json
@@ -14,8 +14,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-FONT = Path(__file__).resolve().parents[2] / 'src/assets/fonts/archivo.woff2'
-TRACKING = -0.01  # wie .word im Logo: letter-spacing -.01em
+FONT = Path(__file__).resolve().parents[2] / 'src/assets/fonts/mona-sans.woff2'
+TRACKING = -0.045  # wie .word im Logo: letter-spacing -.045em
 
 
 def pair_kerning(font):
@@ -66,7 +66,7 @@ def kern_value(kern, a, b):
 
 def main(parts):
     font = TTFont(FONT)
-    font = instantiateVariableFont(font, {'wght': 800, 'wdth': 125}, inplace=False)
+    font = instantiateVariableFont(font, {a.axisTag: {'wght': 640}.get(a.axisTag, a.defaultValue) for a in font['fvar'].axes}, inplace=False)
     upm = font['head'].unitsPerEm
     cmap = font.getBestCmap()
     gs = font.getGlyphSet()
@@ -103,4 +103,4 @@ def main(parts):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['Zirbel', 'werk'])
+    main(sys.argv[1:] or ['Zirbelwerk'])

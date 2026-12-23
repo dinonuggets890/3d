@@ -1,4 +1,4 @@
-/** Mischpult: Regler bewegen den Zeiger. Gewichte sind grobe Orientierung, keine Kalkulation. */
+/** Mischpult: Regler ändern Wort, Gewicht und Breite. Gewichte sind grobe Orientierung, keine Kalkulation. */
 const GEWICHT: Record<string, number[]> = {
   konstruktion: [0, 2, 4],
   material: [0, 1, 2.5],
@@ -8,7 +8,6 @@ const GEWICHT: Record<string, number[]> = {
 
 export default function mixer(root: HTMLElement) {
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-f]')];
-  const needle = root.querySelector<SVGGElement>('[data-needle]')!;
   const level = root.querySelector('[data-level]')!;
   const drivers = root.querySelector('[data-drivers]')!;
   const per = root.querySelector('[data-per]')!;
@@ -25,7 +24,7 @@ export default function mixer(root: HTMLElement) {
       if (v === 2) treiber.push(stufen[v]);
     });
     const k = Math.min(1, sum / 11.4);
-    needle.style.setProperty('--a', `${(-80 + k * 160).toFixed(1)}deg`);
+    root.style.setProperty('--k', k.toFixed(2));
     level.textContent = k < 0.28 ? 'gering' : k < 0.62 ? 'mittel' : 'hoch';
     drivers.textContent = treiber.length ? `Preistreiber: ${treiber.join(', ')}.` : 'Kein großer Preistreiber dabei.';
     const menge = +(inputs.find((i) => i.dataset.f === 'menge')?.value ?? 0);

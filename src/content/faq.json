@@ -28,7 +28,7 @@
     "antwort": "Auf Wunsch ja. So können Sie das Teil später nachdrucken lassen. [TODO Dateiformate und Konditionen]" },
   { "id": "kosten", "thema": "Kosten & Zeit", "start": true,
     "frage": "Was kostet ein Ersatzteil?",
-    "antwort": "Den größten Teil macht meist der Aufwand für Vermessung und Konstruktion aus, das Material selbst ist selten der Kostentreiber. Ein schlichter Halter ist schneller konstruiert als ein Teil mit Rastnasen und Gewinden. Sie bekommen vorab eine Einschätzung. Preise ab [PREIS] €." },
+    "antwort": "Den größten Teil macht meist der Aufwand für Vermessung und Konstruktion aus, das Material selbst ist selten der Kostentreiber. Ein schlichter Halter ist schneller konstruiert als ein Teil mit Rastnasen und Gewinden. Sie bekommen vorab eine Einschätzung. [TODO Preise ab … €]" },
   { "id": "dauer", "thema": "Kosten & Zeit",
     "frage": "Wie lange dauert es?",
     "antwort": "Das hängt von Konstruktion und Druckzeit ab. Einfache Teile gehen oft schnell, komplexe brauchen manchmal mehrere Passproben. Einen realistischen Termin nenne ich Ihnen mit der Einschätzung. [TODO typische Dauer]" },

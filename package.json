@@ -10,9 +10,14 @@
     "check:contrast": "python3 tools/design/contrast.py tools/design/palettes.json",
     "brand": "node scripts/brand.mjs",
     "placeholders": "node scripts/placeholders.mjs",
+    "stills": "node scripts/stills.mjs",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {
-    "astro": "^7.5.0"
+    "astro": "^7.5.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
   }
 }

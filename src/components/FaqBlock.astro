@@ -1,0 +1,22 @@
+---
+import FaqList from './FaqList.astro';
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+interface Props { titel: string; ids?: string[]; nurStart?: boolean; thema?: string }
+const { titel, ...rest } = Astro.props;
+---
+<section class="section" aria-labelledby="fb-h">
+  <div class="wrap g">
+    <div class="l">
+      <h2 id="fb-h" class="print">{titel}</h2>
+      <a class="link-arrow" href={u('/faq')}>Alle Fragen <Icon name="arrow" /></a>
+    </div>
+    <FaqList {...rest} />
+  </div>
+</section>
+
+<style>
+  .g { display: grid; gap: 40px; }
+  h2 { margin: 0 0 .5em; }
+  @media (min-width: 1000px) { .g { grid-template-columns: 1fr 1.35fr; gap: 72px; align-items: start; } .l { position: sticky; top: 112px; } }
+</style>

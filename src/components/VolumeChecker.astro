@@ -6,8 +6,7 @@
 ---
 <div class="vc" data-island="volume">
   <div class="txt">
-    <p class="eyebrow">Bauraum-Check</p>
-    <h3>Passt Ihr Teil in einem Stück?</h3>
+    <h2 class="print">Passt Ihr Teil in einem Stück?</h2>
     <p class="muted">Geben Sie die ungefähren Außenmaße ein. Der Würfel zeigt den Bauraum des P1S mit 256 Millimetern Kantenlänge.</p>
     <form class="dims" onsubmit="return false">
       <label><span class="mono">Länge</span><input type="number" inputmode="decimal" min="1" max="2000" value="180" data-d="0" /><i>mm</i></label>
@@ -24,28 +23,28 @@
 </div>
 
 <style>
-  .vc { display: grid; gap: 28px; align-items: center; padding: clamp(20px, 3vw, 40px); border-radius: 24px; background: var(--band-2); border: 1px solid var(--hair); }
+  .vc { display: grid; gap: 28px; align-items: center;  }
   @media (min-width: 900px) { .vc { grid-template-columns: 1fr 1.1fr; } }
-  h3 { font-size: var(--fs-3); }
+  h2 { margin: 0 0 .5em; }
   .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
   label { display: grid; gap: 6px; position: relative; }
-  label .mono { font-size: .64rem; color: var(--muted); }
+  label .mono { font-size: .875rem; color: var(--muted); }
   input {
-    width: 100%; padding: 12px 34px 12px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: var(--band);
-    color: var(--on-band); font-weight: 700; font-size: 1.1rem; font-stretch: 110%;
+    width: 100%; padding: 12px 34px 12px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: var(--bg);
+    color: var(--ink); font-weight: 620; font-size: 1.1rem;
   }
   input:focus-visible { outline: 3px solid var(--cta-band); outline-offset: 1px; }
-  label i { position: absolute; right: 10px; bottom: 14px; font-style: normal; color: var(--muted); font-size: .8rem; }
-  .verdict { font-weight: 800; font-stretch: 115%; font-size: var(--fs-1); color: var(--green-band); min-height: 1.6em; }
-  .verdict.split { color: var(--gold-band); }
-  .small { font-size: .86rem; }
+  label i { position: absolute; right: 10px; bottom: 14px; font-style: normal; color: var(--muted); font-size: .875rem; }
+  .verdict { font-weight: 640; font-size: var(--fs-1); color: var(--green-text); min-height: 1.6em; }
+  .verdict.split { color: var(--red-text); }
+  .small { font-size: .875rem; }
   .iso { width: 100%; max-width: 520px; margin-inline: auto; overflow: visible; }
-  .iso :global(.edge) { fill: none; stroke: rgb(255 255 255 / .28); stroke-width: 1.2; }
-  .iso :global(.edge.back) { stroke-dasharray: 4 4; stroke: rgb(255 255 255 / .16); }
-  .iso :global(.lbl) { font: 600 10px var(--font-mono), monospace; fill: var(--muted-band); }
-  .iso :global(.f1) { fill: #2E8B47; }
-  .iso :global(.f2) { fill: #24703A; }
-  .iso :global(.f3) { fill: #3FA055; }
-  .iso :global(.seam) { stroke: #FF6A3D; stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+  .iso :global(.edge) { fill: none; stroke: var(--line); stroke-width: 1.2; }
+  .iso :global(.edge.back) { stroke-dasharray: 4 4; stroke: var(--hair); }
+  .iso :global(.lbl) { font: 600 10px var(--font-mono), monospace; fill: var(--muted); }
+  .iso :global(.f1) { fill: #FF5A1F; }
+  .iso :global(.f2) { fill: #DB4308; }
+  .iso :global(.f3) { fill: #FF7A47; }
+  .iso :global(.seam) { stroke: #0B1713; stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
   .iso :global(.over) { opacity: .5; }
 </style>

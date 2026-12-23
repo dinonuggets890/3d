@@ -152,7 +152,7 @@ export default function form(f: HTMLFormElement) {
       const data = await res.json().catch(() => ({ ok: false, nachricht: 'Unerwartete Antwort.' }));
       if (res.ok && data.ok) {
         f.querySelectorAll('.step, .nav, .progress').forEach((el) => ((el as HTMLElement).hidden = true));
-        say('ok', '<h2>Bassd.</h2><p>Ihre Anfrage ist angekommen. Ich melde mich bei Ihnen, meistens per E-Mail.</p>');
+        say('ok', '<h2>Vielen Dank.</h2><p>Ihre Anfrage ist angekommen. Ich melde mich bei Ihnen, meistens per E-Mail.</p>');
         status.tabIndex = -1;
         status.focus();
       } else {

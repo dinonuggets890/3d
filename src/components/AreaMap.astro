@@ -37,17 +37,17 @@ const umland = site.einzugsgebiet.umland.filter((s) => lage[s]);
 </figure>
 
 <style>
-  .map { margin: 0; border-radius: 22px; border: 1px solid var(--hair); background: var(--surface); padding: 14px; }
+  .map { margin: 0; border-radius: var(--radius); background: var(--surface); padding: 14px; }
   svg { width: 100%; height: auto; display: block; }
   .lech, .wertach { fill: none; stroke: #4F8FC0; stroke-width: 6; stroke-linecap: round; opacity: .55; }
   .wertach { stroke-width: 4; }
   .river { font: 600 10px var(--font-mono), monospace; fill: #4F8FC0; letter-spacing: .08em; }
   .city { fill: color-mix(in srgb, var(--leaf) 10%, transparent); stroke: color-mix(in srgb, var(--leaf) 55%, transparent); stroke-dasharray: 6 5; }
   .pl circle { fill: var(--leaf); stroke: var(--surface); stroke-width: 2.5; }
-  .pl text { font: 700 12px var(--font-sans), sans-serif; fill: var(--ink); font-stretch: 108%; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+  .pl text { font: 700 12px var(--font-sans), sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
   .umland circle { fill: var(--brass); }
   .umland text { font-weight: 600; fill: var(--muted); }
   .core circle { fill: var(--red); }
   figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 6px 2px; }
-  figcaption .mono { font-size: .6rem; color: var(--muted); }
+  figcaption .mono { font-size: .875rem; color: var(--muted); }
 </style>

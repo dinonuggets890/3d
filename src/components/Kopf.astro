@@ -1,0 +1,25 @@
+---
+/** Seitenkopf der Unterseiten: große Überschrift, darunter Einleitung und optional weiterer Inhalt. */
+import Crumbs from './Crumbs.astro';
+interface Props { titel: string; lead?: string; trail: { name: string; path: string }[]; eng?: boolean }
+const { titel, lead, trail, eng } = Astro.props;
+---
+<section class:list={['kopf', { eng }]}>
+  <div class="wrap">
+    <Crumbs trail={trail} />
+    <h1 class="print">{titel}</h1>
+    <div class="u">
+      {lead && <p class="lead rise">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .kopf { padding-block: clamp(124px, 12vw, 200px) clamp(56px, 7vw, 120px); }
+  .eng { padding-bottom: clamp(32px, 4vw, 56px); }
+  h1 { font-size: min(10vw, clamp(2.7rem, 1.2rem + 6vw, 7.6rem)); max-width: 13ch; margin: 0; }
+  .u { margin-top: clamp(28px, 4vw, 64px); display: grid; gap: 28px; justify-items: start; }
+  .u .lead { margin: 0; }
+  @media (min-width: 1000px) { .u { margin-left: 50%; } }
+</style>

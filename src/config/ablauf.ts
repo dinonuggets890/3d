@@ -11,5 +11,5 @@ export const schritte = [
   { id: 'druck', titel: 'Druck', icon: 'layers',
     text: 'Schicht für Schicht im passenden Material, so ausgerichtet, dass die Kräfte entlang der Schichten laufen.' },
   { id: 'passprobe', titel: 'Passprobe', icon: 'check',
-    text: 'Das neue Teil muss sitzen. Passt es nicht perfekt, wird nachgebessert. Erst dann ist der Auftrag fertig. Des hebt.' },
+    text: 'Das neue Teil muss sitzen. Passt es nicht perfekt, wird nachgebessert. Erst dann ist der Auftrag fertig.' },
 ] as const;

@@ -19,20 +19,20 @@ const trail = [{ name: 'Start', path: '/' }, { name: 'Impressum', path: '/impres
 ---
 <Base path="/impressum" schema={[betrieb(), breadcrumbs(trail)]}>
   <Legal titel="Impressum" path="/impressum" label="Impressum" stand={site.rechtStand} toc={toc}>
-    <p class="mono"><Ph>Impressum vor Veröffentlichung prüfen lassen</Ph></p>
+    <p class="mono"><Ph immer>Impressum vor Veröffentlichung prüfen lassen</Ph></p>
 
     <h2 id="anbieter">Angaben nach § 5 DDG</h2>
     <address>
       {site.inhaber}<br />
       {site.name}<br />
-      {a ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <><Ph>Straße und Hausnummer</Ph><br /><Ph>PLZ</Ph> Augsburg</>}<br />
+      {a ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <><Ph immer>Straße und Hausnummer</Ph><br /><Ph immer>PLZ</Ph> Augsburg</>}<br />
       Deutschland
     </address>
 
     <h2 id="kontakt">Kontakt</h2>
     <p>
       E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a><br />
-      Telefon: {site.telefon ? <a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a> : <Ph>Telefon</Ph>}<br />
+      Telefon: {site.telefon ? <a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a> : <Ph immer>Telefon</Ph>}<br />
       Anfrageformular: <a href={u('/anfrage')}>{site.domain}/anfrage</a>
     </p>
 
@@ -42,15 +42,15 @@ const trail = [{ name: 'Start', path: '/' }, { name: 'Impressum', path: '/impres
       : <p>Umsatzsteuer wird nach den gesetzlichen Vorschriften berechnet.</p>}
     {site.ustId && <p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: {site.ustId}</p>}
     {site.wirtschaftsId && <p>Wirtschafts-Identifikationsnummer nach § 139c AO: {site.wirtschaftsId}</p>}
-    {!site.ustId && !site.wirtschaftsId && <p><Ph>USt-IdNr. oder Wirtschafts-ID eintragen, falls vorhanden</Ph></p>}
+    {!site.ustId && !site.wirtschaftsId && <p><Ph immer>USt-IdNr. oder Wirtschafts-ID eintragen, falls vorhanden</Ph></p>}
 
     <h2 id="verantwortlich">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
     <p>{site.inhaber}, Anschrift wie oben.</p>
 
     <h2 id="streit">Verbraucherstreitbeilegung</h2>
-    <p>Ich bin nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. <Ph>prüfen</Ph></p>
+    <p>Ich bin nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. <Ph immer>prüfen</Ph></p>
 
     <h2 id="bilder">Bildnachweis</h2>
-    <p>Fotos, Grafiken und Animationen auf dieser Website: {site.inhaber}. <Ph>bestätigen</Ph></p>
+    <p>Fotos, Grafiken und Animationen auf dieser Website: {site.inhaber}. <Ph immer>bestätigen</Ph></p>
   </Legal>
 </Base>

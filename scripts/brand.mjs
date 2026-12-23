@@ -16,7 +16,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { signet, favicon, LOGO } = await import(path.join(root, 'src/lib/zirbel.ts'));
+const { MARKE, MARKE_BOX: box, MARKE_FARBE } = await import(path.join(root, 'src/lib/marke.ts'));
 const { site } = await import(path.join(root, 'src/config/site.ts'));
 
 let chromium, sharp;
@@ -37,40 +37,17 @@ const dist = path.join(root, 'dist');
 for (const d of ['logo', 'og']) mkdirSync(path.join(pub, d), { recursive: true });
 
 const C = {
-  ink: '#1B1D1F',
-  paper: '#F4F1EB',
-  night: '#131517',
-  onNight: '#ECE8E1',
-  gold: '#9A7A3E',
-  goldNight: '#C2A262',
+  ink: MARKE_FARBE.hell,
+  paper: '#ECEFEB',
+  night: '#0B1F18',
+  onNight: MARKE_FARBE.dunkel,
+  teil: MARKE_FARBE.teil,
 };
 const r2 = (n) => Math.round(n * 100) / 100;
 
 /* ---------- Signet ---------- */
-const g = signet();
-const box = (() => {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of g.pills) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + p.w); y1 = Math.max(y1, p.y + p.h); }
-  for (const v of g.volutes) { x0 = Math.min(x0, v.cx - v.r); x1 = Math.max(x1, v.cx + v.r); }
-  return { x: r2(x0), y: r2(y0), w: r2(x1 - x0), h: r2(y1 - y0) };
-})();
-
-/** Signet als SVG-Fragment im eigenen Koordinatensystem. mono: eine Farbe, sonst Grün und Gold. */
-function signetShapes({ mono = null, detail = true } = {}) {
-  let s = '';
-  for (const p of g.pills) s += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${r2(p.h / 2)}" fill="${mono ?? p.fill}"/>`;
-  if (detail && !mono) {
-    for (const p of g.pills) {
-      s += `<rect x="${r2(p.x + 0.9)}" y="${r2(p.y + 0.55)}" width="${r2(Math.max(0, p.w - 1.8))}" height="${r2(p.h * 0.28)}" rx="${r2(p.h * 0.14)}" fill="${p.hl}" opacity=".5"/>`;
-    }
-  }
-  for (const v of g.volutes) {
-    s += mono
-      ? `<circle cx="${v.cx}" cy="${v.cy}" r="${r2(v.r * 0.71)}" fill="none" stroke="${mono}" stroke-width="${r2(v.r * 0.58)}"/>`
-      : `<circle cx="${v.cx}" cy="${v.cy}" r="${v.r}" fill="${LOGO.goldAlt}"/><circle cx="${v.cx}" cy="${v.cy}" r="${r2(v.r * 0.42)}" fill="${LOGO.goldLight}"/>`;
-  }
-  return s;
-}
+/** farbe: Farbe der Schichten, teil: Farbe des Ersatzteils (gleich = einfarbig) */
+const signetShapes = ({ farbe = C.ink, teil = C.teil } = {}) => MARKE.map((m) => `<path fill="${m.teil ? teil : farbe}" d="${m.d}"/>`).join('');
 /** Signet in ein Zielrechteck setzen (Höhe h, linke obere Ecke x, y). */
 const placeSignet = (x, y, h, opts) => {
   const k = h / box.h;
@@ -81,9 +58,7 @@ const svgDoc = (w, h, body, title) =>
 
 /* ---------- Wortmarke als Pfade ---------- */
 const name = site.name;
-const cut = name.toLowerCase().lastIndexOf('werk');
-const parts = cut > 0 ? [name.slice(0, cut), name.slice(cut)] : [name];
-const wm = JSON.parse(execFileSync('python3', [path.join(root, 'tools/design/wordmark.py'), ...parts], { encoding: 'utf8' }));
+const wm = JSON.parse(execFileSync('python3', [path.join(root, 'tools/design/wordmark.py'), name], { encoding: 'utf8' }));
 const [bx0, by0, bx1, by1] = wm.bbox;
 
 /** Wortmarke mit Höhe der Großbuchstaben cap, Grundlinie bei y, links bei x. Liefert Fragment und Breite. */
@@ -96,51 +71,38 @@ function wordmark(x, y, cap, colors) {
 }
 
 /* ---------- Logo-Dateien ---------- */
-function querformat(colors, mono) {
-  const H = 100;
-  const sw = (box.w / box.h) * H;
-  const cap = H * 0.36;
-  const gap = H * 0.22;
-  const k = cap / wm.capHeight;
-  const base = H / 2 + cap / 2;
-  const w = wordmark(sw + gap, base, cap, colors);
-  const top = Math.min(0, base - by1 * k);
-  const bottom = Math.max(H, base - by0 * k);
-  const body = `<g transform="translate(0 ${r2(-top)})">${placeSignet(0, 0, H, { mono })}${w.body}</g>`;
-  return svgDoc(sw + gap + w.w, bottom - top, body, name);
+const HELL = { farbe: C.ink }, NEG = { farbe: C.onNight }, MONO = { farbe: C.ink, teil: C.ink }, WEISS = { farbe: '#FFFFFF', teil: '#FFFFFF' };
+function querformat(f) {
+  const H = 100, sw = (box.w / box.h) * H, cap = H * 0.47;
+  const w = wordmark(sw + H * 0.27, H / 2 + cap / 2, cap, [f.farbe]);
+  return svgDoc(sw + H * 0.27 + w.w, H, placeSignet(0, 0, H, f) + w.body, name);
 }
-function hochformat(colors, mono) {
-  const H = 100;
-  const sw = (box.w / box.h) * H;
-  const cap = H * 0.27;
-  const k = cap / wm.capHeight;
-  const ww = (bx1 - bx0) * k;
-  const W = Math.max(ww, sw);
-  const base = H + H * 0.2 + by1 * k;
-  const w = wordmark((W - ww) / 2, base, cap, colors);
-  const body = placeSignet((W - sw) / 2, 0, H, { mono }) + w.body;
-  return svgDoc(W, base - by0 * k, body, name);
+function hochformat(f) {
+  const H = 100, sw = (box.w / box.h) * H, cap = H * 0.24, k = cap / wm.capHeight;
+  const ww = (bx1 - bx0) * k, W = Math.max(ww, sw), base = H * 1.2 + by1 * k;
+  const w = wordmark((W - ww) / 2, base, cap, [f.farbe]);
+  return svgDoc(W, Math.max(w.bottom, base) + 1, placeSignet((W - sw) / 2, 0, H, f) + w.body, name);
 }
-
+const signetDoc = (f) => svgDoc(box.w * 10, box.h * 10, placeSignet(0, 0, box.h * 10, f), `${name} Signet`);
 const logos = {
-  'zirbelwerk-signet.svg': svgDoc(box.w * 10, box.h * 10, placeSignet(0, 0, box.h * 10, {}), `${name} Signet`),
-  'zirbelwerk-signet-mono.svg': svgDoc(box.w * 10, box.h * 10, placeSignet(0, 0, box.h * 10, { mono: C.ink }), `${name} Signet`),
-  'zirbelwerk-signet-weiss.svg': svgDoc(box.w * 10, box.h * 10, placeSignet(0, 0, box.h * 10, { mono: '#FFFFFF' }), `${name} Signet`),
-  'zirbelwerk-quer.svg': querformat([C.ink, C.gold]),
-  'zirbelwerk-quer-negativ.svg': querformat([C.onNight, C.goldNight]),
-  'zirbelwerk-quer-mono.svg': querformat([C.ink], C.ink),
-  'zirbelwerk-quer-weiss.svg': querformat(['#FFFFFF'], '#FFFFFF'),
-  'zirbelwerk-hoch.svg': hochformat([C.ink, C.gold]),
-  'zirbelwerk-hoch-negativ.svg': hochformat([C.onNight, C.goldNight]),
+  'zirbelwerk-signet.svg': signetDoc(HELL),
+  'zirbelwerk-signet-negativ.svg': signetDoc(NEG),
+  'zirbelwerk-signet-mono.svg': signetDoc(MONO),
+  'zirbelwerk-signet-weiss.svg': signetDoc(WEISS),
+  'zirbelwerk-quer.svg': querformat(HELL),
+  'zirbelwerk-quer-negativ.svg': querformat(NEG),
+  'zirbelwerk-quer-mono.svg': querformat(MONO),
+  'zirbelwerk-quer-weiss.svg': querformat(WEISS),
+  'zirbelwerk-hoch.svg': hochformat(HELL),
+  'zirbelwerk-hoch-negativ.svg': hochformat(NEG),
 };
 for (const [f, svg] of Object.entries(logos)) writeFileSync(path.join(pub, 'logo', f), svg);
 
-/* ---------- Favicon (vereinfacht für 16 bis 48 Pixel) ---------- */
-const favRects = favicon()
-  .map((p) => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${r2(Math.min(p.h, p.w) / 2)}" fill="${p.fill}"/>`)
-  .join('');
-const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${favRects}</svg>\n`;
-writeFileSync(path.join(pub, 'favicon.svg'), favSvg);
+/* ---------- Favicon: folgt hellem und dunklem Browser ---------- */
+const fav = (stil) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 0 100 100">${stil}${MARKE.map((m) => `<path class="${m.teil ? 't' : 'm'}" d="${m.d}"/>`).join('')}</svg>\n`;
+writeFileSync(path.join(pub, 'favicon.svg'), fav(`<style>.m{fill:${C.ink}}.t{fill:${C.teil}}@media(prefers-color-scheme:dark){.m{fill:${C.onNight}}}</style>`));
+// Die ICO-Datei kann nicht umschalten: Signet auf heller Kachel, damit es überall lesbar bleibt
+const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -12 124 124"><rect x="-14" y="-12" width="124" height="124" rx="26" fill="${C.paper}"/>${signetShapes(HELL)}</svg>`;
 
 /* ---------- Rastern mit Chromium ---------- */
 const browser = await chromium.launch();
@@ -234,8 +196,12 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 const b64 = (f) => readFileSync(path.join(root, f)).toString('base64');
-const fonts = `@font-face{font-family:A;src:url(data:font/woff2;base64,${b64('src/assets/fonts/archivo.woff2')}) format('woff2');font-weight:400 800;font-stretch:100% 125%}
-@font-face{font-family:M;src:url(data:font/woff2;base64,${b64('src/assets/fonts/martian-mono.woff2')}) format('woff2');font-weight:400 800;font-stretch:87.5% 112.5%}`;
+const fonts = `@font-face{font-family:M;src:url(data:font/woff2;base64,${b64('src/assets/fonts/mona-sans.woff2')}) format('woff2');font-weight:200 900}`;
+/** Bild je Vorschau: Filmszenen füllen die Fläche, Bauteile stehen rechts. */
+const BILD = {
+  start: ['film-0', 'hell'], anfrage: ['ersatzteil', 'hell'], ablauf: ['film-3', 'dunkel'], materialien: ['film-4', 'dunkel'], 'ueber-mich': ['film-0', 'hell'],
+  ersatzteile: ['ersatzteil', 'hell'], '3d-scan': ['scan', 'hell'], cad: ['cad', 'hell'], kleinserien: ['serie', 'hell'], unternehmen: ['vorrichtung', 'hell'], prototypen: ['mehrfarb', 'hell'], faq: ['ersatzteil', 'hell'],
+};
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
@@ -247,37 +213,28 @@ for (const f of seiten) {
   const m = s.match(/property="og:image" content="[^"]*\/og\/([^".]+)\.png"/);
   const h = s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   if (!m || !h || og.has(m[1]) || f === '404.html') continue;
-  const crumb = s.match(/aria-current="page"[^>]*>([^<]+)</);
-  og.set(m[1], { titel: text(h[1]), label: crumb && f !== 'index.html' ? text(crumb[1]) : '3D-Druck · 3D-Scan · CAD' });
+  og.set(m[1], text(h[1]).replace(/ ([.?!])/g, '$1'));
 }
 
-const ogSignet = placeSignet(0, 0, 470, {});
-const wmFoot = (() => {
-  const w = wordmark(0, 30, 30, [C.onNight, C.goldNight]);
-  return `<svg viewBox="0 ${r2(w.top - 2)} ${r2(w.w)} ${r2(w.bottom - w.top + 4)}" height="${r2(w.bottom - w.top + 4)}">${w.body}</svg>`;
-})();
-for (const [key, { titel, label }] of og) {
+for (const [key, titel] of og) {
+  const [bild, ton] = BILD[key] ?? ['film-0', 'hell'];
+  const film = bild.startsWith('film'), dunkel = ton === 'dunkel';
   const html = `<style>${fonts}
-  .og{width:1200px;height:630px;position:relative;overflow:hidden;background:${C.night};color:${C.onNight};font-family:A,sans-serif}
-  .lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 3px,transparent 3px 12px)}
-  .glow{position:absolute;right:-160px;top:-120px;width:820px;height:820px;background:radial-gradient(closest-side,rgba(46,139,71,.30),rgba(46,139,71,0))}
-  .plate{position:absolute;right:100px;bottom:52px;width:360px;height:14px;border-radius:7px;background:#2A2E31}
-  .sig{position:absolute;right:120px;top:66px;width:${r2((box.w / box.h) * 470)}px;height:470px;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
-  .txt{position:absolute;left:80px;top:70px;bottom:64px;width:660px;display:flex;flex-direction:column}
-  .eb{font-family:M;font-size:21px;letter-spacing:.08em;text-transform:uppercase;color:${C.goldNight};display:flex;align-items:center;gap:14px}
-  .eb i{display:inline-block;width:20px;height:9px;border-radius:5px;background:#2E8B47}.eb i+i{background:#D9A93A;margin-left:-8px}
-  h1{font-weight:800;font-stretch:125%;font-size:80px;line-height:1.02;letter-spacing:-.02em;margin:auto 0;max-height:330px;overflow:hidden;text-wrap:balance}
-  .ft{display:flex;align-items:center;justify-content:space-between;font-family:M;font-size:21px;color:#B9BDC0;letter-spacing:.04em}
+  .og{width:1200px;height:630px;position:relative;overflow:hidden;background:${dunkel ? C.night : C.paper};color:${dunkel ? C.onNight : C.ink};font-family:M,sans-serif}
+  .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .teil{position:absolute;right:20px;top:35px;width:560px;height:560px;object-fit:contain}
+  h1{position:absolute;left:64px;top:60px;width:${film ? 560 : 600}px;margin:0;font-weight:640;font-size:92px;line-height:.98;letter-spacing:-.055em;max-height:400px;text-wrap:balance}
+  .logo{position:absolute;left:64px;bottom:56px;height:72px}
   </style>
-  <div class="og"><div class="lines"></div><div class="glow"></div><div class="plate"></div>
-  <svg class="sig" viewBox="0 0 ${r2((box.w / box.h) * 470)} 470">${ogSignet}</svg>
-  <div class="txt"><div class="eb"><i></i><i></i>${esc(label)}</div><h1>${esc(titel)}</h1>
-  <div class="ft">${wmFoot}<span>${site.domain}</span></div></div></div>
-  <script>const h=document.querySelector('h1');let s=80;while(h.scrollHeight>h.clientHeight+2&&s>44){s-=2;h.style.fontSize=s+'px'}</script>`;
+  <div class="og"><img class="${film ? 'film' : 'teil'}" src="data:image/webp;base64,${b64(`public/stills/${bild}.webp`)}">
+  <h1>${esc(titel)}</h1>${logos[dunkel ? 'zirbelwerk-quer-negativ.svg' : 'zirbelwerk-quer.svg'].replace('<svg ', '<svg class="logo" ').replace(/ width="[^"]*" height="[^"]*" role/, ' role')}</div>`;
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>html,body{margin:0}</style></head><body>${html}</body></html>`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(50);
+  await page.evaluate(() => {
+    const h = document.querySelector('h1');
+    for (let s = 92; (h.scrollHeight > 402 || h.scrollWidth > h.clientWidth) && s > 44; s -= 2) h.style.fontSize = `${s - 2}px`;
+  });
   const buf = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1200, height: 630 } });
   await savePng(path.join(pub, 'og', `${key}.png`), buf);
   console.log(`og/${key}.png  ${titel}`);

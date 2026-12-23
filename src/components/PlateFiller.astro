@@ -45,9 +45,9 @@ const felder = [
   @media (min-width: 900px) { .pf { grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center; } }
   .stage { position: relative; padding: 18px 18px 28px; }
   .plate { position: relative; width: 100%; max-width: 520px; display: block; margin-inline: auto; transform: perspective(1200px) rotateX(24deg); transform-origin: 50% 80%; filter: drop-shadow(0 26px 30px rgb(0 0 0 / .22)); }
-  .rim { fill: #2A2E33; }
-  .pei { fill: #3A3F45; }
-  .pei-dot { fill: #4A5057; }
+  .rim { fill: #0B1F18; }
+  .pei { fill: #123026; }
+  .pei-dot { fill: #1F4A3B; }
   .lbl { font: 700 9px var(--font-mono), monospace; fill: var(--muted); }
   .plate :global(.part) { fill: var(--leaf); stroke: color-mix(in srgb, #000 30%, var(--leaf)); stroke-width: .8; transform-box: fill-box; transform-origin: 50% 50%; animation: platefille-pop 420ms var(--ease-out) both; animation-delay: calc(min(var(--i), 40) * 12ms); }
   .plate :global(.part.alt) { fill: var(--brass); stroke: color-mix(in srgb, #000 30%, var(--brass)); }
@@ -55,18 +55,17 @@ const felder = [
   @keyframes platefille-pop { from { transform: scale(.2); opacity: 0; } }
   .stack { position: absolute; inset: 18px 18px 28px; display: grid; pointer-events: none; }
   .stack :global(i) {
-    grid-area: 1 / 1; display: block; width: min(100%, 520px); aspect-ratio: 1; margin-inline: auto; border-radius: 12px; background: #2A2E33;
+    grid-area: 1 / 1; display: block; width: min(100%, 520px); aspect-ratio: 1; margin-inline: auto; border-radius: 12px; background: #0B1F18;
     transform: perspective(1200px) rotateX(24deg) translateY(calc(var(--k) * -14px)) scale(calc(1 - var(--k) * .03)); transform-origin: 50% 80%; opacity: calc(.5 - var(--k) * .1);
   }
-  .ctrl { display: grid; gap: 16px; padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--hair); }
+  .ctrl { display: grid; gap: 16px;  }
   :global(html:not(.js)) .ctrl .field { display: none; }
   .field label { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; margin-bottom: 6px; }
-  output { font-family: var(--font-mono), monospace; font-size: .85rem; color: var(--green-text); font-weight: 700; }
-  input[type='range'] { width: 100%; accent-color: var(--leaf); }
+  output { font-family: var(--font-mono), monospace; font-size: .875rem; color: var(--green-text); font-weight: 620; }
   .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
-  .res div { padding: 14px 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--hair); }
-  .res dt { font-size: .64rem; color: var(--muted); }
-  .res dd { margin: 4px 0 0; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; font-stretch: 118%; line-height: 1; font-variant-numeric: tabular-nums; }
+  .res div { padding: 14px 0; border-top: 1px solid var(--hair); }
+  .res dt { font-size: .875rem; color: var(--muted); }
+  .res dd { margin: 4px 0 0; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 640; line-height: 1; }
   .note { margin: 0; font-size: .88rem; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .plate { transform: none; } .stack { display: none; } }
 </style>

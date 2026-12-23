@@ -19,23 +19,12 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Archivo',
+      name: 'Mona Sans',
       cssVariable: '--font-sans',
       fallbacks: ['Arial', 'sans-serif'],
       options: {
         variants: [
-          { src: ['./src/assets/fonts/archivo.woff2'], weight: '400 800', style: 'normal', stretch: '100% 125%', display: 'swap' },
-        ],
-      },
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Martian Mono',
-      cssVariable: '--font-mono',
-      fallbacks: ['Courier New', 'monospace'],
-      options: {
-        variants: [
-          { src: ['./src/assets/fonts/martian-mono.woff2'], weight: '400 800', style: 'normal', stretch: '87.5% 112.5%', display: 'swap' },
+          { src: ['./src/assets/fonts/mona-sans.woff2'], weight: '200 900', style: 'normal', stretch: '75% 125%', display: 'swap' },
         ],
       },
     },

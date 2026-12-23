@@ -8,7 +8,7 @@ const pts = (deg: number) => Array.from({ length: N }, (_, i) => {
 });
 const start = pts(GOLD);
 ---
-<div class="ph" data-island="phyllo" data-n={N}>
+<div class="phy" data-island="phyllo" data-n={N}>
   <div class="disc">
     <svg viewBox="0 0 300 300" role="img" aria-label="Punkte, die im eingestellten Winkel um die Mitte gedreht sind. Beim goldenen Winkel entstehen Spiralen wie bei einer Zirbelnuss." data-svg>
       {start.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.s.toFixed(2)} style={`--i:${p.i}`} />)}
@@ -26,16 +26,15 @@ const start = pts(GOLD);
 </div>
 
 <style>
-  .ph { display: grid; gap: 24px; align-items: center; }
-  @media (min-width: 900px) { .ph { grid-template-columns: 1fr 1fr; gap: 48px; } }
-  .disc { aspect-ratio: 1; border-radius: 50%; padding: 6%; background: radial-gradient(closest-side, color-mix(in srgb, var(--leaf) 18%, transparent), transparent); }
+  .phy { display: grid; gap: 24px; align-items: center; }
+  @media (min-width: 900px) { .phy { grid-template-columns: 1fr 1fr; gap: 48px; } }
+  .disc { aspect-ratio: 1; border-radius: 50%; padding: 6%; }
   svg { width: 100%; height: auto; overflow: visible; }
   circle { fill: var(--leaf); transition: cx 400ms var(--ease-out), cy 400ms var(--ease-out); }
   circle:nth-child(8n), circle:nth-child(13n) { fill: var(--brass); }
   .ctrl { display: grid; gap: 14px; }
   :global(html:not(.js)) .ctrl label, :global(html:not(.js)) .ctrl input, :global(html:not(.js)) .ctrl .row { display: none; }
-  label { display: flex; justify-content: space-between; font-weight: 700; }
+  label { display: flex; justify-content: space-between; font-weight: 620; }
   output { font-family: var(--font-mono), monospace; color: var(--green-text); }
-  input[type='range'] { width: 100%; accent-color: var(--leaf); }
   .say { margin: 0; color: var(--muted); min-height: 4.5em; }
 </style>

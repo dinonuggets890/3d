@@ -1,8 +1,8 @@
 # Offene Platzhalter
 
-Automatisch erzeugt mit `npm run placeholders` am 2026-12-11.
-Platzhalter erscheinen auf der Seite als markierte Felder, solange `site.flags.platzhalterSichtbar` an ist.
-Vor dem Livegang: alle Punkte erledigen, dann den Schalter ausschalten.
+Automatisch erzeugt mit `npm run placeholders` am 2026-12-23.
+Normale Seiten zeigen keine Platzhalter, der Satz bleibt ohne sie stehen. Impressum und Datenschutz zeigen sie weiter.
+Zum Durchgehen `site.flags.platzhalterSichtbar` einschalten, dann erscheinen alle als markierte Felder.
 
 ## Zentrale Angaben (src/config)
 
@@ -32,34 +32,32 @@ Vor dem Livegang: alle Punkte erledigen, dann den Schalter ausschalten.
 - [ ] CAD-Dateiformate, die Sie liefern, und ob Kunden die Datei bekommen.
 - [ ] Referenzen: erst echte, freigegebene Projekte in src/content/projekte eintragen, dann site.flags.referenzen einschalten.
 
-## Sichtbar auf der Website (27)
+## In den Texten
+
+Bei [BEISPIEL] steht ein Vorschlag im Text. Bitte bestätigen oder streichen, dann die Markierung entfernen.
+
+- `src/components/Foto.astro`: [TODO Foto: {hinweis}]
+- `src/config/ablauf.ts`: [TODO Übergabe: persönlich oder Versand]
+- `src/content/faq.json`: [TODO Übergabe: persönlich in Augsburg, Versand oder beides], [TODO Dateiformate und Konditionen], [TODO Preise ab … €], [TODO typische Dauer]
+- `src/content/leistungen/3d-scan.md`: [BEISPIEL] (4×)
+- `src/content/leistungen/cad-konstruktion.md`: [TODO Austauschformate], [BEISPIEL] (3×)
+- `src/content/leistungen/ersatzteile-nachbauen.md`: [BEISPIEL] (5×)
+- `src/content/leistungen/fuer-unternehmen.md`: [BEISPIEL] (5×), [TODO Geheimhaltungsvereinbarung auf Wunsch]
+- `src/content/leistungen/funktionsteile-kleinserien.md`: [BEISPIEL]
+- `src/content/leistungen/prototypen-mehrfarbdruck.md`: [BEISPIEL] (5×)
+
+## Sichtbar auf der Website (11)
 
 | Art | Platzhalter | Seiten |
 | --- | --- | --- |
-| BEISPIEL | [BEISPIEL] | /3d-scan, /cad-konstruktion, /ersatzteile-nachbauen, /fuer-unternehmen, /funktionsteile-kleinserien, /prototypen-mehrfarbdruck |
-| PREIS | [PREIS] | /, /ablauf-preise, /faq |
-| TODO | [TODO Erreichbarkeit] | alle Seiten |
-| TODO | [TODO Straße, PLZ Augsburg] | alle Seiten |
-| TODO | [TODO Telefon] | alle Seiten |
-| TODO | [TODO Dateiformate und Konditionen] | /3d-scan, /cad-konstruktion, /faq |
-| TODO | [TODO typische Dauer] | /ablauf-preise, /faq, /prototypen-mehrfarbdruck |
-| TODO | [TODO Bauhöhe P3C] | /, /ueber-mich |
-| TODO | [TODO Foto: Porträt in der Werkstatt] | /, /ueber-mich |
 | TODO | [TODO PLZ] | /datenschutz, /impressum |
 | TODO | [TODO prüfen] | /datenschutz, /impressum |
 | TODO | [TODO Straße und Hausnummer] | /datenschutz, /impressum |
-| TODO | [TODO Übergabe: persönlich oder Versand] | /, /ablauf-preise |
-| TODO | [TODO Antwortzeit] | /anfrage |
-| TODO | [TODO Austauschformate] | /cad-konstruktion |
 | TODO | [TODO AV-Vertrag im Strato-Kundenbereich abschließen und Postfach bestätigen] | /datenschutz |
 | TODO | [TODO bestätigen] | /impressum |
 | TODO | [TODO Datenschutzerklärung vor Veröffentlichung prüfen lassen] | /datenschutz |
 | TODO | [TODO Frist] | /datenschutz |
-| TODO | [TODO Geheimhaltungsvereinbarung auf Wunsch] | /fuer-unternehmen |
 | TODO | [TODO Impressum vor Veröffentlichung prüfen lassen] | /impressum |
-| TODO | [TODO MakerWorld-Profil] | /ueber-mich |
 | TODO | [TODO Speicherdauer laut Strato] | /datenschutz |
-| TODO | [TODO Übergabe: persönlich in Augsburg, Versand oder beides] | /faq |
-| TODO | [TODO Übergabe: persönlich oder Versand bestätigen] | /ueber-mich |
+| TODO | [TODO Telefon] | /impressum |
 | TODO | [TODO USt-IdNr. oder Wirtschafts-ID eintragen, falls vorhanden] | /impressum |
-| TODO | [TODO: Ist die erste Einschätzung kostenlos?] | /ersatzteile-nachbauen |

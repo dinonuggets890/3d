@@ -8,7 +8,7 @@ h1: CAD-Konstruktion in Augsburg
 lead: Aus Messwerten, Scan oder Skizze entsteht ein sauberes CAD-Modell. Maßhaltig, druckgerecht und so aufgebaut, dass sich Änderungen leicht einarbeiten lassen.
 visual: cad
 visualTitel: Parametrisch konstruiert
-visualText: Ändern Sie Breite, Bohrung und Wandstärke. Die Zeichnung passt sich sofort an, genau so arbeite ich im CAD.
+visualText: Ändern Sie Durchmesser, Höhe, Bohrung und Rändel. Modell und Zeichnung passen sich sofort an, genau so arbeite ich im CAD.
 punkte:
   - titel: Druckgerecht
     text: Ausrichtung, Überhänge und Wandstärken sind von Anfang an auf den 3D-Druck abgestimmt.

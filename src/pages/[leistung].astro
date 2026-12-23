@@ -1,18 +1,16 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Scene from '../components/Scene.astro';
 import Icon from '../components/Icon.astro';
 import RepairVisual from '../components/RepairVisual.astro';
-import DruckLab from '../components/DruckLab.astro';
 import CadParam from '../components/CadParam.astro';
 import PlateFiller from '../components/PlateFiller.astro';
 import JigDemo from '../components/JigDemo.astro';
 import MultiColor from '../components/MultiColor.astro';
-import FaqList from '../components/FaqList.astro';
-import CtaBand from '../components/CtaBand.astro';
+import FaqBlock from '../components/FaqBlock.astro';
 import MatMini from '../components/MatMini.astro';
 import Crumbs from '../components/Crumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { leistungen, materialien } from '../lib/content';
 import { page } from '../config/pages';
 import { betrieb, service, breadcrumbs } from '../lib/seo';
@@ -20,10 +18,10 @@ import { u } from '../lib/url';
 
 export async function getStaticPaths() {
   const alle = await leistungen();
-  return alle.map((entry, i) => ({ params: { leistung: entry.data.slug }, props: { entry, nr: i + 1 } }));
+  return alle.map((entry) => ({ params: { leistung: entry.data.slug }, props: { entry } }));
 }
 
-const { entry, nr } = Astro.props;
+const { entry } = Astro.props;
 const d = entry.data;
 const path = `/${d.slug}`;
 const meta = page(path);
@@ -36,59 +34,52 @@ const anfrage = `${u('/anfrage')}?thema=${thema[d.icon]}`;
 const trail = [{ name: 'Start', path: '/' }, { name: meta.label, path }];
 const schema = [betrieb(), service(meta, d.h1.replace(/ in Augsburg$/, ''), d.lead), breadcrumbs(trail)];
 const kurzAblauf = ['Anfrage über das Formular', 'Vermessen und Scannen', 'Konstruktion im CAD', 'Druck und Passprobe'];
-// Kopfbild: Modell und Ansicht je Leistung
-const heroModel: Record<string, { model: string; mode: 'layers' | 'points' | 'wire'; slicer?: boolean; color?: string; tag: string }> = {
-  ersatzteil: { model: 'clip', mode: 'layers', color: '#2E8B47', tag: 'Nachbau · Druck' },
-  scan: { model: 'knopf', mode: 'points', tag: 'Scan · Punktwolke' },
-  cad: { model: 'zahnrad', mode: 'wire', tag: 'CAD · Drahtgitter' },
-  serie: { model: 'zahnrad', mode: 'layers', color: '#D9A93A', tag: 'Funktionsteil · Druck' },
-  vorrichtung: { model: 'clip', mode: 'layers', slicer: true, tag: 'Vorrichtung · Slicer' },
-  mehrfarb: { model: 'zirbel', mode: 'layers', slicer: true, tag: 'Prototyp · Mehrfarbig' },
-};
-const hm = heroModel[d.icon];
+const ansichten = [['scan', 'Punktwolke'], ['cad', 'CAD-Modell'], ['druck', 'Druck']];
+const werkstuecke = [['scan', 'Drehknopf'], ['zahnrad', 'Zahnrad'], ['ersatzteil', 'Halteclip'], ['cad', 'Halter']];
 ---
 <Base path={path} schema={schema}>
-  <section class="lhero band" aria-labelledby="lh-h1">
-    <div class="wrap grid">
-      <div class="copy">
-        <Crumbs trail={trail} />
-        <p class="eyebrow">Leistung {String(nr).padStart(2, '0')} · {d.kurz}</p>
-        <h1 id="lh-h1" class="print">{d.h1}</h1>
+  <section class="lh" aria-labelledby="lh-h1" data-island="show" data-eager data-teil={d.icon} data-ziehen>
+    <img class="still" src={u(`/stills/${d.icon}.webp`)} alt="" width="640" height="640" loading="lazy" />
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap innen">
+      <Crumbs trail={trail} />
+      <h1 id="lh-h1" class="print">{d.h1.replace(' in Augsburg', ' in\u00a0Augsburg')}</h1>
+      <div class="u rise">
         <p class="lead">{d.lead}</p>
         <div class="row">
-          <a class="btn btn-primary" href={anfrage}>Jetzt anfragen <Icon name="arrow" /></a>
-          <a class="btn btn-ghost" href={u('/ablauf-preise')}>Ablauf und Preise</a>
+          <a class="btn btn-primary" href={anfrage}>Teil anfragen <Icon name="arrow" /></a>
+          <a class="btn" href={u('/ablauf-preise')}>Ablauf und Preise</a>
         </div>
-      </div>
-      <div class="art" aria-hidden="true" data-island="show" data-eager data-model={hm.model} data-mode={hm.mode} data-slicer={hm.slicer ? '1' : '0'} data-color={hm.color}>
-        <div class="art-in grid-paper">
-          <canvas></canvas>
-          <div class="poster"><Scene name={d.icon} live /></div>
-        </div>
-        <span class="art-tag mono">{hm.tag}</span>
       </div>
     </div>
   </section>
 
   {d.visual === 'scan' ? (
-    <DruckLab id="visual" model="knopf" mode="points" eyebrow="Interaktiv" titel={d.visualTitel} text={d.visualText} />
+    <section class="band wb" id="visual" aria-labelledby="vis-h" data-island="show" data-teil="scan" data-ansicht="scan" data-grund="dunkel" data-ziehen>
+      <canvas tabindex="0" role="img" aria-label="Drehbares 3D-Modell. Mit Maus, Finger oder Pfeiltasten drehen."></canvas>
+      <div class="wrap wb-in">
+        <div class="wb-kopf">
+          <h2 id="vis-h" class="print">{d.visualTitel}</h2>
+          <p class="lead">{d.visualText}</p>
+        </div>
+        <div class="wb-wahl">
+          <div role="group" aria-label="Ansicht">{ansichten.map(([id, t]) => <button type="button" class="wahl" data-zeig-ansicht={id} aria-pressed={String(id === 'scan')}>{t}</button>)}</div>
+          <div role="group" aria-label="Werkstück">{werkstuecke.map(([id, t]) => <button type="button" class="wahl" data-zeig-teil={id} aria-pressed={String(id === 'scan')}>{t}</button>)}</div>
+        </div>
+      </div>
+    </section>
   ) : (
     <section class="section surface" id="visual" aria-labelledby="vis-h">
       <div class="wrap">
         <div class="head split">
-          <div>
-            <p class="eyebrow">Interaktiv</p>
-            <h2 id="vis-h" class="print">{d.visualTitel}</h2>
-          </div>
+          <h2 id="vis-h" class="print">{d.visualTitel}</h2>
           <p class="lead">{d.visualText}</p>
         </div>
-        <div class="rise">
-          {d.visual === 'repair' && <div class="repair-w"><RepairVisual /></div>}
-          {d.visual === 'cad' && <CadParam />}
-          {d.visual === 'plate' && <PlateFiller />}
-          {d.visual === 'jig' && <JigDemo />}
-          {d.visual === 'multicolor' && <MultiColor />}
-        </div>
+        {d.visual === 'repair' && <RepairVisual />}
+        {d.visual === 'cad' && <CadParam />}
+        {d.visual === 'plate' && <PlateFiller />}
+        {d.visual === 'jig' && <JigDemo />}
+        {d.visual === 'multicolor' && <MultiColor />}
       </div>
     </section>
   )}
@@ -96,41 +87,24 @@ const hm = heroModel[d.icon];
   <section class="section" aria-labelledby="pk-h">
     <div class="wrap">
       <h2 id="pk-h" class="sr-only">Worauf es ankommt</h2>
-      <ol class="punkte">
-        {d.punkte.map((p, i) => (
-          <li class="card spot rise">
-            <span class="kicker-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <ul class="punkte">
+        {d.punkte.map((p) => (
+          <li class="rise">
             <h3>{p.titel}</h3>
             <p>{p.text}</p>
           </li>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="section body-sec" aria-label="Ausführlich">
-    <div class="wrap cols">
-      <article class="prose">
-        <Content />
-      </article>
-      <aside class="aside">
-        <div class="box">
-          <p class="eyebrow">Auf einen Blick</p>
-          <ol class="mini">
-            {kurzAblauf.map((s, i) => <li><span class="mono">{i + 1}</span>{s}</li>)}
-          </ol>
-          <a class="btn btn-primary wide" href={anfrage}>Teil beschreiben <Icon name="arrow" /></a>
-          <p class="muted small">Kein Upload, kein Konto. Ich melde mich mit einer ehrlichen Einschätzung.</p>
-        </div>
-        {mats.length > 0 && (
-          <div class="box">
-            <p class="eyebrow">Häufige Materialien</p>
-            <ul class="chips">
-              {mats.map((m) => <li><a class="chip" href={`${u('/materialien')}#${m.id}`}>{m.name}</a></li>)}
-            </ul>
-          </div>
-        )}
-      </aside>
+      </ul>
+      <div class="cols">
+        <article class="prose">
+          <Content />
+        </article>
+        <aside class="aside">
+          <h2>In vier Schritten zum Teil</h2>
+          <ol class="mini">{kurzAblauf.map((s) => <li>{s}</li>)}</ol>
+          <a class="btn btn-primary" href={anfrage}>Teil beschreiben <Icon name="arrow" /></a>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -138,32 +112,16 @@ const hm = heroModel[d.icon];
     <section class="section surface" aria-labelledby="mat-h">
       <div class="wrap">
         <div class="head split">
-          <div>
-            <p class="eyebrow">Material</p>
-            <h2 id="mat-h" class="print">Womit ich das meistens drucke.</h2>
-          </div>
+          <h2 id="mat-h" class="print">Womit ich das meistens drucke.</h2>
           <p class="lead">Welches Material es am Ende wird, entscheidet der Einsatz. Diese kommen hier besonders oft in Frage.</p>
         </div>
-        <div class="mats">
-          {mats.map((m) => <MatMini m={m} />)}
-        </div>
+        {mats.map((m) => <MatMini m={m} />)}
         <a class="link-arrow more" href={u('/materialien')}>Alle Materialien im Vergleich <Icon name="arrow" /></a>
       </div>
     </section>
   )}
 
-  {d.faq.length > 0 && (
-    <section class="section" aria-labelledby="lf-h">
-      <div class="wrap faqwrap">
-        <div>
-          <p class="eyebrow">Häufige Fragen</p>
-          <h2 id="lf-h" class="print">Was oft gefragt wird.</h2>
-          <a class="link-arrow" href={u('/faq')}>Alle Fragen <Icon name="arrow" /></a>
-        </div>
-        <FaqList ids={d.faq} />
-      </div>
-    </section>
-  )}
+  {d.faq.length > 0 && <FaqBlock titel="Was oft gefragt wird." ids={d.faq} />}
 
   <section class="section surface more-sec" aria-labelledby="ws-h">
     <div class="wrap">
@@ -171,10 +129,10 @@ const hm = heroModel[d.icon];
       <ul class="others">
         {andere.map((o) => (
           <li>
-            <a href={u(`/${o.data.slug}`)} class="other spot">
-              <Icon name={o.data.icon} size={26} />
-              <span><b>{o.data.h1.replace(/ in Augsburg$/, '')}</b><small>{o.data.teaser}</small></span>
-              <Icon name="arrow" class="go" />
+            <a href={u(`/${o.data.slug}`)}>
+              <img src={u(`/stills/${o.data.icon}.webp`)} alt="" width="320" height="320" loading="lazy" />
+              <b>{page(`/${o.data.slug}`).label}</b>
+              <small>{o.data.teaser}</small>
             </a>
           </li>
         ))}
@@ -186,56 +144,59 @@ const hm = heroModel[d.icon];
 </Base>
 
 <style>
-  .lhero { padding-block: clamp(48px, 7vw, 110px) clamp(56px, 8vw, 120px); overflow: hidden; }
-  .grid { display: grid; gap: 40px; align-items: center; }
-  @media (min-width: 980px) { .grid { grid-template-columns: 1.1fr 1fr; gap: 56px; } }
-  h1 { font-size: clamp(2.4rem, 5.4vw, 4.8rem); margin: 0 0 .4em; max-width: 14ch; }
-  .copy .lead { margin-bottom: 28px; }
-  .art { position: relative; }
-  .art-in {
-    position: relative; border-radius: 26px; border: 1px solid var(--hair); aspect-ratio: 1 / .86; overflow: hidden;
-    background-color: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: 0 40px 80px -40px rgb(0 0 0 / .6);
+  .lh { position: relative; min-height: min(100svh, 1080px); display: grid; align-items: end; overflow: hidden; }
+  .lh .innen { position: relative; padding-block: clamp(120px, 11vw, 180px) clamp(40px, 5vw, 80px); pointer-events: none; display: flex; flex-direction: column; min-height: inherit; }
+  .lh .innen :global(a) { pointer-events: auto; }
+  h1 { font-size: min(10.6vw, clamp(2.7rem, 1.2rem + 5.6vw, 7rem)); max-width: 11ch; margin: 0; }
+  .u { margin-top: auto; padding-top: 40px; }
+  .u .lead { margin: 0 0 28px; max-width: 38ch; }
+  .lh canvas, .still { position: absolute; }
+  .lh canvas { right: 0; top: 0; width: 62%; height: 100%; }
+  .still { right: 6%; top: 14%; width: 48%; height: auto; }
+  :global(html.js) .still { display: none; }
+  :global(html.js) .lh:global(.ohne-gl) .still { display: block; }
+  @media (max-width: 999px) {
+    .lh { min-height: 0; }
+    .lh canvas { left: 0; width: 100%; top: auto; bottom: 0; height: 96vw; }
+    .still { right: 5%; width: 90%; top: auto; bottom: 0; }
+    .lh .innen { min-height: 0; padding-bottom: 96vw; }
+    .u { margin-top: 0; padding-top: 28px; }
+    .u .lead { margin-bottom: 22px; }
   }
-  .art-in::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 50% at 50% 55%, color-mix(in srgb, var(--leaf) 18%, transparent), transparent 70%); }
-  .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); cursor: grab; touch-action: pan-y; z-index: 1; }
-  .poster { position: absolute; inset: 0; display: grid; place-items: center; padding: 48px; }
-  :global(html.js) .poster { display: none; }
-  .art-tag { position: absolute; left: 18px; top: 16px; font-size: .66rem; color: var(--muted); }
-  .repair-w { max-width: 860px; margin-inline: auto; }
-  .punkte { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+
+  .wb { position: relative; min-height: 100svh; overflow: hidden; display: grid; }
+  .wb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wb-in { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-block: clamp(80px, 9vw, 140px) clamp(28px, 4vw, 56px); pointer-events: none; }
+  .wb-kopf { display: grid; gap: 20px; }
+  .wb-kopf > * { margin: 0; }
+  .wb-kopf h2 { max-width: 9ch; }
+  .wb-kopf .lead { max-width: 30ch; font-size: var(--fs-0); }
+  .wb-wahl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; pointer-events: auto; }
+  .wb-wahl > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  :global(html:not(.js)) .wb-wahl, .wb:global(.ohne-gl) .wb-wahl { display: none; }
+  .wahl { min-height: 48px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--surface); color: var(--ink); font-weight: 580; transition: background-color 320ms, color 320ms; }
+  .wahl:hover { background: var(--surface-2); }
+  .wahl[aria-pressed='true'] { background: var(--ink); color: var(--band); }
+  @media (max-width: 999px) { .wb canvas { top: 300px; height: calc(100% - 420px); } .wb-in { min-height: 960px; } }
+
+  .punkte { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px 48px; }
   @media (min-width: 860px) { .punkte { grid-template-columns: repeat(3, 1fr); } }
-  .punkte li { padding: 28px; display: grid; gap: 8px; align-content: start; }
-  .punkte h3 { font-size: var(--fs-2); margin: 6px 0 0; }
-  .punkte p { margin: 0; color: var(--muted); }
-  .body-sec { padding-top: 0; }
-  .cols { display: grid; gap: 48px; }
-  @media (min-width: 1040px) { .cols { grid-template-columns: minmax(0, 1fr) 340px; gap: 80px; align-items: start; } .aside { position: sticky; top: 100px; } }
-  .aside { display: grid; gap: 16px; }
-  .box { padding: 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--hair); display: grid; gap: 14px; }
-  .box .eyebrow { margin: 0; }
-  .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .mini li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
-  .mini .mono { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--hair); font-size: .7rem; flex: none; }
-  .wide { width: 100%; justify-content: center; }
-  .small { font-size: .85rem; margin: 0; }
-  .mats { display: grid; gap: 16px; }
-  @media (min-width: 860px) { .mats { grid-template-columns: repeat(3, 1fr); } }
-  .more { margin-top: 28px; }
-  .faqwrap { display: grid; gap: 36px; }
-  @media (min-width: 960px) { .faqwrap { grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; } .faqwrap > div:first-child { position: sticky; top: 100px; } }
-  .h-small { font-size: var(--fs-2); margin: 0 0 24px; }
-  .others { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  @media (min-width: 760px) { .others { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .others { grid-template-columns: repeat(3, 1fr); } }
-  .other {
-    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 18px; border-radius: var(--radius);
-    background: var(--bg); border: 1px solid var(--hair); text-decoration: none; color: inherit; height: 100%;
-    transition: border-color var(--fast), transform var(--fast);
-  }
-  .other:hover { border-color: var(--ink); transform: translateY(-2px); }
-  .other b { display: block; font-stretch: 110%; }
-  .other small { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
-  .other :global(svg) { color: var(--green-text); }
-  .other :global(.go) { color: var(--ink); transition: transform var(--fast); }
-  .other:hover :global(.go) { transform: translateX(4px); }
+  .punkte h3 { font-size: var(--fs-3); letter-spacing: -.04em; margin: 0 0 .5em; }
+  .punkte p { margin: 0; color: var(--muted); max-width: 36ch; }
+  .cols { display: grid; gap: 64px; margin-top: clamp(80px, 11vw, 180px); }
+  .prose > :global(:first-child) { margin-top: 0; }
+  @media (min-width: 1040px) { .cols { grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 96px; align-items: start; } .aside { position: sticky; top: 112px; } }
+  .aside h2 { font-size: var(--fs-2); line-height: 1.1; letter-spacing: -.025em; }
+  .mini { list-style: none; margin: 0 0 28px; padding: 0; }
+  .mini li { padding: 14px 0; border-top: 1px solid var(--hair); font-weight: 560; }
+  .mini li:last-child { border-bottom: 1px solid var(--hair); }
+  .more { margin-top: 32px; }
+  .h-small { font-size: var(--fs-3); margin: 0 0 32px; }
+  .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 20px; }
+  @media (min-width: 900px) { .others { grid-template-columns: repeat(5, 1fr); } }
+  .others a { display: grid; text-decoration: none; }
+  .others img { width: 100%; height: auto; transition: transform 800ms var(--ease-out); }
+  .others a:hover img { transform: translateY(-10px) scale(1.04); }
+  .others b { font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.15; hyphens: auto; }
+  .others small { font-size: 1rem; line-height: 1.4; color: var(--muted); margin-top: 6px; }
 </style>

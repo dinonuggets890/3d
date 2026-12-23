@@ -1,31 +1,25 @@
 ---
-import Typenschild from './Typenschild.astro';
-import Foto from './Foto.astro';
 import Icon from './Icon.astro';
 import { u } from '../lib/url';
 ---
-<section class="section" aria-labelledby="ut-h">
-  <div class="wrap grid">
-    <div class="vis rise">
-      <div class="pic"><Foto name="portrait" alt="Diyar Bozoglu in der Werkstatt" ratio="4/3" hinweis="Porträt in der Werkstatt" /></div>
-      <div class="tag"><Typenschild /></div>
-    </div>
-    <div>
-      <p class="eyebrow">Über mich</p>
-      <h2 id="ut-h" class="print">Ich löse Probleme. Meistens aus Kunststoff.</h2>
-      <p class="lead">Ich bin Diyar Bozoglu, geboren und aufgewachsen in Augsburg. Nach dem Studium der Interaktiven Medien an der TH Augsburg bin ich seit 2021 selbstständig, mit 3D, CGI, Motion Design, Video und Grafik.</p>
-      <p>Der 3D-Druck kam über das Gestalten in 3D dazu und ist längst mehr als ein Hobby: rund vier Jahre intensive Praxis, viele Materialien, viele Fehlversuche, aus denen ich gelernt habe. Heute baue ich Teile, die es nicht mehr gibt, und Teile, die es noch nicht gibt.</p>
-      <a class="link-arrow" href={u('/ueber-mich')}>Mehr über mich <Icon name="arrow" /></a>
-    </div>
+<section class="section band ut" aria-labelledby="ut-h">
+  <div class="wrap">
+    <h2 id="ut-h" class="sr-only">Über mich</h2>
+    <p class="gross" data-lese>Ich bin Diyar Bozoglu aus Augsburg. Ich habe Interaktive Medien studiert und jahrelang in 3D gestaltet. Heute baue ich Teile, die es nicht mehr gibt, und Teile, die es noch nicht gibt.</p>
+    <dl>
+      <div class="rise"><dt>TH Augsburg</dt><dd>Interaktive Medien, Abschluss mit 1,0</dd></div>
+      <div class="rise"><dt>Seit 2021</dt><dd>selbstständig mit 3D, CGI und Motion Design</dd></div>
+      <div class="rise"><dt>Vier Jahre</dt><dd>intensiver 3D-Druck, auch mit technischen Materialien</dd></div>
+    </dl>
+    <a class="link-arrow" href={u('/ueber-mich')}>Mehr über mich <Icon name="arrow" /></a>
   </div>
 </section>
 
 <style>
-  .grid { display: grid; gap: 48px; align-items: center; }
-  @media (min-width: 960px) { .grid { grid-template-columns: 1fr 1.1fr; gap: 72px; } }
-  .vis { position: relative; max-width: 560px; display: grid; }
-  .pic { width: 84%; }
-  .tag { position: relative; z-index: 1; width: min(86%, 420px); margin: -92px 0 0 auto; }
-  @media (max-width: 600px) { .pic { width: 100%; } .tag { width: 100%; margin-top: -36px; } }
-  h2 { font-size: var(--fs-3); }
+  .gross { font-size: clamp(1.9rem, .9rem + 4vw, 5rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 600; margin: 0; max-width: 21em; text-wrap: pretty; }
+  dl { display: grid; gap: 28px 48px; margin: clamp(56px, 8vw, 128px) 0 40px; }
+  @media (min-width: 800px) { dl { grid-template-columns: repeat(3, 1fr); } }
+  dl div { border-top: 1px solid var(--hair); padding-top: 18px; }
+  dt { font-size: var(--fs-2); font-weight: 620; letter-spacing: -.03em; line-height: 1.1; }
+  dd { margin: 8px 0 0; color: var(--muted); max-width: 26ch; }
 </style>
