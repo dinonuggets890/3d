@@ -1,16 +1,16 @@
 ---
-/** Druckraum: Würfel in der Größe des druckbaren Volumens, darin das Teil mit den eingegebenen Maßen. */
+/** Druckraum als flache Zeichnung: von oben und von der Seite, darin das Teil mit den eingegebenen Maßen. */
 import { site } from '../config/site';
-import { leistungen as L } from '../lib/inhalte';
+import { leistungen as L, TOKENS } from '../lib/inhalte';
 import { plain, line } from '../lib/text';
-import { TOKENS } from '../lib/inhalte';
 const v = site.druckvolumen, D = L.druckraum;
 const start = [0.7, 0.36, 0.24].map((f, i) => Math.round((([v.x, v.y, v.z][i] * f) / 10)) * 10 || 10);
+const S = 240 / Math.max(v.x, v.y, v.z), w = v.x * S, t = v.y * S, h = v.z * S;
 ---
-<div class="vc" data-island="volume" data-raum={JSON.stringify([v.x, v.y, v.z])}>
-  <div class="txt">
+<div class="vc" data-raum={JSON.stringify([v.x, v.y, v.z])}>
+  <div>
     {D.label?.trim() && <h3 class="eyebrow">{plain(D.label)}</h3>}
-    <p class="mass print">{TOKENS.volumen.text}</p>
+    <p class="gr print">{TOKENS.volumen.text}</p>
     {D.text?.trim() && <p class="lead" set:html={line(D.text)} />}
     <div class="dims" role="group" aria-label="Maße Ihres Teils">
       {['Länge', 'Breite', 'Höhe'].map((n, i) => (
@@ -19,18 +19,32 @@ const start = [0.7, 0.36, 0.24].map((f, i) => Math.round((([v.x, v.y, v.z][i] * 
     </div>
     <p class="verdict" aria-live="polite" data-verdict></p>
   </div>
-  <svg class="iso" viewBox="-135 -125 280 245" role="img" aria-label="Druckraum als Würfel, darin Ihr Teil">
-    <g data-cube></g>
-    <g data-parts></g>
-  </svg>
+  <div class="ansichten" aria-hidden="true">
+    <figure>
+      <svg viewBox="-130 -130 260 260">
+        <rect class="raum" x={-w / 2} y={-t / 2} width={w} height={t} rx="8" />
+        <path class="netz" d={[1, 2, 3, 4, 5, 6, 7].map((i) => `M${-w / 2 + (w / 8) * i} ${-t / 2}v${t}M${-w / 2} ${-t / 2 + (t / 8) * i}h${w}`).join('')} />
+        <g data-oben></g>
+      </svg>
+      <figcaption>Von oben</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="-130 -130 260 260">
+        <rect class="raum" x={-w / 2} y={120 - h} width={w} height={h} rx="8" />
+        <g data-seite></g>
+        <path class="bett" d={`M${-w / 2 - 8} 123H${w / 2 + 8}`} />
+      </svg>
+      <figcaption>Von der Seite</figcaption>
+    </figure>
+  </div>
 </div>
 
 <style>
-  .vc { display: grid; gap: 40px; align-items: center; margin-top: clamp(80px, 11vw, 180px); }
-  :global(html:not(.js)) :is(.dims, .verdict, .iso) { display: none; }
-  @media (min-width: 900px) { .vc { grid-template-columns: 1fr 1.1fr; gap: 64px; } }
+  .vc { display: grid; gap: 40px; align-items: center; margin-top: clamp(96px, 11vw, 180px); }
+  :global(html:not(.js)) :is(.dims, .verdict) { display: none; }
+  @media (min-width: 1000px) { .vc { grid-template-columns: 1fr 1.25fr; gap: 72px; } }
   .eyebrow { font-size: var(--fs-1); margin: 0 0 10px; letter-spacing: -.015em; }
-  .mass { font-size: var(--fs-3); font-weight: 620; letter-spacing: -.045em; line-height: 1.05; margin: 0 0 .5em; }
+  .gr { font-size: var(--fs-3); font-weight: 620; letter-spacing: -.045em; line-height: 1.05; margin: 0 0 .5em; }
   .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 32px 0 20px; max-width: 520px; }
   label { display: grid; gap: 2px; position: relative; }
   label span { color: var(--muted); }
@@ -39,13 +53,9 @@ const start = [0.7, 0.36, 0.24].map((f, i) => Math.round((([v.x, v.y, v.z][i] * 
   label i { position: absolute; right: 0; bottom: 15px; font-style: normal; color: var(--muted); }
   .verdict { font-weight: 620; font-size: var(--fs-1); letter-spacing: -.02em; color: var(--green-text); min-height: 2.6em; margin: 0; }
   .verdict:global(.split) { color: var(--red-text); }
-  .iso { width: 100%; max-width: 620px; margin-inline: auto; }
-  .iso :global(g) { transition: transform 620ms var(--ease-out); }
-  .iso :global(.edge) { fill: none; stroke: var(--line); stroke-width: 1.2; }
-  .iso :global(.edge.back) { stroke-dasharray: 4 4; stroke: var(--hair); }
-  .iso :global(.lbl) { font: 600 10px var(--font-sans); fill: var(--muted); }
-  .iso :global(.f1) { fill: #FF5A1F; }
-  .iso :global(.f2) { fill: #DB4308; }
-  .iso :global(.f3) { fill: #FF7A47; }
-  .iso :global(.over) { opacity: .5; }
+  .ansichten { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 28px); }
+  figure { margin: 0; padding: clamp(8px, 1.4vw, 24px); border-radius: var(--radius); background: #CFE5D6; }
+  figcaption { font-weight: 580; padding: 4px 6px 6px; }
+  .raum { fill: #ECEFEB; } .netz { fill: none; stroke: #CFE5D6; stroke-width: 1.5; } .bett { stroke: #0B1713; stroke-width: 6; stroke-linecap: round; }
+  .ansichten :global(rect.t) { fill: #FF5A1F; stroke: #ECEFEB; stroke-width: 2; transform-box: fill-box; transition: x 520ms var(--ease-out), y 520ms var(--ease-out), width 520ms var(--ease-out), height 520ms var(--ease-out); }
 </style>

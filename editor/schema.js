@@ -33,7 +33,7 @@ const variante = [
   { type: 'text', key: 'name', label: 'Name', hint: 'z. B. PETG-CF. Daraus entsteht auch die interne Kennung.' },
   { type: 'text', key: 'lang', label: 'Voller Name' },
   { type: 'text', key: 'kurz', label: 'Kurzbeschreibung' },
-  { type: 'color', key: 'farbe', label: 'Farbe des Teils', hint: 'Für neue Materialien. Bekannte Materialien haben im 3D-Bild ihre eigene Farbwelt.' },
+  { type: 'color', key: 'farbe', label: 'Farbe des Teils', hint: 'Für neue Materialien. Bekannte Materialien haben im Datenblatt ihre eigene Farbwelt.' },
   {
     type: 'group', key: 'werte', label: 'Eigenschaften (1 gering bis 5 sehr hoch)', felder: [
       { type: 'scale', key: 'steif', label: 'Steifigkeit', min: 1, max: 5 },
@@ -121,7 +121,7 @@ export const SEITEN = [
   },
   {
     id: 'start', titel: 'Start', datei: 'start', ziel: '#inhalt',
-    text: 'Der große Einstieg ganz oben und der 3D-Film, der beim Scrollen abläuft.',
+    text: 'Der große Einstieg ganz oben und die Animation, die beim Scrollen Szene für Szene weitergeht.',
     felder: [
       { type: 'text', key: 'kicker', label: 'Zeile über dem Titel', tokens: TOKENS },
       { type: 'text', key: 'titel', label: 'Großer Titel', hint: 'Kurz halten, er steht sehr groß.' },
@@ -133,10 +133,10 @@ export const SEITEN = [
           { type: 'select', key: 'ziel', label: 'Springt zu', options: Object.entries(BEREICH_NAMEN).filter(([k]) => k !== 'laufband') },
         ],
       },
-      { type: 'toggle', key: 'animation', label: '3D-Film beim Scrollen', hint: 'Aus: Nur der Einstieg mit einem Standbild, ohne die fünf Kapitel.' },
+      { type: 'toggle', key: 'animation', label: 'Animation beim Scrollen', hint: 'Aus: Nur der Einstieg mit stehenden Zahnrädern, ohne die fünf Szenen.' },
       {
-        type: 'list', key: 'film', label: 'Kapitel des Films', fixed: true,
-        hint: 'Die fünf Szenen sind fest, die Texte lassen sich ändern.',
+        type: 'list', key: 'film', label: 'Szenen der Animation', fixed: true,
+        hint: 'Die fünf Zeichnungen sind fest, die Texte lassen sich ändern.',
         itemTitle: (k) => k.marke || k.titel,
         item: [
           { type: 'text', key: 'marke', label: 'Name in der Zeitleiste', hint: 'Ein kurzes Wort.' },
@@ -148,7 +148,7 @@ export const SEITEN = [
   },
   {
     id: 'leistungen', titel: 'Leistungen', datei: 'leistungen', ziel: '#leistungen', bereich: 'leistungen',
-    text: 'Die Liste mit dem 3D-Teil daneben. Jede Leistung hat ihr eigenes Teil, deshalb ist die Reihenfolge fest. Ein Klick darauf führt zum Formular und wählt die passende Kategorie vor.',
+    text: 'Die Liste mit den kleinen Animationen. Jede Leistung hat ihre eigene, deshalb ist die Reihenfolge fest. Ein Klick darauf führt zum Formular und wählt die passende Kategorie vor.',
     felder: [
       ...kopf(),
       { type: 'textarea', key: 'text', label: 'Text neben dem Titel', rows: 2, tokens: TOKENS, md: true },
@@ -172,7 +172,7 @@ export const SEITEN = [
   },
   {
     id: 'material', titel: 'Material', datei: 'material', ziel: '#material', bereich: 'material',
-    text: 'Datenblatt mit 3D-Teil und die Liste der Materialien. Die Materialien gelten auch für Laufband und Berater.',
+    text: 'Datenblatt mit Sechseck und die Liste der Materialien. Die Materialien gelten auch für Laufband und Berater.',
     felder: [
       ...kopf(),
       { type: 'textarea', key: 'text', label: 'Text neben dem Titel', rows: 3, tokens: TOKENS, md: true },

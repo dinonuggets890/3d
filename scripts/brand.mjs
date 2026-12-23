@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { HAUPT, rad, eingriff, loecher } from '../src/lib/zahnrad.ts';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -195,15 +196,17 @@ const fonts = `@font-face{font-family:M;src:url(data:font/woff2;base64,${b64('sr
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const titel = JSON.parse(readFileSync(path.join(root, 'inhalte/start.json'), 'utf8')).titel.replace(/\{stadt\}/g, site.stadt).replace(/\{name\}/g, site.name);
 {
-  const bild = 'film-0', film = true, dunkel = false, key = 'start';
+  const dunkel = false, key = 'start';
+  const { z, bohrung, loch } = HAUPT, a = eingriff(z, 10, -104), b = eingriff(z, 24, -5);
+  const zahn = (d, f, t = '') => `<path d="${d}" fill="${f}" stroke="${f}" stroke-width="7" stroke-linejoin="round" fill-rule="evenodd" transform="${t}"/>`;
+  const raeder = `<svg class="film" viewBox="-960 -340 1300 682.5">${zahn(rad(10, 30, loecher(5, 82, 22)), '#CBD4CD', `translate(${a.x} ${a.y}) rotate(${a.dreh})`)}${zahn(rad(24, 46, loecher(6, 205, 62)), '#124132', `translate(${b.x} ${b.y}) rotate(${b.dreh})`)}${zahn(rad(z, bohrung, loch), '#FF5A1F')}<circle r="26" fill="#0B1713"/></svg>`;
   const html = `<style>${fonts}
   .og{width:1200px;height:630px;position:relative;overflow:hidden;background:${dunkel ? C.night : C.paper};color:${dunkel ? C.onNight : C.ink};font-family:M,sans-serif}
-  .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .teil{position:absolute;right:20px;top:35px;width:560px;height:560px;object-fit:contain}
-  h1{position:absolute;left:64px;top:60px;width:${film ? 560 : 600}px;margin:0;font-weight:640;font-size:92px;line-height:.98;letter-spacing:-.055em;max-height:400px;text-wrap:balance}
+  .film{position:absolute;inset:0;width:100%;height:100%}
+  h1{position:absolute;left:64px;top:60px;width:520px;margin:0;font-weight:640;font-size:92px;line-height:.98;letter-spacing:-.055em;max-height:400px;text-wrap:balance}
   .logo{position:absolute;left:64px;bottom:56px;height:72px}
   </style>
-  <div class="og"><img class="${film ? 'film' : 'teil'}" src="data:image/webp;base64,${b64(`public/stills/${bild}.webp`)}">
+  <div class="og">${raeder}
   <h1>${esc(titel)}</h1>${logos[dunkel ? 'zirbelwerk-quer-negativ.svg' : 'zirbelwerk-quer.svg'].replace('<svg ', '<svg class="logo" ').replace(/ width="[^"]*" height="[^"]*" role/, ' role')}</div>`;
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>html,body{margin:0}</style></head><body>${html}</body></html>`, { waitUntil: 'load' });

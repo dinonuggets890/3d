@@ -1,68 +1,70 @@
 ---
 /**
- * Leistungen als große Liste. Daneben steht ein echtes 3D-Teil, das mit der Zeile wechselt.
- * Ein Klick führt zum Formular und wählt dort die passende Kategorie vor.
+ * Leistungen als große Liste. Jede hat eine kleine 2D-Animation: am großen Bildschirm teilen sich alle
+ * eine Fläche rechts, am Handy steht sie über dem Text. Ein Klick führt zum Formular mit passender Auswahl.
  */
 import Kopf from './Kopf.astro';
 import Icon from './Icon.astro';
+import Motiv from './Motiv.astro';
 import Druckraum from './Druckraum.astro';
 import { leistungen as L, aktiv } from '../lib/inhalte';
 import { kategorien } from '../config/anfrage';
 import { plain, line } from '../lib/text';
-import { u } from '../lib/url';
-const BILD: Record<string, string> = { ersatzteile: 'ersatzteil', scan: 'scan', konstruktion: 'cad', kleinserien: 'serie', prototypen: 'mehrfarb' };
+const BILD: Record<string, string> = { ersatzteile: 'ersatzteil', scan: 'messen', konstruktion: 'mass', kleinserien: 'serie', prototypen: 'prototyp' };
 const formular = aktiv('anfrage');
-/** Kategorie im Formular, deren Anfang zur Leistung passt (Ersatzteil, 3D-Scan, Konstruktion …) */
-const STAMM: Record<string, string> = { ersatzteile: 'ersatz', scan: 'scan', konstruktion: 'konstru', kleinserien: 'serie', prototypen: 'proto' };
-const zeilen = L.kacheln.map((k) => ({ ...k, bild: BILD[k.id] ?? 'ersatzteil', kat: kategorien.find((x) => x.id.includes(STAMM[k.id] ?? '—'))?.id }));
+/** Woran die passende Kategorie im Formular zu erkennen ist */
+const STAMM: Record<string, string[]> = { ersatzteile: ['ersatz'], scan: ['vermess', 'scan'], konstruktion: ['mass', 'konstru'], kleinserien: ['serie'], prototypen: ['proto'] };
+const zeilen = L.kacheln.map((k) => ({ ...k, bild: BILD[k.id] ?? 'mass', kat: (STAMM[k.id] ?? []).map((s) => kategorien.find((x) => x.id.includes(s))?.id).find(Boolean) }));
 ---
-<section class="section lst" id="leistungen" aria-labelledby="l-h">
+<section class="section" id="leistungen" aria-labelledby="l-h">
   <div class="wrap">
     <Kopf id="l-h" titel={L.titel} rest={L.rest} eyebrow={L.eyebrow} text={L.text} />
     {zeilen.length > 0 && (
-      <div class="fl" data-island="show" data-teil={zeilen[0].bild}>
-        <ul>
-          {zeilen.map((k) => {
-            const T = formular ? 'a' : 'div';
-            return (
-              <li class="rise">
-                <T class="zeile" href={formular ? '#anfrage' : undefined} data-kategorie={formular ? k.kat : undefined} data-zeig-teil={k.bild}>
-                  <img src={u(`/stills/${k.bild}.webp`)} alt="" width="480" height="480" loading="lazy" />
-                  <span class="t"><b>{plain(k.titel)}</b><span class="tx" set:html={formular ? plain(k.text) : line(k.text)} /></span>
-                  {formular && <Icon name="arrow" size={32} />}
-                </T>
-              </li>
-            );
-          })}
-        </ul>
-        <div class="buehne" aria-hidden="true"><canvas></canvas></div>
-      </div>
+      <ul class="fl" data-leistungen>
+        {zeilen.map((k, i) => {
+          const T = formular ? 'a' : 'div';
+          return (
+            <li class:list={{ wahl: i === 0 }} style={`--i:${i}`}>
+              <T class="zeile rise" href={formular ? '#anfrage' : undefined} data-kategorie={formular ? k.kat : undefined}>
+                <b>{plain(k.titel)}</b>
+                <span class="tx" set:html={formular ? plain(k.text) : line(k.text)} />
+                {formular && <Icon name="arrow" size={32} />}
+              </T>
+              <div class="flaeche"><div class="kachel"><Motiv id={k.bild} /></div></div>
+            </li>
+          );
+        })}
+      </ul>
     )}
     {L.druckraum?.aktiv !== false && <Druckraum />}
   </div>
 </section>
 
 <style>
-  .fl { display: grid; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li:first-child .zeile { border-top: 1px solid var(--hair); }
-  .zeile { position: relative; display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 16px; padding: 14px 0; text-decoration: none; border-bottom: 1px solid var(--hair); transition: opacity 420ms; }
-  img { width: 88px; height: 88px; }
-  .t { display: grid; gap: 8px; }
-  b { font-weight: 620; font-size: clamp(1.35rem, .9rem + 1.9vw, 2.9rem); letter-spacing: -.04em; line-height: 1.02; transition: transform 620ms var(--ease-out); }
-  .tx { line-height: 1.42; color: var(--muted); max-width: 46ch; }
-  .zeile :global(svg) { transition: transform 620ms var(--ease-out), opacity 420ms; }
-  .buehne { display: none; }
-  @media (max-width: 640px) { .zeile { grid-template-columns: 72px 1fr; align-items: start; gap: 14px; } img { width: 72px; height: 72px; } .zeile :global(svg) { display: none; } }
-  @media (min-width: 1000px) and (hover: hover) {
-    :global(html.js) .fl { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 48px; }
-    :global(html.js) .buehne { display: block; position: relative; }
-    :global(html.js) .buehne canvas { position: sticky; top: 16svh; width: 100%; height: min(68svh, 640px); }
-    :global(html.js) img { display: none; }
-    :global(html.js) .zeile { grid-template-columns: 1fr auto; padding: clamp(20px, 2vw, 32px) 0; }
-    ul:hover .zeile:not(:hover) { opacity: .4; }
-    .zeile:hover b { transform: translateX(20px); }
-    .zeile :global(svg) { opacity: 0; transform: translateX(-28px); }
-    .zeile:hover :global(svg), .zeile:focus-visible :global(svg) { opacity: 1; transform: none; }
+  .fl { list-style: none; margin: 0; padding: 0; display: grid; gap: 56px; position: relative; }
+  li { display: flex; flex-direction: column-reverse; gap: 22px; }
+  .kachel { border-radius: var(--radius); overflow: hidden; aspect-ratio: 5 / 4; }
+  .zeile { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; text-decoration: none; }
+  b { font-weight: 620; font-size: clamp(1.7rem, 1rem + 2vw, 3.1rem); letter-spacing: -.045em; line-height: 1.02; }
+  .tx { grid-column: 1; line-height: 1.42; color: var(--muted); max-width: 46ch; }
+  .zeile :global(svg) { grid-area: 1 / 2; align-self: center; }
+  @media (min-width: 640px) and (max-width: 999px) { .fl { grid-template-columns: 1fr 1fr; gap: 56px 28px; } li { justify-content: flex-end; } }
+  @media (min-width: 1000px) {
+    .fl { display: block; }
+    li { display: block; }
+    .zeile { width: 56%; padding: clamp(24px, 2.4vw, 38px) 0; border-bottom: 1px solid var(--hair); }
+    li:first-child .zeile { border-top: 1px solid var(--hair); }
+    .zeile b, .zeile .tx, .zeile :global(svg) { transition: transform 620ms var(--ease-out), opacity 420ms; }
+    /* Alle Kacheln liegen übereinander, die gewählte deckt von unten auf */
+    .flaeche { position: absolute; right: 0; top: 0; width: 38%; height: 100%; pointer-events: none; z-index: 0; }
+    .kachel { position: sticky; top: calc(50svh - min(19vw, 280px)); aspect-ratio: 1; clip-path: inset(100% 0 0 0 round var(--radius)); transition: clip-path 0s 640ms; }
+    .wahl .flaeche { z-index: 2; }
+    .wahl .kachel { clip-path: inset(0 round var(--radius)); transition: clip-path 640ms var(--ease-in-out); }
+    .war .flaeche { z-index: 1; }
+    .war .kachel { clip-path: inset(0 round var(--radius)); transition: none; }
+    .zeile :global(svg) { opacity: 0; transform: translateX(-24px); }
+    li.wahl .zeile :global(svg) { opacity: 1; transform: none; }
+    li:not(.wahl) .zeile b { opacity: .55; }
+    li.wahl b { transform: translateX(14px); } li.wahl .tx { transform: translateX(14px); }
   }
 </style>

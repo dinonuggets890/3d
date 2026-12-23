@@ -4,7 +4,8 @@
  */
 import { empfehlen, type Antworten } from './berater';
 import { alleVarianten } from '../data/materialien';
-import { still } from './motion';
+import { still, onMotion } from './motion';
+import './druckraum';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -18,20 +19,16 @@ const spy = new IntersectionObserver(
 $$('main > section').forEach((s) => spy.observe(s));
 $$('#mnav a').forEach((a) => a.addEventListener('click', () => $('#mnav')!.hidePopover()));
 
-/* Datenblatt: Umschalten macht das CSS, hier folgen 3D-Teil und Kopfzeile */
+/* Datenblatt: Umschalten macht das CSS, hier folgt nur die Kopfzeile */
 const sheet = $('[data-sheet]');
 let showVariant: ((id: string) => void) | undefined;
 if (sheet) {
-  const melde = () => {
+  sheet.addEventListener('change', () => {
+    sheet.classList.add('changed');
     const v = $$('article[data-v]', sheet).find((a) => a.getClientRects().length);
-    if (!v) return;
-    sheet.dataset.ton = v.dataset.ton!;
-    sheet.dispatchEvent(new CustomEvent('zeig:farbe', { detail: v }));
+    if (v) sheet.dataset.ton = v.dataset.ton!;
     dispatchEvent(new Event('zw:ton'));
-  };
-  sheet.addEventListener('change', () => { sheet.classList.add('changed'); melde(); });
-  // Sobald das 3D-Teil geladen ist, bekommt es Glanz und Fasern des ersten Materials
-  new MutationObserver((_, o) => { if (sheet.dataset.ready !== undefined) { o.disconnect(); melde(); } }).observe(sheet, { attributeFilter: ['data-ready'] });
+  });
   showVariant = (id) => {
     const v = alleVarianten.find((x) => x.id === id);
     if (!v) return;
@@ -41,6 +38,33 @@ if (sheet) {
     sheet.dispatchEvent(new Event('change'));
     sheet.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
   };
+}
+
+/* Leistungen: gewählte Zeile zeigt ihre Animation. Am Handy laufen die, die gerade im Bild sind. */
+const liste = $('[data-leistungen]');
+if (liste) {
+  const zeilen = $$('li', liste), breit = matchMedia('(min-width: 1000px)'), imBild = new Set<Element>();
+  let war = 0;
+  const spielen = () => zeilen.forEach((z) => $('.kachel', z)!.classList.toggle('an', imBild.has(z) && !still() && (!breit.matches || z.classList.contains('wahl'))));
+  const waehlen = (z: HTMLElement) => {
+    if (z.classList.contains('wahl')) return;
+    clearTimeout(war);
+    const alt = $('li.wahl', liste);
+    zeilen.forEach((x) => { x.classList.toggle('wahl', x === z); x.classList.toggle('war', x === alt); });
+    war = window.setTimeout(() => alt?.classList.remove('war'), 660);
+    spielen();
+  };
+  const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? imBild.add(e.target.closest('li')!) : imBild.delete(e.target.closest('li')!))); spielen(); }, { threshold: 0.35 });
+  zeilen.forEach((z) => {
+    io.observe($('.kachel', z)!);
+    const l = $('.zeile', z)!;
+    l.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') waehlen(z); });
+    l.addEventListener('focus', () => waehlen(z));
+  });
+  // Ohne Maus auf der Liste wandert die Auswahl mit dem Scrollen mit
+  const mitte = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && breit.matches && !liste.matches(':hover')) waehlen(e.target.closest('li')!); }), { rootMargin: '-45% 0px -45% 0px' });
+  zeilen.forEach((z) => mitte.observe($('.zeile', z)!));
+  onMotion(spielen); breit.addEventListener('change', spielen);
 }
 
 /* Leistung angeklickt: im Formular ist die passende Auswahl schon gesetzt */

@@ -9,7 +9,7 @@
   },
   "impressum": {
     "titel": "Impressum",
-    "beschreibung": "Impressum von {name}, 3D-Druck, 3D-Scan und Konstruktion in {stadt}.",
+    "beschreibung": "Impressum von {name}, 3D-Druck nach Maß in {stadt}.",
     "abschnitte": [
       {
         "aktiv": true,

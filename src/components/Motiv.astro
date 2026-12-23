@@ -1,0 +1,94 @@
+---
+/**
+ * Kleine 2D-Animationen, je eine pro Leistung. Der Grundzustand ist das fertige Bild,
+ * die Bewegung läuft nur, solange ein Elternteil die Klasse „an“ trägt.
+ */
+interface Props { id: string }
+const { id } = Astro.props;
+const FARBE: Record<string, string> = { mass: '#CFE5D6', ersatzteil: '#0B1F18', messen: '#FF5A1F', serie: '#BFD8E6', prototyp: '#F2B632' };
+const f = FARBE[id] ?? FARBE.mass;
+const teil = 'M-30 -22a8 8 0 0 1 8 -8h44a8 8 0 0 1 8 8v44a8 8 0 0 1 -8 8h-10v-16a12 12 0 0 0 -24 0v16h-10a8 8 0 0 1 -8 -8z';
+---
+<svg class={`mo mo-${id}`} viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" style={`background:${f}`} aria-hidden="true">
+  {id === 'mass' && (
+    <>
+      <path class="block" d="M40 178H128V262H188V222H272V178H360V340Q360 352 348 352H52Q40 352 40 340Z" />
+      <g class="linien">
+        <path class="l1" pathLength="1" d="M128 150H272" /><path class="l1" pathLength="1" d="M128 136V164M272 136V164" />
+        <path class="l2" pathLength="1" d="M22 178V262" /><path class="l2" pathLength="1" d="M10 178H34M10 262H34" />
+      </g>
+      <path class="stueck" d="M130 112Q130 100 142 100H258Q270 100 270 112V220H186V260H130Z" />
+    </>
+  )}
+  {id === 'ersatzteil' && (
+    <>
+      <path class="wand" d="M-200 300H600V500H-200Z" />
+      <g transform="translate(-70 -105) scale(1.35)"><g class="alt"><path class="u" d="M118 300V262H282V300Z" /><path class="b" d="M168 262V196L186 184L200 198L216 182L232 194V262Z" /><path class="o" fill-rule="evenodd" d="M168 188L186 176L200 190L216 174L232 186V150A32 32 0 1 0 168 150ZM184 150a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z" /></g>
+      <path class="neu" fill-rule="evenodd" d="M118 300V270Q118 262 126 262H168V150A32 32 0 0 1 232 150V262H274Q282 262 282 270V300ZM184 150a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z" /></g>
+    </>
+  )}
+  {id === 'messen' && (
+    <>
+      <path class="ding" d="M126 206H168V226H232V206H274V346H126Z" />
+      <g class="ms"><path class="st" d="M96 74H400V122H96Z" /><path class="ti" d="M150 74v16M168 74v10M186 74v10M204 74v10M222 74v16M240 74v10M258 74v10M276 74v10M294 74v16M312 74v10M330 74v10M348 74v10M366 74v16" /><path class="st" d="M96 74H126V262Q122 286 110 292Q96 272 96 240Z" />
+        <g class="sch"><path d="M274 62H378Q388 62 388 72V126Q388 136 378 136H304V240Q304 272 290 292Q278 286 274 262Z" /><path class="gr" d="M322 84v28M336 84v28M350 84v28" /></g></g>
+    </>
+  )}
+  {id === 'serie' && [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+    <g transform={`translate(${96 + (i % 3) * 104} ${96 + Math.floor(i / 3) * 104}) scale(1.3)`}><path class:list={['st', { eins: i === 0 }]} style={`--i:${i}`} d={teil} /></g>
+  ))}
+  {id === 'prototyp' && (
+    <>
+      <g class="v v1"><rect x="110" y="110" width="180" height="180" /></g>
+      <g class="v v2"><rect x="110" y="110" width="180" height="180" rx="52" /><circle cx="200" cy="200" r="34" /></g>
+      <g class="v v3"><path d="M200 92L293.500 146V254L200 308L106.500 254V146Z" /><circle cx="200" cy="200" r="44" /><circle cx="200" cy="124" r="11" /><circle cx="200" cy="276" r="11" /></g>
+      <g class="pkt"><circle cx="172" cy="352" r="7" /><circle cx="200" cy="352" r="7" /><circle cx="228" cy="352" r="7" /><circle class="lauf" cx="228" cy="352" r="7" /></g>
+    </>
+  )}
+</svg>
+
+<style>
+  .mo { width: 100%; height: 100%; overflow: hidden; }
+  .mo * { transform-box: view-box; }
+  /* Maßanfertigung: Lücke messen, Teil gleitet hinein und sitzt */
+  .block { fill: #124132; } .stueck { fill: #FF5A1F; }
+  .linien { fill: none; stroke: #0B1713; stroke-width: 4; } .linien path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :global(.an) .stueck { animation: ma-rein 5s var(--ease-out) infinite; }
+  :global(.an) .linien path { animation: ma-linie 5s var(--ease-in-out) infinite; }
+  :global(.an) .linien .l2 { animation-delay: 120ms; }
+  @keyframes ma-rein { 0%, 34% { transform: translateY(-290px); animation-timing-function: cubic-bezier(.5, 0, .2, 1); } 48% { transform: none; animation-timing-function: ease-out; } 51% { transform: translateY(-9px); animation-timing-function: ease-in; } 54%, 92% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 100% { transform: translateY(-290px); } }
+  @keyframes ma-linie { 0%, 4% { stroke-dashoffset: 1; } 16%, 30% { stroke-dashoffset: 0; } 38%, 100% { stroke-dashoffset: -1; } }
+
+  /* Ersatzteil: Öse bricht, neue sitzt */
+  .wand { fill: #1A3D31; } .alt { fill: #A3B5AC; opacity: 0; } .neu { fill: #FF5A1F; }
+  .alt, .alt .o, .neu { transform-origin: 200px 190px; }
+  :global(.an) .alt { animation: er-alt 5.2s linear infinite; }
+  :global(.an) .alt .o { animation: er-bruch 5.2s infinite; }
+  :global(.an) .neu { animation: er-neu 5.2s infinite; }
+  @keyframes er-alt { 0% { opacity: 1; transform: none; } 40% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 50% { opacity: 1; transform: translateX(-330px); } 50.1%, 99.9% { opacity: 0; transform: translateX(-330px); } 100% { opacity: 1; } }
+  @keyframes er-bruch { 0%, 12% { transform: none; } 14% { transform: rotate(-3deg); } 16% { transform: rotate(3deg); } 18% { transform: translateY(5px); animation-timing-function: cubic-bezier(.3, 0, .8, .5); } 32%, 100% { transform: translate(92px, 230px) rotate(78deg); } }
+  @keyframes er-neu { 0%, 42% { transform: translateX(330px); animation-timing-function: cubic-bezier(.16, 1, .3, 1); } 60%, 95% { transform: none; animation-timing-function: linear; opacity: 1; } 99% { opacity: 0; transform: none; } 100% { opacity: 0; transform: translateX(330px); } }
+
+  /* Vermessung: Backe schließt auf das Teil */
+  .ding { fill: #FFC2A6; } .st { fill: #0B1713; } .ti { stroke: #FF5A1F; stroke-width: 3; fill: none; } .sch path { fill: #ECEFEB; } .sch .gr { stroke: #0B1713; stroke-width: 5; stroke-linecap: round; }
+  :global(.an) .sch { animation: me-zu 4.6s infinite; }
+  :global(.an) .ms { animation: me-ab 4.6s infinite; }
+  @keyframes me-ab { 0%, 6% { transform: translateY(-90px); animation-timing-function: cubic-bezier(.16, 1, .3, 1); } 24%, 84% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .4, 1); } 100% { transform: translateY(-90px); } }
+  @keyframes me-zu { 0%, 24% { transform: translateX(92px); animation-timing-function: cubic-bezier(.76, 0, .18, 1); } 46%, 76% { transform: none; animation-timing-function: cubic-bezier(.76, 0, .18, 1); } 88%, 100% { transform: translateX(92px); } }
+
+  /* Kleinserie: eins, dann alle */
+  .mo-serie .st { fill: #124132; } .mo-serie .eins { fill: #FF5A1F; }
+  .mo-serie .st { transform-box: fill-box; transform-origin: 50% 50%; }
+  :global(.an) .mo-serie .st { animation: se-rein 4.8s infinite; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes se-rein { 0%, 6% { transform: scale(0); animation-timing-function: cubic-bezier(.2, 1.5, .4, 1); } 20%, 86% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 93%, 100% { transform: scale(0); } }
+
+  /* Prototyp: drei Versionen */
+  .v { fill: #0B1713; opacity: 0; transform-origin: 200px 200px; } .v circle { fill: #F2B632; } .v3 { opacity: 1; fill: #FF5A1F; }
+  .pkt { fill: #0B1713; } .pkt circle { opacity: .28; } .pkt .lauf { opacity: 1; }
+  :global(.an) .v { animation: pr-v 5.4s infinite both; }
+  :global(.an) .v2 { animation-delay: 1.8s; } :global(.an) .v3 { animation-delay: 3.6s; }
+  :global(.an) .pkt .lauf { animation: pr-p 5.4s infinite; }
+  @keyframes pr-v { 0% { opacity: 0; transform: rotate(-60deg) scale(.6); animation-timing-function: cubic-bezier(.16, 1, .3, 1); } 14%, 28% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 34%, 100% { opacity: 0; transform: rotate(50deg) scale(.7); } }
+  @keyframes pr-p { 0%, 30% { transform: translateX(-56px); animation-timing-function: cubic-bezier(.76, 0, .18, 1); } 36%, 63% { transform: translateX(-28px); animation-timing-function: cubic-bezier(.76, 0, .18, 1); } 69%, 97% { transform: none; animation-timing-function: cubic-bezier(.76, 0, .18, 1); } 100% { transform: translateX(-56px); } }
+  @media (prefers-reduced-motion: reduce) { .mo * { animation: none !important; } }
+</style>

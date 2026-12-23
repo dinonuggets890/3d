@@ -1,7 +1,7 @@
 {
-  "kicker": "3D-Druck in {stadt}",
+  "kicker": "3D-Druck nach Maß in {stadt}",
   "titel": "Teile, die passen.",
-  "text": "Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis {volumen}.",
+  "text": "Maßgeschneiderte Teile, Ersatzteile, Kleinserien und Prototypen. Vom einzelnen Clip bis zur Serie, gedruckt bis {volumen}.",
   "knopf": "Unverbindlich anfragen",
   "link": {
     "text": "Leistungen ansehen",
@@ -10,19 +10,19 @@
   "animation": true,
   "film": [
     {
-      "marke": "Bruch",
-      "titel": "Ein Zahn bricht. Alles steht.",
-      "text": "Der Hersteller liefert nicht mehr, oder nur das ganze Paket. Wegen eines kleinen Teils steht ein ganzes Gerät still."
+      "marke": "Lücke",
+      "titel": "Das passende Teil gibt es nicht.",
+      "text": "Gebrochen, nicht mehr lieferbar oder noch nie gebaut. Manchmal fehlt genau ein Teil, und alles steht."
     },
     {
-      "marke": "Scan",
-      "titel": "Zuerst wird gemessen.",
-      "text": "Ein 3D-Scan erfasst die Form, dazu kommen die Maße, auf die es ankommt. Es geht um Zehntelmillimeter."
+      "marke": "Maß",
+      "titel": "Also wird Maß genommen.",
+      "text": "Oft reicht der Messschieber. Nur bei verwinkelten Formen lohnt sich ein 3D-Scan."
     },
     {
-      "marke": "CAD",
-      "titel": "Dann neu konstruiert.",
-      "text": "Im CAD entsteht ein sauberes Modell mit den richtigen Maßen. Die Stelle, die gebrochen ist, lässt sich dabei verstärken."
+      "marke": "Entwurf",
+      "titel": "Genau für seinen Platz gezeichnet.",
+      "text": "Ich konstruiere das Teil auf Maß. Schwachstellen lassen sich dabei gleich verstärken."
     },
     {
       "marke": "Druck",

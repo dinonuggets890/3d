@@ -1,8 +1,9 @@
 /**
- * Startskript, auf jeder Seite. Klein halten: Bewegung, Textauftritte, Kopfzeile und das Nachladen der 3D-Szenen.
+ * Startskript, auf jeder Seite. Klein halten: Bewegung, Textauftritte und Kopfzeile. Die Animationen selbst sind CSS und SVG.
  * Der Pausenzustand wird bewusst nicht gespeichert: Die Seite legt nichts im Browser ab (Datenschutzerklärung).
  */
 import { still } from './motion';
+import './film';
 import './seite';
 const d = document.documentElement;
 
@@ -97,24 +98,3 @@ if (hdr) {
   hdr.addEventListener('focusin', () => hdr.classList.remove('weg'));
   f();
 }
-
-/* ---------- Interaktive Inseln erst laden, wenn sie in die Nähe kommen ---------- */
-type Mod = { default: (el: HTMLElement) => void };
-const islands: Record<string, () => Promise<Mod>> = {
-  film: () => import('./islands/film'),
-  show: () => import('./islands/show'),
-  volume: () => import('./islands/volume'),
-};
-const mount = (el: HTMLElement) => {
-  for (const key of el.dataset.island!.split(' '))
-    islands[key]?.()
-      .then((m) => { m.default(el); el.dataset.ready = ''; })
-      .catch((err) => { console.error(`Insel ${key}:`, err); el.classList.add('ohne-gl'); });
-};
-const lazy = new IntersectionObserver(
-  (es) => es.forEach((e) => { if (e.isIntersecting) { lazy.unobserve(e.target); mount(e.target as HTMLElement); } }),
-  { rootMargin: '500px 0px' },
-);
-document.querySelectorAll<HTMLElement>('[data-island]').forEach((el) => {
-  if (el.dataset.eager !== undefined) mount(el); else lazy.observe(el);
-});
