@@ -1,5 +1,5 @@
 /**
- * Kleines Skript für alle Seiten: Hero-Auftritt, Grafiken der Leistungen,
+ * Kleines Skript für alle Seiten: Auftritte beim Laden und Scrollen, Grafiken der Leistungen,
  * Kopfzeile, Hero-Animation wiederholen, Datenblatt, Materialberater, Formular.
  * Alles ist optional: ohne JavaScript bleiben Inhalte, Datenblatt, FAQ und Formular nutzbar.
  */
@@ -13,6 +13,31 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Hero-Auftritt, einmal beim Laden. Alles auf einmal, damit auf kleinen Bildschirmen nichts unsichtbar bleibt. */
 requestAnimationFrame(() => requestAnimationFrame(() => $$('.hero [data-reveal], .hero [data-reveal-words]').forEach((el) => el.classList.add('in'))));
 
+/* Auftritt beim Scrollen: Überschriften und Flächen, je einmal. Was beim Laden schon zu sehen ist, bleibt stehen. */
+if (!still) {
+  const rein = new IntersectionObserver(
+    (es) => es.filter((e) => e.isIntersecting).forEach((e, i) => {
+      rein.unobserve(e.target);
+      (e.target as HTMLElement).style.setProperty('--w', `${[0, 70, 120, 150][Math.min(i, 3)]}ms`);
+      e.target.classList.remove('warte');
+    }),
+    { rootMargin: '0px 0px -7% 0px' },
+  );
+  $$('main .title[data-worte], [data-rein]').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('warte');
+    rein.observe(el);
+  });
+  // Browser ohne scrollgesteuerte Animationen: dieselben Abläufe einmal nach Zeit
+  if (!CSS.supports('animation-timeline: view()')) {
+    const ersatz = new IntersectionObserver(
+      (es) => es.forEach((e) => { if (e.isIntersecting) { ersatz.unobserve(e.target); e.target.classList.add('los'); } }),
+      { threshold: 0.6 },
+    );
+    $$('[data-scroll]').forEach((el) => { el.classList.add('zeit'); ersatz.observe(el); });
+  }
+}
+
 /* Leistungs-Grafiken: laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem fertigen Bild
    stehen (data-rest, Sekunden). Mit der Maus darüberfahren spielt sie noch einmal ab. */
 if (!still) {
@@ -25,7 +50,7 @@ if (!still) {
     if (running.has(card)) return;
     running.add(card);
     const rest = Number(card.dataset.rest) * 1000;
-    const anims = card.getAnimations({ subtree: true });
+    const anims = card.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation);
     anims.forEach((a) => { a.currentTime = 0; a.play(); });
     setTimeout(() => {
       anims.forEach((a) => { a.pause(); a.currentTime = rest; });

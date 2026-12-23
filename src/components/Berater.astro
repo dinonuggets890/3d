@@ -35,7 +35,7 @@ const anfragen = aktiv('anfrage');
   {B.rest?.trim() && <p class="lead">{plain(B.rest)}</p>}
 </div>
 <div class="ber" data-berater>
-  <form class="qs" aria-label="Fragen zum Einsatz des Teils">
+  <form class="qs" data-rein aria-label="Fragen zum Einsatz des Teils">
     {fragen.map((f) => (
       <fieldset>
         <legend>{f.frage}</legend>
@@ -47,7 +47,7 @@ const anfragen = aktiv('anfrage');
     ))}
   </form>
 
-  <aside class="res" aria-live="polite" aria-atomic="true">
+  <aside class="res" data-rein aria-live="polite" aria-atomic="true">
     <p class="kick" data-b-kick>Empfehlung</p>
     <p class="pick"><span class="sw" data-b-sw></span><span data-b-name>PETG</span></p>
     <ul class="why" data-b-why></ul>

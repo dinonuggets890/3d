@@ -5,5 +5,7 @@
  */
 interface Props { as?: 'h1' | 'h2' | 'h3'; lead: string; rest?: string; id?: string; class?: string; dot?: boolean }
 const { as: Tag = 'h2', lead, rest, id, class: cls, dot = true } = Astro.props;
+const w = (s: string) => s.split(/\s+/).filter(Boolean);
+const worte = w(lead), grau = w(rest ?? '');
 ---
-<Tag id={id} class:list={['title', cls]}>{lead}{dot && <span class="dot">.</span>}{rest && <> <span class="dim">{rest}</span></>}</Tag>
+<Tag id={id} class:list={['title', 'split-words', cls]} data-worte>{worte.map((x, i) => <>{i > 0 && ' '}<span class="w"><span style={`--i:${i}`}>{x}{dot && i === worte.length - 1 && <span class="dot">.</span>}</span></span></>)}{grau.length > 0 && <> <span class="dim">{grau.map((x, i) => <>{i > 0 && ' '}<span class="w"><span style={`--i:${worte.length + i}`}>{x}</span></span></>)}</span></>}</Tag>

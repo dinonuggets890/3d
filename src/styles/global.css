@@ -167,7 +167,7 @@ main > .section:last-child { padding-bottom: clamp(64px, 8vw, 104px); }
 .tile { position: relative; background: var(--bg-2); border-radius: var(--radius); overflow: hidden; }
 
 /* Auftritt des Hero beim Laden, einmal (nur mit JavaScript, sonst sofort sichtbar).
-   Die Abschnitte darunter stehen einfach da: kein Auftauchen beim Scrollen. */
+   Darunter setzt main.ts die Klasse .warte, nur auf das, was beim Laden noch nicht zu sehen ist. */
 @media (prefers-reduced-motion: no-preference) {
   html.js .hero [data-reveal] {
     opacity: 0; transform: translateY(32px);
@@ -176,12 +176,18 @@ main > .section:last-child { padding-bottom: clamp(64px, 8vw, 104px); }
   }
   html.js .hero [data-reveal].in { opacity: 1; transform: none; }
 
-  html.js .split-words .w > span {
+  html.js .hero .split-words .w > span {
     display: inline-block; transform: translateY(108%);
     transition: transform 1100ms var(--ease);
     transition-delay: calc(var(--i) * 55ms + var(--d, 0) * 90ms);
   }
-  html.js .split-words.in .w > span { transform: none; }
+  html.js .hero .split-words.in .w > span { transform: none; }
+
+  /* Beim Scrollen: Überschriften steigen Wort für Wort auf, Flächen gleiten herein. Einmal, dann ist Ruhe. */
+  .title .w > span { display: inline-block; transition: transform 800ms var(--ease); transition-delay: calc(var(--i) * 45ms); }
+  .title.warte .w > span { transform: translateY(108%); transition: none; }
+  [data-rein] { transition: opacity 500ms ease-out, transform 800ms var(--ease); transition-delay: var(--w, 0ms); }
+  [data-rein].warte { opacity: 0; transform: translateY(56px) scale(0.97); transition: none; }
 }
 .split-words .w { display: inline-block; overflow: clip; padding: 0 0.08em 0.12em; margin: 0 -0.08em -0.12em; vertical-align: top; }
 

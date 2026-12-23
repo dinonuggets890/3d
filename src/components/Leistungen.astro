@@ -198,7 +198,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
     <div class="bento">
       <!-- Maßanfertigung: ein Adapter für zwei Rohre, die nicht zusammenpassen -->
       {L.konstruktion && (
-      <article class:list={cls('konstruktion')} style={platz.konstruktion} data-rest={REST.konstruktion} aria-labelledby="s-konstruktion">
+      <article data-rein class:list={cls('konstruktion')} style={platz.konstruktion} data-rest={REST.konstruktion} aria-labelledby="s-konstruktion">
         <div class="txt">
           <h3 id="s-konstruktion">{L.konstruktion.titel}</h3>
           <p set:html={L.konstruktion.text} />
@@ -224,7 +224,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Vermessung -->
       {L.scan && (
-      <article class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} aria-labelledby="s-scan">
+      <article data-rein class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} aria-labelledby="s-scan">
         <div class="txt">
           <h3 id="s-scan">{L.scan.titel}</h3>
           <p set:html={L.scan.text} />
@@ -248,7 +248,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Ersatzteile -->
       {L.ersatzteile && (
-      <article class:list={cls('ersatzteile')} style={platz.ersatzteile} data-rest={REST.ersatzteile} aria-labelledby="s-ersatzteile">
+      <article data-rein class:list={cls('ersatzteile')} style={platz.ersatzteile} data-rest={REST.ersatzteile} aria-labelledby="s-ersatzteile">
         <div class="txt">
           <h3 id="s-ersatzteile">{L.ersatzteile.titel}</h3>
           <p set:html={L.ersatzteile.text} />
@@ -285,7 +285,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Kleinserien -->
       {L.kleinserien && (
-      <article class:list={cls('kleinserien')} style={platz.kleinserien} data-rest={REST.kleinserien} aria-labelledby="s-kleinserien">
+      <article data-rein class:list={cls('kleinserien')} style={platz.kleinserien} data-rest={REST.kleinserien} aria-labelledby="s-kleinserien">
         <div class="txt">
           <h3 id="s-kleinserien">{L.kleinserien.titel}</h3>
           <p set:html={L.kleinserien.text} />
@@ -302,7 +302,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Prototypen -->
       {L.prototypen && (
-      <article class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
+      <article data-rein class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
         <div class="txt">
           <h3 id="s-prototypen">{L.prototypen.titel}</h3>
           <p set:html={L.prototypen.text} />
@@ -319,7 +319,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Druckraum -->
       {raum && (
-      <article class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} aria-labelledby="s-vol">
+      <article data-rein class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} aria-labelledby="s-vol">
         <div class="txt">
           {/* Überschrift ist das Wort, die Zahl steht groß darunter */}
           <h3 id="s-vol" class="nr">{plain(raum?.label?.trim() || 'Druckraum')}</h3>

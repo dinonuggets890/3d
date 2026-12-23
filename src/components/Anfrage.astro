@@ -17,7 +17,7 @@ const E = A.fehler;
     </div>
 
     <div class="cols">
-      <form class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate>
+      <form data-rein class="form tile" method="post" action={PREVIEW ? '#anfrage' : u('/api/anfrage.php')} data-form data-mail={site.email} data-ok={plain(A.erfolg)} data-preview={PREVIEW ? '' : undefined} novalidate>
         <fieldset class="field">
           <legend>{plain(F.kategorie)}</legend>
           <div class="cats">

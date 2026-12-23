@@ -13,7 +13,7 @@ Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
 1. **Hero:** Im Logo fehlt eine Schuppe. Die Lücke wird vermessen, dann druckt die Düse das passende Teil hinein (ein Klick darauf spielt es noch einmal).
 2. **Leistungen:** Maßanfertigung, Vermessung, Ersatzteile, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
-3. **Ablauf:** die vier Schritte von der Anfrage bis zur Passprobe, aufgereiht an einem Lineal.
+3. **Ablauf:** die vier Schritte von der Anfrage bis zur Passprobe, aufgereiht an einem Lineal. Beim Scrollen zieht die Düse eine grüne Bahn daran entlang.
 4. **Materialberater:** fünf Fragen, eine Empfehlung.
 5. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
 6. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.

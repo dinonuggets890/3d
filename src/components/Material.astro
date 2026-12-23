@@ -38,7 +38,7 @@ const rules = [
       {inhalt.text?.trim() && <p class="lead" set:html={line(inhalt.text)} />}
     </div>
 
-    <div class="sheet tile" data-sheet>
+    <div class="sheet tile" data-sheet data-rein>
       <div class="fams" role="radiogroup" aria-label="Material wählen" style={`--n:${familien.length}`}>
         {familien.map((f, i) => (
           <label class="fam">

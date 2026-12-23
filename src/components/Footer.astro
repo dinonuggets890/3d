@@ -7,7 +7,7 @@ const jahr = new Date().getFullYear();
 ---
 <footer class="ftr">
   <div class="wrap">
-    <p class="big" aria-hidden="true">{site.name}<span class="dot">.</span></p>
+    <p class="big" aria-hidden="true"><span class="hoch">{site.name}<span class="dot">.</span></span></p>
     <div class="row">
       <p class="claim" set:html={line(allgemein.fuss?.claim ?? '')} />
       <ul class="links">
@@ -31,6 +31,15 @@ const jahr = new Date().getFullYear();
     font-size: 22.4cqi; font-weight: 600; letter-spacing: -0.06em; line-height: 0.82;
     margin: 0 0 clamp(40px, 6vw, 72px) -0.04em;
   }
+  /* Der Name steigt beim Scrollen aus der Linie auf */
+  .hoch { display: block; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .big { overflow: clip; overflow-clip-margin: 0.12em; view-timeline: --name block; }
+      .hoch { animation: f-hoch linear both; animation-timeline: --name; animation-range: cover 4% cover 34%; }
+    }
+  }
+  @keyframes f-hoch { from { transform: translateY(85%); } to { transform: none; } }
   .row { display: grid; gap: 32px; padding-bottom: 48px; }
   @media (min-width: 760px) { .row { grid-template-columns: 2fr 1fr 1fr; } }
   .claim { font-size: var(--fs-lead); letter-spacing: -0.02em; color: var(--ink-2); line-height: 1.35; }

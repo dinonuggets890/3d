@@ -19,7 +19,7 @@ const LOGO = logoPath() + passt;
 
     <ul class="grid" role="list">
       {karten.map((p, i) => (
-        <li class="tile card">
+        <li class="tile card" data-rein>
           <div class="pic">
             {p.foto ? (
               <Image src={p.foto} alt={plain(p.bildAlt || p.titel)} widths={[420, 840, 1260]} sizes="(min-width: 1080px) 400px, (min-width: 700px) 50vw, 100vw" loading="lazy" />

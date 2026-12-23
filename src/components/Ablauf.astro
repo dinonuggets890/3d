@@ -1,5 +1,9 @@
 ---
-/** Ablauf: die Schritte von der Anfrage bis zum fertigen Teil, aufgereiht an einem Lineal. */
+/**
+ * Ablauf: die Schritte von der Anfrage bis zum fertigen Teil, aufgereiht an einem Lineal.
+ * Beim Scrollen zieht die Düse eine grüne Bahn am Lineal entlang, die Schritte werden nacheinander kräftig.
+ * Läuft als CSS-Scrollanimation (transform, opacity); ohne Unterstützung einmal nach Zeit (main.ts).
+ */
 import Title from './Title.astro';
 import { ablauf } from '../lib/inhalte';
 import { plain, line } from '../lib/text';
@@ -11,19 +15,25 @@ import { plain, line } from '../lib/text';
       <Title id="ab-h" lead={plain(ablauf.titel)} rest={plain(ablauf.rest ?? '') || undefined} />
       {ablauf.text?.trim() && <p class="lead" set:html={line(ablauf.text)} />}
     </div>
-    <ol class="schritte" role="list" style={`--n:${ablauf.schritte.length}`}>
+    <ol class="schritte" role="list" data-scroll style={`--anzahl:${ablauf.schritte.length}`}>
       {ablauf.schritte.map((s, i) => (
-        <li>
+        <li style={`--k:${i}`}>
           <span class="nr" aria-hidden="true">{i + 1}</span>
           <h3>{plain(s.titel)}</h3>
           <p set:html={line(s.text)} />
         </li>
       ))}
+      <li class="spur" role="presentation" aria-hidden="true">
+        <i class="bahn"></i>
+        <i class="kopf"><svg viewBox="-27 -84 54 84" width="27" height="42" focusable="false"><rect x="-27" y="-84" width="54" height="43" rx="9" /><path d="M-15 -41H15L6 -4Q5 0 1.5 0H-1.5Q-5 0-6 -4Z" /></svg></i>
+      </li>
     </ol>
   </div>
 </section>
 
 <style>
+  /* Die Düse darf am Ende über den Rand stehen, ohne die Seite breiter zu machen */
+  #ablauf { overflow-x: clip; }
   .schritte { list-style: none; position: relative; display: grid; }
   .nr { font-size: var(--fs-tiny); font-weight: 600; color: var(--green-ink); font-variant-numeric: tabular-nums; line-height: 1; }
   h3 { font-size: var(--fs-h3); letter-spacing: -0.03em; line-height: 1.15; }
@@ -31,22 +41,65 @@ import { plain, line } from '../lib/text';
 
   /* Handy: Lineal steht links, die Schritte daneben */
   .schritte { gap: 36px; padding-left: 40px; }
-  li { position: relative; display: grid; gap: 8px; align-content: start; }
-  li:last-child { padding-bottom: 8px; }
+  li:not(.spur) { position: relative; display: grid; gap: 8px; align-content: start; }
   .nr { position: absolute; left: -16px; top: 6px; }
   .schritte::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border-left: 1.5px solid var(--ink-3);
     background: repeating-linear-gradient(180deg, transparent 0 9px, var(--ink-3) 9px 10px);
   }
-  li::before { content: ''; position: absolute; left: -40px; top: 11px; width: 18px; height: 2px; background: var(--green); }
+  li:not(.spur)::before { content: ''; position: absolute; left: -40px; top: 11px; width: 18px; height: 2px; background: var(--green); }
 
   /* Breit: Lineal liegt oben, jeder Schritt beginnt an einem langen Strich */
   @media (min-width: 900px) {
-    .schritte { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 0; }
+    .schritte { grid-template-columns: repeat(var(--anzahl), minmax(0, 1fr)); gap: 0; padding: 0; }
     .schritte::before { left: 0; right: 0; bottom: auto; width: auto; height: 9px; border-left: 0; border-top: 1.5px solid var(--ink-3); background: repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 10px); }
-    li { padding: 52px 28px 0 0; }
-    li:last-child { padding-bottom: 0; }
-    li::before { left: 0; top: 0; width: 2px; height: 30px; }
+    li:not(.spur) { padding: 52px 28px 0 0; }
+    li:not(.spur)::before { left: 0; top: 0; width: 2px; height: 30px; }
     .nr { left: 10px; top: 20px; }
+  }
+
+  /* Grüne Bahn und Düse */
+  .spur { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; pointer-events: none; }
+  .bahn { position: absolute; inset: 0; background: var(--green); transform-origin: 0 0; }
+  .kopf { position: absolute; inset: 0; transform: translateY(100%); }
+  .kopf svg { display: none; fill: var(--ink); }
+  .kopf::before { content: ''; position: absolute; left: -4px; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); }
+  @media (min-width: 900px) {
+    .spur { right: 0; bottom: auto; width: auto; height: 3px; }
+    .kopf { transform: translateX(100%); }
+    .kopf::before { display: none; }
+    .kopf svg { display: block; position: absolute; left: -13.5px; top: -43px; }
+  }
+  @keyframes ab-hoch { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes ab-runter { from { transform: translateY(0); } to { transform: translateY(100%); } }
+  @keyframes ab-breit { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes ab-quer { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  @keyframes ab-da { from { opacity: 0.3; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .schritte { view-timeline: --ablauf block; --von: 14%; --weg: 38%; }
+      .bahn { animation: ab-hoch linear both; }
+      .kopf { animation: ab-runter linear both; }
+      li:not(.spur) { animation: ab-da linear both; }
+      @media (min-width: 900px) {
+        .schritte { --von: 18%; --weg: 40%; }
+        .bahn { animation-name: ab-breit; }
+        .kopf { animation-name: ab-quer; }
+      }
+      .bahn, .kopf { animation-timeline: --ablauf; animation-range: cover var(--von) cover calc(var(--von) + var(--weg)); }
+      li:not(.spur) {
+        --a: calc(var(--von) + var(--weg) * var(--k) / var(--anzahl));
+        animation-timeline: --ablauf; animation-range: cover calc(var(--a) - 4%) cover calc(var(--a) + 2%);
+      }
+    }
+    /* Ersatz ohne Scrollanimation: Startbild, bis der Abschnitt zu sehen ist, dann einmal nach Zeit */
+    .zeit .bahn { animation: ab-hoch 2.4s var(--ease-io) both paused; }
+    .zeit .kopf { animation: ab-runter 2.4s var(--ease-io) both paused; }
+    .zeit.los .bahn, .zeit.los .kopf { animation-play-state: running; }
+    @media (min-width: 900px) {
+      .zeit .bahn { animation-name: ab-breit; }
+      .zeit .kopf { animation-name: ab-quer; }
+    }
   }
 </style>
