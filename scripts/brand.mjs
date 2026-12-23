@@ -191,7 +191,7 @@ writeFileSync(
 
 /* ---------- Vorschaubild für geteilte Links ---------- */
 const b64 = (f) => readFileSync(path.join(root, f)).toString('base64');
-const fonts = `@font-face{font-family:M;src:url(data:font/woff2;base64,${b64('src/assets/fonts/mona-sans.woff2')}) format('woff2');font-weight:200 900}`;
+const fonts = `@font-face{font-family:M;src:url(data:font/woff2;base64,${b64('src/assets/fonts/zirbelwerk-sans.woff2')}) format('woff2');font-weight:200 900}`;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const titel = JSON.parse(readFileSync(path.join(root, 'inhalte/start.json'), 'utf8')).titel.replace(/\{stadt\}/g, site.stadt).replace(/\{name\}/g, site.name);
 {

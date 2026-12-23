@@ -14,7 +14,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-FONT = Path(__file__).resolve().parents[2] / 'src/assets/fonts/mona-sans.woff2'
+FONT = Path(__file__).resolve().parents[2] / 'src/assets/fonts/zirbelwerk-sans.woff2'
 TRACKING = -0.045  # wie .word im Logo: letter-spacing -.045em
 
 

@@ -19,11 +19,11 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Mona Sans',
+      name: 'Zirbelwerk Sans',
       cssVariable: '--font-sans',
       fallbacks: ['Arial', 'sans-serif'],
       options: {
-        variants: [{ src: ['./src/assets/fonts/mona-sans.woff2'], weight: '200 900', style: 'normal', stretch: '75% 125%', display: 'swap' }],
+        variants: [{ src: ['./src/assets/fonts/zirbelwerk-sans.woff2'], weight: '200 900', style: 'normal', stretch: '75% 125%', display: 'swap' }],
       },
     },
   ],

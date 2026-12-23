@@ -157,4 +157,4 @@ scripts/         check.mjs, placeholders.mjs, brand.mjs, stills.mjs
 
 ## Schrift
 
-Mona Sans (variabel, SIL Open Font License) als WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen. DM Sans im selben Ordner nutzt nur noch der Editor.
+Zirbelwerk Sans als WOFF2 in `src/assets/fonts`: Mona Sans (variabel, SIL Open Font License), reduziert auf Latin mit deutschen Sonderzeichen. Die Lizenz verlangt für gekürzte Fassungen einen eigenen Namen. DM Sans im selben Ordner nutzt nur noch der Editor.
