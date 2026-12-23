@@ -36,7 +36,8 @@ const jahr = new Date().getFullYear();
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .big { overflow: clip; overflow-clip-margin: 0.12em; view-timeline: --name block; }
-      .hoch { animation: f-hoch linear both; animation-timeline: --name; animation-range: cover 4% cover 34%; }
+      /* Einzeln statt als Kurzform, siehe Hero.astro */
+      .hoch { animation-name: f-hoch; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --name; animation-range: entry 15% entry calc(100% + 100px); }
     }
   }
   @keyframes f-hoch { from { transform: translateY(85%); } to { transform: none; } }

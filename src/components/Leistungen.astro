@@ -2,7 +2,7 @@
 /**
  * Leistungen als Kacheln, jede mit einer kleinen 2D-Animation.
  * Grundzustand jeder Grafik ist das fertige Bild; die Keyframes spielen den Ablauf davor.
- * Jede Grafik läuft einmal, sobald sie zu sehen ist, und noch einmal bei Mauskontakt (main.ts).
+ * Jede Grafik läuft einmal, sobald sie zu sehen ist. Bei Mauskontakt spult sie weich zurück und läuft noch einmal (main.ts).
  */
 import Title from './Title.astro';
 import { site } from '../config/site';
@@ -104,6 +104,82 @@ const sechskant = Array.from({ length: 6 }, (_, i) => {
 }).join(' ');
 const striche = Array.from({ length: 27 }, (_, i) => `M${66 + i * 8} 43v${i % 5 ? 6 : 11}`).join('');
 
+/* ---------- Vermessung, zweiter Akt: 3D-Scan eines geschwungenen Hebels ----------
+ * Umriss aus einer Mittellinie mit wechselnder Breite. Messpunkte auf Rand, Bohrung und Fläche,
+ * dazwischen ein Dreiecksnetz (Delaunay). Das Netz erscheint spaltenweise hinter der Scanlinie. */
+type Pkt = [number, number];
+const ML: [number, number, number][] = [[84, 122, 34], [122, 104, 21], [158, 76, 14], [198, 78, 14], [226, 108, 17], [250, 134, 22]]; // x, y, halbe Breite
+const spline = (t: number) => { // Catmull-Rom
+  const i = Math.min(ML.length - 2, Math.floor(t)), u = t - i;
+  const q = [i - 1, i, i + 1, i + 2].map((k) => ML[Math.max(0, Math.min(ML.length - 1, k))]);
+  return [0, 1, 2].map((k) => 0.5 * (2 * q[1][k] + (q[2][k] - q[0][k]) * u + (2 * q[0][k] - 5 * q[1][k] + 4 * q[2][k] - q[3][k]) * u * u + (3 * q[1][k] - q[0][k] - 3 * q[2][k] + q[3][k]) * u ** 3));
+};
+const mitteP = Array.from({ length: 301 }, (_, i) => spline((i / 300) * (ML.length - 1)));
+// Abstand nach innen: größter Überstand aller Kreise entlang der Mittellinie
+const tief = (x: number, y: number) => Math.max(...mitteP.map(([a, b, r]) => r - Math.hypot(x - a, y - b)));
+// Rand: Hüllkurve dieser Kreise links und rechts der Mittellinie, an den Enden mit einem Bogen geschlossen
+const seite = (s: 1 | -1): Pkt[] => mitteP.flatMap(([a, b, r], i) => {
+  const [p, q] = [mitteP[Math.max(0, i - 1)], mitteP[Math.min(300, i + 1)]];
+  const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+  const [tx, ty, dr] = [(q[0] - p[0]) / len, (q[1] - p[1]) / len, Math.max(-0.95, Math.min(0.95, (q[2] - p[2]) / len))];
+  const n = s * Math.sqrt(1 - dr * dr);
+  const pt: Pkt = [a + r * (-dr * tx - n * ty), b + r * (-dr * ty + n * tx)];
+  return tief(...pt) < 0.4 ? [pt] : [];
+});
+const kappe = (i: number, von: Pkt, nach: Pkt): Pkt[] => {
+  const [a, b, r] = mitteP[i], w = Math.atan2(von[1] - b, von[0] - a);
+  let d = Math.atan2(nach[1] - b, nach[0] - a) - w;
+  if (d > 0) d -= 2 * Math.PI;
+  return Array.from({ length: 40 }, (_, k): Pkt => [a + r * Math.cos(w + (d * (k + 1)) / 41), b + r * Math.sin(w + (d * (k + 1)) / 41)]);
+};
+const s1 = seite(1), s2 = seite(-1).reverse();
+const umriss: Pkt[] = [...s1, ...kappe(300, s1[s1.length - 1], s2[0]), ...s2, ...kappe(0, s2[s2.length - 1], s1[0])];
+const BOHR = { x: 84, y: 122, r: 14 };
+const imKreis = (r: number, n: number): Pkt[] => Array.from({ length: n }, (_, k) => [BOHR.x + r * Math.cos((k / n) * 2 * Math.PI), BOHR.y + r * Math.sin((k / n) * 2 * Math.PI)]);
+const hebelD = `M${umriss.filter((_, i) => i % 3 === 0).map((p) => p.map(r1).join(' ')).join('L')}ZM${BOHR.x - BOHR.r} ${BOHR.y}a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z`;
+const punkte: Pkt[] = [...imKreis(BOHR.r, 11)];
+{
+  let weg = 99, vor = umriss[0]; // Randpunkte in gleichem Abstand
+  for (const p of umriss) { weg += Math.hypot(p[0] - vor[0], p[1] - vor[1]); vor = p; if (weg >= 11) { punkte.push(p); weg = 0; } }
+  for (let y = 40, z = 0; y < 170; y += 10.4, z++) for (let x = 40 + (z % 2) * 6; x < 290; x += 12) {
+    const p: Pkt = [x + 2.2 * Math.sin(x * 1.7 + y), y + 2.2 * Math.cos(y * 1.3 + x)]; // leicht verstreut, aber bei jedem Build gleich
+    if (tief(...p) > 5.5 && Math.hypot(p[0] - BOHR.x, p[1] - BOHR.y) > BOHR.r + 6) punkte.push(p);
+  }
+}
+const netz = (() => { // Bowyer-Watson
+  const pts: Pkt[] = [...punkte, [-2000, -2000], [2400, -2000], [160, 3000]], n = punkte.length;
+  const umkreis = (a: number, b: number, c: number) => {
+    const [[ax, ay], [bx, by], [cx, cy]] = [pts[a], pts[b], pts[c]];
+    const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    const [A, B, C] = [ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy];
+    const x = (A * (by - cy) + B * (cy - ay) + C * (ay - by)) / d, y = (A * (cx - bx) + B * (ax - cx) + C * (bx - ax)) / d;
+    return { e: [a, b, c], x, y, r: Math.hypot(ax - x, ay - y) };
+  };
+  let t = [umkreis(n, n + 1, n + 2)];
+  for (let i = 0; i < n; i++) {
+    const weg = t.filter((k) => Math.hypot(pts[i][0] - k.x, pts[i][1] - k.y) < k.r);
+    const kanten = weg.flatMap(({ e: [a, b, c] }) => [[a, b], [b, c], [c, a]]);
+    t = t.filter((k) => !weg.includes(k));
+    kanten.filter(([a, b], j) => !kanten.some(([c, d], k) => k !== j && ((a === c && b === d) || (a === d && b === c)))).forEach(([a, b]) => t.push(umkreis(a, b, i)));
+  }
+  return t.map((k) => k.e).filter((e) => {
+    if (e.some((i) => i >= n)) return false;
+    const x = (pts[e[0]][0] + pts[e[1]][0] + pts[e[2]][0]) / 3, y = (pts[e[0]][1] + pts[e[1]][1] + pts[e[2]][1]) / 3;
+    return tief(x, y) > 0.5 && Math.hypot(x - BOHR.x, y - BOHR.y) > BOHR.r - 0.5;
+  });
+})();
+// Scanlinie fährt mit gleichem Tempo von X0 nach X1, jede Spalte erscheint, wenn sie vorbei ist
+const SCAN = { X0: 38, X1: 284, ab: 3.5, dauer: 2.1 };
+const spalten = Array.from({ length: 21 }, (_, s) => {
+  const [a, b] = [SCAN.X0 + s * 12, SCAN.X0 + (s + 1) * 12];
+  const im = (x: number) => x >= a && x < b;
+  return {
+    s: Math.round((SCAN.ab + ((b - SCAN.X0) / (SCAN.X1 - SCAN.X0)) * SCAN.dauer) * 100) / 100,
+    tri: netz.filter((e) => im(Math.max(...e.map((i) => punkte[i][0])))).map((e) => `M${e.map((i) => punkte[i].map(r1).join(' ')).join('L')}Z`).join(''),
+    pt: punkte.filter((p) => im(p[0])).map((p) => `M${p.map(r1).join(' ')}h.01`).join(''),
+  };
+}).filter((s) => s.tri || s.pt);
+
 /* ---------- Kleinserie: 5 × 3 gleiche Teile ---------- */
 const clip = (x: number, y: number) =>
   `M${x + 8} ${y}h24a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-24a8 8 0 0 1-8-8v-10a8 8 0 0 1 8-8zM${x + 12} ${y + 13}a5 5 0 1 0 10 0a5 5 0 1 0-10 0z`;
@@ -184,7 +260,7 @@ const platz: Partial<Record<Id, string>> = {};
   });
 }
 // Jede Grafik läuft einmal und bleibt dann an diesem Punkt stehen (Sekunden ab Start, main.ts)
-const REST: Record<Id, number> = { ersatzteile: 5, scan: 3, konstruktion: 3.8, kleinserien: 2.6, prototypen: 5, vol: 5.4 };
+const REST: Record<Id, number> = { ersatzteile: 5, scan: 6.6, konstruktion: 3.8, kleinserien: 2.6, prototypen: 5, vol: 5.4 };
 const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id === 'vol' && 'vol'];
 ---
 <section class="section" id="leistungen" aria-labelledby="l-h">
@@ -224,13 +300,14 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Vermessung -->
       {L.scan && (
-      <article data-rein class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} aria-labelledby="s-scan">
+      <article data-rein class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} data-weich aria-labelledby="s-scan">
         <div class="txt">
           <h3 id="s-scan">{L.scan.titel}</h3>
           <p set:html={L.scan.text} />
         </div>
         <div class="art">
-          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Messschieber schließt sich um ein Sechskantteil und zeigt das Maß an">
+          <svg viewBox="0 0 320 204" role="img" aria-label="Ein Messschieber misst ein Sechskantteil. Danach fährt ein 3D-Scanner über einen geschwungenen Hebel und erfasst ihn als Netz aus Messpunkten">
+            <g class="akt1">
             <path class="teil" fill-rule="evenodd" d={`M${sechskant.replace(/ /g, 'L')}ZM${SK.x - 20} ${SK.y}a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z`} />
             <rect class="schiene" x="40" y="36" width="262" height="24" rx="4" />
             <path class="skala" d={striche} />
@@ -241,6 +318,19 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
               <text class="wert" x={SK.x + SK.a + 44} y="52.5" text-anchor="middle">22,0</text>
             </g>
             <path class="kontakt" d={`M${SK.x - SK.a} ${SK.y - 25}v50M${SK.x + SK.a} ${SK.y - 25}v50`} />
+              <text x="160" y="201" text-anchor="middle">Messschieber</text>
+            </g>
+            <g class="akt2">
+              <path class="teil hebel" fill-rule="evenodd" d={hebelD} />
+              {spalten.map((s) => <g class="spalte" style={`--s:${s.s}s`}><path class="tri" d={s.tri} /><path class="pt" d={s.pt} /></g>)}
+              <g class="scanner">
+                <path class="licht" d="M0 30L-13 172H13Z" />
+                <path class="strahl" d="M0 30V172" />
+                <rect class="kopf" x="-25" y="4" width="50" height="24" rx="7" />
+                <circle class="linse" cx="-13" cy="16" r="4.5" /><circle class="linse" cx="13" cy="16" r="4.5" />
+              </g>
+              <text x="160" y="201" text-anchor="middle">3D-Scan</text>
+            </g>
           </svg>
         </div>
       </article>
@@ -302,7 +392,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Prototypen -->
       {L.prototypen && (
-      <article data-rein class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
+      <article data-rein class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} data-weich aria-labelledby="s-prototypen">
         <div class="txt">
           <h3 id="s-prototypen">{L.prototypen.titel}</h3>
           <p set:html={L.prototypen.text} />
@@ -424,6 +514,21 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   .anzeige { fill: var(--bg); }
   .wert { font-size: 17px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
   .kontakt { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; }
+  /* Erst Messschieber (akt1), dann Scan (akt2). Grundzustand ist das fertige Netz. */
+  .akt1 { opacity: 0; animation: sc-weg 260ms 2.6s ease-out both; }
+  @keyframes sc-weg { from { opacity: 1; } to { opacity: 0; } }
+  .akt2 { animation: sc-auf 350ms 2.88s ease-out both; }
+  .spalte { animation: sc-auf 200ms var(--s) ease-out both; }
+  @keyframes sc-auf { from { opacity: 0; } to { opacity: 1; } }
+  .hebel { opacity: 0; animation: sc-weg 400ms 5.7s ease-out both; }
+  .tri { fill: var(--green-soft); stroke: var(--green); stroke-width: 1; stroke-linejoin: round; }
+  .pt { fill: none; stroke: var(--green); stroke-width: 3.6; stroke-linecap: round; }
+  .scanner { opacity: 0; animation: sc-fahrt 2.1s 3.5s linear both, sc-weg 300ms 5.7s ease-out both; }
+  @keyframes sc-fahrt { from { transform: translateX(38px); } to { transform: translateX(284px); } }
+  .strahl { fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; }
+  .licht { fill: var(--green); opacity: 0.14; }
+  .kopf { fill: var(--ink); }
+  .linse { fill: var(--bg-2); }
   .schieber { animation: sc-zu 5s var(--ease-io) both; }
   @keyframes sc-zu { 0%, 6% { transform: translateX(34px); } 32%, 100% { transform: none; } }
   .wert, .kontakt { animation: sc-da 5s linear both; }

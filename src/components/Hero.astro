@@ -161,7 +161,8 @@ const ruhig = start.animation === false;
   /* Beim Wegscrollen wandert die Skala unter dem Zapfen weiter */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .lineal::before { animation: h-skala linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+      /* Einzeln statt als Kurzform: Beim Verkleinern des CSS wandert die Zeitachse sonst in die Kurzform, die kein Browser versteht */
+      .lineal::before { animation-name: h-skala; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 90vh; }
     }
   }
   @keyframes h-skala { to { transform: translateX(-160px); } }

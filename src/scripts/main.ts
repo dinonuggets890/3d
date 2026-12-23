@@ -38,28 +38,68 @@ if (!still) {
   }
 }
 
-/* Leistungs-Grafiken: laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem fertigen Bild
-   stehen (data-rest, Sekunden). Mit der Maus darüberfahren spielt sie noch einmal ab. */
+/* Weich zurückspulen: Der Ablauf fährt von der aktuellen Stelle rückwärts an den Anfang, dann erst geht es neu los. */
+const cssAblauf = (el: Element) =>
+  el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.timeline === document.timeline);
+const spule = (anims: Animation[], von: number, dann: () => void) => {
+  const dauer = Math.min(900, 350 + von * 0.09);
+  const t0 = performance.now();
+  anims.forEach((a) => a.pause());
+  const schritt = (t: number) => {
+    const p = Math.min(1, Math.max(0, (t - t0) / dauer));
+    const e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+    anims.forEach((a) => { a.currentTime = von * (1 - e); });
+    if (p < 1) requestAnimationFrame(schritt);
+    else dann();
+  };
+  requestAnimationFrame(schritt);
+};
+
+/* Leistungs-Grafiken: warten am Anfang, laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem
+   fertigen Bild stehen (data-rest, Sekunden). Mit der Maus darauf spulen sie zurück (data-weich: blenden aus und ein) und laufen noch einmal. */
 if (!still) {
+  const laeuft = new WeakSet<HTMLElement>();
+  const start = (card: HTMLElement) => {
+    if (laeuft.has(card)) return;
+    laeuft.add(card);
+    const rest = Number(card.dataset.rest) * 1000;
+    const anims = cssAblauf(card);
+    const los = () => {
+      anims.forEach((a) => { a.currentTime = 0; a.play(); });
+      setTimeout(() => {
+        anims.forEach((a) => { a.pause(); a.currentTime = rest; });
+        laeuft.delete(card);
+      }, rest);
+    };
+    const stand = Number(anims[0]?.currentTime ?? 0);
+    const bild = 'weich' in card.dataset && stand > 0 ? $('.art', card) : null;
+    if (bild) {
+      // Grafiken mit Bildwechsel würden rückwärts flackern: ausblenden, an den Anfang, einblenden
+      const aus = bild.animate({ opacity: [1, 0] }, { duration: 260, easing: 'ease-in-out', fill: 'forwards' });
+      aus.onfinish = () => {
+        los();
+        bild.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out' });
+        aus.cancel();
+      };
+    } else if (stand > 0) spule(anims, stand, los);
+    else los();
+  };
   const once = new IntersectionObserver(
-    (es) => es.forEach((e) => { if (e.isIntersecting) { once.unobserve(e.target); play(e.target as HTMLElement); } }),
+    (es) => es.forEach((e) => { if (e.isIntersecting) { once.unobserve(e.target); start(e.target as HTMLElement); } }),
     { threshold: 0.35 },
   );
-  const running = new WeakSet<HTMLElement>();
-  const play = (card: HTMLElement) => {
-    if (running.has(card)) return;
-    running.add(card);
-    const rest = Number(card.dataset.rest) * 1000;
-    const anims = card.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation);
-    anims.forEach((a) => { a.currentTime = 0; a.play(); });
-    setTimeout(() => {
-      anims.forEach((a) => { a.pause(); a.currentTime = rest; });
-      running.delete(card);
-    }, rest);
-  };
   $$('.loop[data-rest]').forEach((card) => {
+    cssAblauf(card).forEach((a) => { a.pause(); a.currentTime = 0; });
     once.observe(card);
-    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(card); });
+    // Kurz warten, damit beim Scrollen unter dem Mauszeiger nicht jede Kachel zurückspult
+    let gleich = 0;
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') gleich = window.setTimeout(() => start(card), 120); });
+    card.addEventListener('pointerleave', () => clearTimeout(gleich));
+  });
+  // Gedruckt wird immer das fertige Bild
+  addEventListener('beforeprint', () => {
+    $$('.warte').forEach((el) => el.classList.remove('warte'));
+    $$('.loop[data-rest]').forEach((card) => { if (!laeuft.has(card)) cssAblauf(card).forEach((a) => { a.currentTime = Number(card.dataset.rest) * 1000; }); });
   });
 }
 
@@ -86,11 +126,19 @@ if (header) {
   $$('a', menu ?? document.createElement('div')).forEach((a) => a.addEventListener('click', () => (menu as HTMLElement & { hidePopover?: () => void }).hidePopover?.()));
 }
 
-/* Hero: Klick auf das Logo spielt Vermessen und Drucken noch einmal ab */
+/* Hero: Klick auf das Logo spult zurück und spielt Vermessen und Drucken noch einmal ab */
 const sig = $('[data-signet]');
+let spult = false;
 sig?.addEventListener('click', () => {
-  if (still) return;
-  sig.getAnimations({ subtree: true }).forEach((a) => { a.cancel(); a.play(); });
+  if (still || spult) return;
+  spult = true;
+  const anims = cssAblauf(sig);
+  const ende = Math.max(...anims.map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
+  const jetzt = Math.max(...anims.map((a) => Number(a.currentTime ?? 0)));
+  spule(anims, Math.min(ende, jetzt), () => {
+    anims.forEach((a) => { a.currentTime = 0; a.play(); });
+    spult = false;
+  });
 });
 
 /* Datenblatt: Sechseck gleitet vom alten zum neuen Material */
