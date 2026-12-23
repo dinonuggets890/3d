@@ -19,11 +19,11 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'DM Sans',
+      name: 'Mona Sans',
       cssVariable: '--font-sans',
       fallbacks: ['Arial', 'sans-serif'],
       options: {
-        variants: [{ src: ['./src/assets/fonts/dm-sans.woff2'], weight: '400 700', style: 'normal', display: 'swap' }],
+        variants: [{ src: ['./src/assets/fonts/mona-sans.woff2'], weight: '200 900', style: 'normal', stretch: '75% 125%', display: 'swap' }],
       },
     },
   ],

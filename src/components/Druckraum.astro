@@ -1,0 +1,51 @@
+---
+/** Druckraum: Würfel in der Größe des druckbaren Volumens, darin das Teil mit den eingegebenen Maßen. */
+import { site } from '../config/site';
+import { leistungen as L } from '../lib/inhalte';
+import { plain, line } from '../lib/text';
+import { TOKENS } from '../lib/inhalte';
+const v = site.druckvolumen, D = L.druckraum;
+const start = [0.7, 0.36, 0.24].map((f, i) => Math.round((([v.x, v.y, v.z][i] * f) / 10)) * 10 || 10);
+---
+<div class="vc" data-island="volume" data-raum={JSON.stringify([v.x, v.y, v.z])}>
+  <div class="txt">
+    {D.label?.trim() && <h3 class="eyebrow">{plain(D.label)}</h3>}
+    <p class="mass print">{TOKENS.volumen.text}</p>
+    {D.text?.trim() && <p class="lead" set:html={line(D.text)} />}
+    <div class="dims" role="group" aria-label="Maße Ihres Teils">
+      {['Länge', 'Breite', 'Höhe'].map((n, i) => (
+        <label><span>{n}</span><input type="number" inputmode="decimal" min="1" max="2000" value={start[i]} data-d /><i>mm</i></label>
+      ))}
+    </div>
+    <p class="verdict" aria-live="polite" data-verdict></p>
+  </div>
+  <svg class="iso" viewBox="-135 -125 280 245" role="img" aria-label="Druckraum als Würfel, darin Ihr Teil">
+    <g data-cube></g>
+    <g data-parts></g>
+  </svg>
+</div>
+
+<style>
+  .vc { display: grid; gap: 40px; align-items: center; margin-top: clamp(80px, 11vw, 180px); }
+  :global(html:not(.js)) :is(.dims, .verdict, .iso) { display: none; }
+  @media (min-width: 900px) { .vc { grid-template-columns: 1fr 1.1fr; gap: 64px; } }
+  .eyebrow { font-size: var(--fs-1); margin: 0 0 10px; letter-spacing: -.015em; }
+  .mass { font-size: var(--fs-3); font-weight: 620; letter-spacing: -.045em; line-height: 1.05; margin: 0 0 .5em; }
+  .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 32px 0 20px; max-width: 520px; }
+  label { display: grid; gap: 2px; position: relative; }
+  label span { color: var(--muted); }
+  input { width: 100%; min-height: 56px; padding: 6px 40px 6px 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: var(--ink); font-weight: 620; font-size: var(--fs-2); letter-spacing: -.03em; appearance: textfield; }
+  input::-webkit-inner-spin-button { appearance: none; }
+  label i { position: absolute; right: 0; bottom: 15px; font-style: normal; color: var(--muted); }
+  .verdict { font-weight: 620; font-size: var(--fs-1); letter-spacing: -.02em; color: var(--green-text); min-height: 2.6em; margin: 0; }
+  .verdict:global(.split) { color: var(--red-text); }
+  .iso { width: 100%; max-width: 620px; margin-inline: auto; }
+  .iso :global(g) { transition: transform 620ms var(--ease-out); }
+  .iso :global(.edge) { fill: none; stroke: var(--line); stroke-width: 1.2; }
+  .iso :global(.edge.back) { stroke-dasharray: 4 4; stroke: var(--hair); }
+  .iso :global(.lbl) { font: 600 10px var(--font-sans); fill: var(--muted); }
+  .iso :global(.f1) { fill: #FF5A1F; }
+  .iso :global(.f2) { fill: #DB4308; }
+  .iso :global(.f3) { fill: #FF7A47; }
+  .iso :global(.over) { opacity: .5; }
+</style>

@@ -1,28 +1,22 @@
 ---
-/** Rahmen für Impressum und Datenschutz: ruhig und gut lesbar. */
+/** Rahmen für Impressum, Datenschutz und kurze Hinweise: ruhig und gut lesbar. */
+import { satz } from '../lib/titel';
 interface Props { titel: string; stand?: string }
 const { titel, stand } = Astro.props;
 ---
-<section class="legal">
+<section class="section">
   <div class="wrap">
-    <h1 class="title">{titel}<span class="dot">.</span></h1>
-    {stand && <p class="stand">Stand: {stand}</p>}
-    <div class="prose"><slot /></div>
+    <h1>{satz(titel)}</h1>
+    {stand && <p class="muted">Stand: {stand}</p>}
+    <div class="prose txt"><slot /></div>
   </div>
 </section>
 
 <style>
-  .legal { padding: clamp(56px, 9vw, 120px) 0 clamp(80px, 10vw, 140px); }
-  .stand { margin-top: 16px; color: var(--ink-2); font-size: var(--fs-small); }
-  .prose { max-width: 44rem; margin-top: clamp(40px, 6vw, 72px); }
-  .prose :global(h2) { font-size: 1.375rem; letter-spacing: -0.03em; margin: 48px 0 12px; scroll-margin-top: 88px; }
-  .prose :global(h2:first-child) { margin-top: 0; }
-  .prose :global(p), .prose :global(ul), .prose :global(address) { margin: 0 0 14px; color: var(--ink-2); }
-  .prose :global(strong) { color: var(--ink); font-weight: 600; }
-  .prose :global(ul) { padding-left: 1.2em; display: grid; gap: 6px; }
-  .prose :global(address) { font-style: normal; color: var(--ink); }
-  .prose :global(a) { color: var(--ink); text-decoration-color: var(--green); text-underline-offset: 3px; }
-  .prose :global(p), .prose :global(li) { overflow-wrap: anywhere; }
-  /* lange Wörter wie "Verbraucherstreitbeilegung" bei großer Systemschrift trennen statt überlaufen */
-  .legal h1, .prose :global(h2) { hyphens: auto; overflow-wrap: break-word; }
+  h1 { font-size: clamp(2.1rem, 1rem + 5.4vw, 6rem); margin: 0 0 .3em; hyphens: auto; overflow-wrap: break-word; }
+  .txt { margin-top: clamp(40px, 6vw, 88px); }
+  .txt :global(h2) { font-size: var(--fs-2); line-height: 1.12; letter-spacing: -.03em; margin: 2em 0 .6em; hyphens: auto; }
+  .txt :global(h2:first-child) { margin-top: 0; }
+  .txt :global(address) { font-style: normal; }
+  .txt :global(p), .txt :global(li) { overflow-wrap: anywhere; }
 </style>

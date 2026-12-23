@@ -1,35 +1,29 @@
 ---
 import { Image } from 'astro:assets';
-import Title from './Title.astro';
 import { ueber } from '../lib/inhalte';
 import { plain, md } from '../lib/text';
+import { satz } from '../lib/titel';
 import { bild } from '../lib/bilder';
 const foto = bild(ueber.bild);
 ---
-<section class="section" id="ueber-mich" aria-labelledby="u-h">
-  <div class="wrap">
-    {/* Ohne Foto: Überschrift und Text nebeneinander, wie die anderen Abschnittsköpfe. Mit Foto: Foto und Text darunter. */}
-    <div class:list={['head', { split: !foto, solo: !foto }]}>
+<section class="section ue" id="ueber-mich" aria-labelledby="u-h">
+  <div class:list={['wrap', 'grid', { mit: foto }]}>
+    <div>
       {ueber.eyebrow?.trim() && <p class="eyebrow">{plain(ueber.eyebrow)}</p>}
-      <Title id="u-h" lead={plain(ueber.titel)} rest={plain(ueber.rest ?? '') || undefined} />
-      {!foto && <div class="lead txt" set:html={md(ueber.text ?? '')} />}
+      <h2 id="u-h">{satz(ueber.titel)}{ueber.rest?.trim() && <> <span class="dim">{plain(ueber.rest)}</span></>}</h2>
+      <div class="gross md" data-lese set:html={md(ueber.text ?? '')} />
     </div>
-    {foto && (
-      <div class="body">
-        <Image class="foto" src={foto} alt={plain(ueber.bildAlt ?? '')} widths={[360, 720]} sizes="(min-width: 960px) 360px, 70vw" />
-        <div class="lead txt" set:html={md(ueber.text ?? '')} />
-      </div>
-    )}
+    {foto && <Image class="foto rise" src={foto} alt={plain(ueber.bildAlt ?? '')} widths={[420, 840]} sizes="(min-width: 960px) 34vw, 90vw" />}
   </div>
 </section>
 
 <style>
-  .solo { margin-bottom: 0; }
-  .body { display: grid; gap: 28px; }
-  .txt { max-width: 34em; }
-  .txt :global(p + p) { margin-top: 0.8em; }
-  .foto { width: min(100%, 360px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); background: var(--bg-2); }
-  @media (min-width: 960px) {
-    .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
-  }
+  .grid { display: grid; gap: 48px; }
+  .eyebrow { margin-bottom: 14px; }
+  h2 { font-size: var(--fs-2); letter-spacing: -.03em; line-height: 1.12; max-width: 24ch; margin: 0 0 clamp(32px, 4vw, 64px); }
+  .gross { font-size: clamp(1.9rem, .9rem + 4vw, 5rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 600; max-width: 21em; }
+  .gross :global(p) { margin: 0 0 .5em; }
+  .gross :global(strong) { font-weight: inherit; color: var(--red-text); }
+  .foto { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  @media (min-width: 960px) { .mit { grid-template-columns: 1.7fr 1fr; gap: 80px; align-items: end; } .mit .gross { font-size: clamp(1.9rem, .8rem + 2.6vw, 3.6rem); } }
 </style>

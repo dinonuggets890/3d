@@ -11,16 +11,16 @@ Statische Seite mit Astro, Hosting bei Strato (Apache mit PHP), Anfragen per For
 
 Eine Seite mit Ankern, dazu Impressum, Datenschutz, Danke-Seite und 404.
 
-1. **Hero:** Das Logo wird Bahn für Bahn gedruckt, von unten nach oben (ein Klick darauf druckt es neu).
-2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, jeweils mit einer kurzen 2D-Animation, dazu das Druckvolumen.
-3. **Material:** Datenblatt mit Hexagon (Netzdiagramm) je Grundmaterial, Faservarianten (CF, GF) als Schalter.
+1. **Film:** Großer Einstieg, dann ein 3D-Film, der beim Scrollen abläuft: Ein Zahn bricht, das Teil wird gescannt, konstruiert, gedruckt und sitzt wieder.
+2. **Leistungen:** Ersatzteile, 3D-Scan, Konstruktion, Kleinserien und Prototypen, als Liste mit wechselndem 3D-Teil. Ein Klick führt zum Formular mit vorgewählter Kategorie. Dazu der Druckraum: Maße eingeben und sehen, ob das Teil hineinpasst.
+3. **Material:** Farbige Bühne mit drehbarem 3D-Teil und Werten je Material, Faservarianten (CF, GF) als Schalter.
 4. **Materialberater:** fünf Fragen, eine Empfehlung.
 5. **Bisherige Projekte** und **Bewertungen:** eingebaut, aber ausgeschaltet, bis es echte Einträge gibt.
 6. **Über mich, FAQ, Anfrage**, Footer.
 
 Reihenfolge und Sichtbarkeit der Bereiche nach dem Hero steuert `inhalte/bereiche.json` (im Editor: Bereiche).
 
-Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange sie zu sehen sind, und entfallen bei „Bewegung reduzieren“.
+Es gibt eine feste Farbwelt, keinen eigenen Dunkelmodus. Animationen laufen nur, solange sie zu sehen sind, lassen sich oben anhalten und entfallen bei „Bewegung reduzieren“.
 
 ## Befehle
 
@@ -33,7 +33,8 @@ Hell und dunkel folgen der Systemeinstellung. Animationen laufen nur, solange si
 | `npm run preview` | gebauten Stand lokal ansehen |
 | `npm run check` | nach dem Build: Titel, Beschreibungen, Strukturdaten, OG-Bild und Links prüfen |
 | `npm run placeholders` | nach dem Build: `docs/platzhalter.md` neu schreiben |
-| `npm run brand` | Logo-Dateien, Favicons, App-Icons und Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium) |
+| `npm run stills` | nach dem Build: Standbilder in `public/stills/` neu rendern (braucht Playwright mit Chromium), danach noch einmal bauen |
+| `npm run brand` | Logo-Dateien, Favicons, App-Icons und Vorschaubild `public/og/start.png` neu erzeugen (braucht Playwright mit Chromium und Python 3 mit fontTools) |
 | `ASTRO_BASE=/3d PUBLIC_PREVIEW=1 npm run build` | Vorschau-Build wie auf GitHub Pages |
 
 ## Editor
@@ -94,14 +95,16 @@ Inhalte am besten im Editor. Ohne Editor gehen dieselben Änderungen direkt in d
 | Name, Kontakt, Anschrift, Druckvolumen, Seitentitel, Kopf- und Fußzeile | Editor: Allgemein · `inhalte/allgemein.json` |
 | Bereiche an/aus, Reihenfolge, Menü | Editor: Bereiche · `inhalte/bereiche.json` |
 | Texte von Start, Leistungen, Über mich, FAQ, Anfrage | Editor · `inhalte/start.json`, `leistungen.json`, `ueber.json`, `faq.json`, `anfrage.json` |
-| Materialien, Varianten, Werte für Hexagon und Balken, Texte des Beraters | Editor: Material und Materialberater · `inhalte/material.json` |
+| Materialien, Varianten, Werte für die Balken, Texte des Beraters | Editor: Material und Materialberater · `inhalte/material.json` |
 | Projekte, Bewertungen | Editor · `inhalte/projekte.json`, `inhalte/stimmen.json`, Fotos in `inhalte/bilder/` |
 | Impressum, Datenschutz, Umsatzsteuer, Hoster | Editor: Rechtliches · `inhalte/rechtliches.json` |
 | Formular: Auswahl, Beschriftungen, Spam-Schutz | Editor: Anfrage · `inhalte/anfrage.json` |
 | Regeln des Materialberaters | `src/scripts/berater.ts` |
 | Weiterleitungen alter Adressen | `src/config/site.ts` |
-| Farben, Schriftgrößen, Abstände, hell und dunkel | `src/styles/global.css` |
-| Logo-Geometrie | `src/lib/zirbel.ts`, danach `npm run brand` |
+| Farben, Schriftgrößen, Abstände | `src/styles/global.css` |
+| Farbwelten der Materialien im 3D-Bild | `src/lib/materialbild.ts` |
+| Ablauf des Films (Kamera, Zeitpunkte) | `src/scripts/islands/film.ts`, Bauteile in `src/scripts/gl/teile.ts` |
+| Logo-Geometrie | `src/lib/marke.ts`, danach `npm run brand` |
 | Mailversand | `public/api/anfrage.php`, Einstellungen kommen beim Build nach `api/config.php` |
 
 Platzhalter schreibt man als `[TODO …]` direkt in den Text. Sie erscheinen markiert, solange im Editor unter Allgemein „Offene Platzhalter markieren“ an ist.
@@ -131,25 +134,27 @@ src/
   config/        site.ts bringt inhalte/ in feste Form, Formularkategorien
   data/          Materialien (aus inhalte/material.json)
   components/    Abschnitte der Seite (Astro, ohne Framework)
-  scripts/       main.ts (Einblenden, Datenblatt, Berater, Formular), berater.ts (Regeln)
+  scripts/       boot.ts (Start, Auftritte), seite.ts (Menü, Datenblatt, Berater, Formular), berater.ts (Regeln),
+                 islands/ (Film, 3D-Schaufenster, Druckraum), gl/ (3D-Technik und Bauteile)
   lib/           inhalte.ts (lädt inhalte/), text.ts (Platzhalter und Textformat), Logo, SEO, URL, Bilder
   layouts/       Grundgerüst mit Kopf, Fuß und Meta-Angaben
   pages/         Startseite, Impressum, Datenschutz, Danke, 404, Sitemap, robots.txt
   styles/        global.css
-public/          Logo, Icons, OG-Bild, api/anfrage.php
+public/          Logo, Icons, Vorschaubild, Standbilder (stills/), api/anfrage.php
 integrations/    erzeugt beim Build .htaccess, api/config.php und Brotli-Dateien
-scripts/         check.mjs, placeholders.mjs, brand.mjs
+scripts/         check.mjs, placeholders.mjs, brand.mjs, stills.mjs
 ```
 
 ## Leitplanken
 
 - Keine Anfragen an fremde Server: Schrift, Bilder und Skripte liegen auf dem eigenen Webspace. Keine Cookies, kein Tracking, kein Cookie-Banner.
 - Ohne JavaScript bleibt alles nutzbar: Inhalte, Datenblatt (per CSS umschaltbar), FAQ und Formular. Mit JavaScript kommen Übergänge und der Berater dazu.
-- Bewegung nur mit CSS und SVG, keine Canvas- oder 3D-Bibliotheken. Ein Skript für die ganze Seite, rund 5 KB gzip.
+- 3D läuft mit three.js vom eigenen Webspace (rund 150 KB gzip) und lädt erst, wenn eine Szene gebraucht wird. Ohne WebGL oder Grafikchip erscheinen Standbilder.
+- Die Seite speichert nichts im Browser, auch nicht die Pause-Taste. Das steht so in der Datenschutzerklärung.
 - Keine Angaben zu Geräten oder Scannern, keine erfundenen Zahlen, Kundenstimmen oder Referenzen. Was fehlt, steht als Platzhalter da.
 - Bewertungen nur echt und mit Zustimmung, mit einem Hinweis, wie die Echtheit sichergestellt wird (§ 5b Abs. 3 UWG). Keine Bewertungs-Strukturdaten für die eigene Firma.
-- Das Logo ist eine freie Interpretation der Zirbelnuss aus runden Druckbahnen, einfarbig, und bildet kein Hoheitszeichen der Stadt Augsburg nach.
+- Das Logo ist eine freie Interpretation der Zirbelnuss aus drei Druckschichten: Die Fugen bilden ein Z, das orange Teil steht für das Ersatzteil. Es bildet kein Hoheitszeichen der Stadt Augsburg nach.
 
 ## Schrift
 
-DM Sans (variabel, SIL Open Font License) als WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen.
+Mona Sans (variabel, SIL Open Font License) als WOFF2 in `src/assets/fonts`, reduziert auf Latin mit deutschen Sonderzeichen. DM Sans im selben Ordner nutzt nur noch der Editor.

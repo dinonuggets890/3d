@@ -1,7 +1,7 @@
 ---
-/** Startseite: Hero, dann die Bereiche in der Reihenfolge aus inhalte/bereiche.json. */
+/** Startseite: Film, dann die Bereiche in der Reihenfolge aus inhalte/bereiche.json. */
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
+import Film from '../components/Film.astro';
 import Marquee from '../components/Marquee.astro';
 import Leistungen from '../components/Leistungen.astro';
 import Material from '../components/Material.astro';
@@ -30,6 +30,6 @@ const zeigen = bereiche.filter((b) => b.aktiv).map((b) => TEIL[b.id]);
 const schema = [betrieb(), website(), ...(aktiv('faq') ? [faqPage(faq.fragen.map((f) => ({ frage: plain(f.frage), antwort: plain(f.antwort) })))] : [])];
 ---
 <Base path="/" schema={schema}>
-  <Hero />
+  <Film />
   {zeigen.map((Teil) => <Teil />)}
 </Base>

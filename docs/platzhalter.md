@@ -1,6 +1,6 @@
 # Offene Platzhalter
 
-Automatisch erzeugt mit `npm run placeholders` am 2026-12-11.
+Automatisch erzeugt mit `npm run placeholders` am 2026-12-23.
 Platzhalter erscheinen auf der Seite als markierte Felder, solange im Editor unter Allgemein „Offene Platzhalter markieren“ an ist.
 Vor dem Livegang: alle Punkte erledigen, dann den Schalter ausschalten.
 

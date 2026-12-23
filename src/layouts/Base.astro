@@ -31,9 +31,7 @@ const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow';
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     {path !== '/404' && <link rel="canonical" href={canonical} />}
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ECEFEB" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:site_name" content={site.name} />
@@ -61,7 +59,7 @@ const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow';
     <Footer />
     {PREVIEW && <p class="preview" role="note">Vorschau · Formular sendet hier nicht</p>}
     <script>
-      import '../scripts/main';
+      import '../scripts/boot';
     </script>
   </body>
 </html>
@@ -69,8 +67,7 @@ const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow';
 <style>
   main { display: block; outline: none; }
   .preview {
-    position: fixed; left: 50%; bottom: 14px; z-index: 60; translate: -50% 0; padding: 7px 14px; border-radius: 999px;
-    background: var(--inv-bg); color: var(--inv-ink); font-size: 0.75rem; font-weight: 500; pointer-events: none; opacity: 0.9;
-    box-shadow: var(--shadow); white-space: nowrap;
+    position: fixed; right: 12px; bottom: 12px; z-index: 40; margin: 0; padding: 8px 14px; border-radius: 99px;
+    background: #0B1713; color: #ECEFEB; font-size: .8125rem; line-height: 1.4; pointer-events: none;
   }
 </style>

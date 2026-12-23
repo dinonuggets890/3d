@@ -1,0 +1,29 @@
+---
+/** Ganzseitiger Hinweis (404 und Danke): große Zeile auf Dunkelgrün, daneben ein Bauteil. */
+import Icon from './Icon.astro';
+import { satz } from '../lib/titel';
+import { md } from '../lib/text';
+import { u } from '../lib/url';
+interface Props { titel: string; text: string; knopf: string; bild: string }
+const { titel, text, knopf, bild } = Astro.props;
+---
+<section class="band hin">
+  <div class="wrap grid">
+    <div>
+      <h1 class="print">{satz(titel)}</h1>
+      <div class="lead" set:html={md(text)} />
+      <a class="btn btn-primary" href={u('/')}>{knopf} <Icon name="arrow" /></a>
+    </div>
+    <img src={u(`/stills/${bild}.webp`)} alt="" width="640" height="640" />
+  </div>
+</section>
+
+<style>
+  .hin { min-height: 92svh; display: grid; align-items: center; padding-block: 120px 64px; }
+  .grid { display: grid; gap: 40px; align-items: center; }
+  h1 { margin: 0 0 .35em; hyphens: auto; overflow-wrap: break-word; }
+  .btn { margin-top: 20px; color: #0B1713; }
+  .btn::before { background: #ECEFEB; }
+  img { width: min(100%, 560px); height: auto; justify-self: center; }
+  @media (min-width: 960px) { .grid { grid-template-columns: 1.3fr 1fr; } }
+</style>

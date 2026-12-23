@@ -24,16 +24,16 @@ export const BEREICH_NAMEN = {
 };
 
 const kopf = (eyebrow = true) => [
-  ...(eyebrow ? [{ type: 'text', key: 'eyebrow', label: 'Kleine Überschrift', hint: 'Steht klein über dem Titel, mit grünem Schrägstrich.' }] : []),
-  { type: 'text', key: 'titel', label: 'Titel', hint: 'Dunkler Teil, bekommt automatisch einen grünen Punkt.' },
-  { type: 'text', key: 'rest', label: 'Titel, grauer Teil', hint: 'Optional. Steht grau hinter dem Titel.' },
+  ...(eyebrow ? [{ type: 'text', key: 'eyebrow', label: 'Kleine Überschrift', hint: 'Optional. Steht klein über dem Titel.' }] : []),
+  { type: 'text', key: 'titel', label: 'Titel', hint: 'Bekommt automatisch einen Punkt, wenn kein Satzzeichen am Ende steht.' },
+  { type: 'text', key: 'rest', label: 'Titel, zweiter Teil', hint: 'Optional. Steht etwas heller hinter dem Titel.' },
 ];
 
 const variante = [
   { type: 'text', key: 'name', label: 'Name', hint: 'z. B. PETG-CF. Daraus entsteht auch die interne Kennung.' },
   { type: 'text', key: 'lang', label: 'Voller Name' },
   { type: 'text', key: 'kurz', label: 'Kurzbeschreibung' },
-  { type: 'color', key: 'farbe', label: 'Farbe im Berater' },
+  { type: 'color', key: 'farbe', label: 'Farbe des Teils', hint: 'Für neue Materialien. Bekannte Materialien haben im 3D-Bild ihre eigene Farbwelt.' },
   {
     type: 'group', key: 'werte', label: 'Eigenschaften (1 gering bis 5 sehr hoch)', felder: [
       { type: 'scale', key: 'steif', label: 'Steifigkeit', min: 1, max: 5 },
@@ -121,10 +121,10 @@ export const SEITEN = [
   },
   {
     id: 'start', titel: 'Start', datei: 'start', ziel: '#inhalt',
-    text: 'Der große Einstieg ganz oben mit dem Logo-Druck.',
+    text: 'Der große Einstieg ganz oben und der 3D-Film, der beim Scrollen abläuft.',
     felder: [
       { type: 'text', key: 'kicker', label: 'Zeile über dem Titel', tokens: TOKENS },
-      { type: 'text', key: 'titel', label: 'Großer Titel', hint: 'Ein Punkt am Ende wird grün.' },
+      { type: 'text', key: 'titel', label: 'Großer Titel', hint: 'Kurz halten, er steht sehr groß.' },
       { type: 'textarea', key: 'text', label: 'Text darunter', rows: 3, tokens: TOKENS, md: true },
       { type: 'text', key: 'knopf', label: 'Knopf zur Anfrage', hint: 'Leer lassen, um ihn auszublenden.' },
       {
@@ -133,17 +133,27 @@ export const SEITEN = [
           { type: 'select', key: 'ziel', label: 'Springt zu', options: Object.entries(BEREICH_NAMEN).filter(([k]) => k !== 'laufband') },
         ],
       },
-      { type: 'toggle', key: 'animation', label: 'Logo wird gedruckt (Animation)', hint: 'Aus: Das Logo steht fertig da.' },
+      { type: 'toggle', key: 'animation', label: '3D-Film beim Scrollen', hint: 'Aus: Nur der Einstieg mit einem Standbild, ohne die fünf Kapitel.' },
+      {
+        type: 'list', key: 'film', label: 'Kapitel des Films', fixed: true,
+        hint: 'Die fünf Szenen sind fest, die Texte lassen sich ändern.',
+        itemTitle: (k) => k.marke || k.titel,
+        item: [
+          { type: 'text', key: 'marke', label: 'Name in der Zeitleiste', hint: 'Ein kurzes Wort.' },
+          { type: 'text', key: 'titel', label: 'Titel' },
+          { type: 'textarea', key: 'text', label: 'Text', rows: 3, tokens: TOKENS, md: true },
+        ],
+      },
     ],
   },
   {
     id: 'leistungen', titel: 'Leistungen', datei: 'leistungen', ziel: '#leistungen', bereich: 'leistungen',
-    text: 'Die Kacheln mit den kleinen Animationen. Jede Kachel hat ihre eigene Grafik, deshalb ist die Reihenfolge fest. Ausgeschaltete Kacheln fallen weg, der Rest rückt ohne Lücke nach.',
+    text: 'Die Liste mit dem 3D-Teil daneben. Jede Leistung hat ihr eigenes Teil, deshalb ist die Reihenfolge fest. Ein Klick darauf führt zum Formular und wählt die passende Kategorie vor.',
     felder: [
       ...kopf(),
       { type: 'textarea', key: 'text', label: 'Text neben dem Titel', rows: 2, tokens: TOKENS, md: true },
       {
-        type: 'list', key: 'kacheln', label: 'Kacheln', fixed: true, aktiv: true,
+        type: 'list', key: 'kacheln', label: 'Leistungen', fixed: true, aktiv: true,
         itemTitle: (k) => k.titel || k.id,
         item: [
           { type: 'text', key: 'titel', label: 'Titel' },
@@ -151,7 +161,7 @@ export const SEITEN = [
         ],
       },
       {
-        type: 'group', key: 'druckraum', label: 'Kachel Druckraum', felder: [
+        type: 'group', key: 'druckraum', label: 'Druckraum', felder: [
           { type: 'toggle', key: 'aktiv', label: 'Anzeigen' },
           { type: 'text', key: 'label', label: 'Kleine Überschrift' },
           { type: 'textarea', key: 'text', label: 'Text', rows: 2, tokens: TOKENS, md: true },
@@ -162,7 +172,7 @@ export const SEITEN = [
   },
   {
     id: 'material', titel: 'Material', datei: 'material', ziel: '#material', bereich: 'material',
-    text: 'Datenblatt mit Sechseck und die Liste der Materialien. Die Materialien gelten auch für Laufband und Berater.',
+    text: 'Datenblatt mit 3D-Teil und die Liste der Materialien. Die Materialien gelten auch für Laufband und Berater.',
     felder: [
       ...kopf(),
       { type: 'textarea', key: 'text', label: 'Text neben dem Titel', rows: 3, tokens: TOKENS, md: true },
@@ -191,7 +201,7 @@ export const SEITEN = [
     text: 'Fünf Fragen, eine Empfehlung. Die Logik bleibt gleich, die Texte lassen sich anpassen. Die Empfehlung rechnet mit den Werten aus „Material“.',
     felder: [
       { type: 'text', key: 'titel', label: 'Titel' },
-      { type: 'text', key: 'rest', label: 'Titel, grauer Teil' },
+      { type: 'text', key: 'rest', label: 'Titel, zweiter Teil' },
       {
         type: 'list', key: 'fragen', label: 'Fragen', fixed: true,
         itemTitle: (f) => f.frage,
@@ -308,7 +318,7 @@ export const SEITEN = [
       {
         type: 'group', key: 'direkt', label: 'Kasten „Lieber direkt?“', felder: [
           { type: 'text', key: 'titel', label: 'Überschrift' },
-          { type: 'strings', key: 'punkte', label: 'Punkte mit Haken', neu: 'Neuer Punkt' },
+          { type: 'strings', key: 'punkte', label: 'Punkte darunter', neu: 'Neuer Punkt' },
         ],
       },
       {

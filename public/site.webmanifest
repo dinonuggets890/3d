@@ -1,12 +1,12 @@
 {
   "name": "Zirbelwerk",
   "short_name": "Zirbelwerk",
-  "description": "3D-Druck, 3D-Scan und Konstruktion in Augsburg: Ersatzteile, Kleinserien und Prototypen.",
+  "description": "Ersatzteile nachbauen, 3D-Scan, CAD-Konstruktion, Kleinserien und Prototypen aus Augsburg. Jetzt unverbindlich anfragen.",
   "lang": "de",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#ECEFEB",
+  "theme_color": "#ECEFEB",
   "icons": [
     {
       "src": "icon-192.png",

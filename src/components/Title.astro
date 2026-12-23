@@ -1,9 +1,0 @@
----
-/**
- * Abschnittsüberschrift. lead: dunkler Teil mit grünem Punkt, rest: optional, grau.
- * Den grauen Rest sparsam einsetzen: einmal auf der Seite wirkt er, überall wird er zur Masche.
- */
-interface Props { as?: 'h1' | 'h2' | 'h3'; lead: string; rest?: string; id?: string; class?: string; dot?: boolean }
-const { as: Tag = 'h2', lead, rest, id, class: cls, dot = true } = Astro.props;
----
-<Tag id={id} class:list={['title', cls]}>{lead}{dot && <span class="dot">.</span>}{rest && <> <span class="dim">{rest}</span></>}</Tag>

@@ -1,120 +1,53 @@
 /**
- * Kleines Skript für alle Seiten: Auftauchen beim Scrollen, Schleifen nur im Bild,
- * Kopfzeile, Hero-Signet neu drucken, Datenblatt, Materialberater, Formular.
- * Alles ist optional: ohne JavaScript bleiben Inhalte, Datenblatt, FAQ und Formular nutzbar.
+ * Bedienung der Startseite: aktiver Menüpunkt, Datenblatt, Materialberater und Formular.
+ * Ohne JavaScript bleiben Datenblatt, FAQ und Formular trotzdem nutzbar.
  */
 import { empfehlen, type Antworten } from './berater';
 import { alleVarianten } from '../data/materialien';
+import { still } from './motion';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Hero-Auftritt, einmalig */
-const reveal = new IntersectionObserver(
-  (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } }),
-  { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+/* Menü: aktiver Abschnitt, und zu nach dem Antippen */
+const links = $$<HTMLAnchorElement>('.hdr .nl');
+const spy = new IntersectionObserver(
+  (es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`))); }),
+  { rootMargin: '-45% 0px -50% 0px' },
 );
-$$('.hero [data-reveal], .hero [data-reveal-words]').forEach((el) => reveal.observe(el));
+$$('main > section').forEach((s) => spy.observe(s));
+$$('#mnav a').forEach((a) => a.addEventListener('click', () => $('#mnav')!.hidePopover()));
 
-/* Leistungs-Grafiken: laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem fertigen Bild
-   stehen (data-rest, Sekunden). Mit der Maus darüberfahren spielt sie noch einmal ab. */
-if (!still) {
-  const once = new IntersectionObserver(
-    (es) => es.forEach((e) => { if (e.isIntersecting) { once.unobserve(e.target); play(e.target as HTMLElement); } }),
-    { threshold: 0.35 },
-  );
-  const running = new WeakSet<HTMLElement>();
-  const play = (card: HTMLElement) => {
-    if (running.has(card)) return;
-    running.add(card);
-    const rest = Number(card.dataset.rest) * 1000;
-    const anims = card.getAnimations({ subtree: true });
-    anims.forEach((a) => { a.currentTime = 0; a.play(); });
-    setTimeout(() => {
-      anims.forEach((a) => { a.pause(); a.currentTime = rest; });
-      running.delete(card);
-    }, rest);
-  };
-  $$('.loop[data-rest]').forEach((card) => {
-    once.observe(card);
-    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(card); });
-  });
-}
-
-/* Kopfzeile: Linie nach dem Scrollen, aktiver Abschnitt */
-const header = $('[data-header]');
-if (header) {
-  const top = document.createElement('div');
-  top.style.cssText = 'position:absolute;top:0;height:1px;width:1px';
-  document.body.prepend(top);
-  new IntersectionObserver(([e]) => header.classList.toggle('scrolled', !e.isIntersecting)).observe(top);
-  const links = $$<HTMLAnchorElement>('.nav a', header);
-  const spy = new IntersectionObserver(
-    (es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`)));
-    }),
-    { rootMargin: '-45% 0px -50% 0px' },
-  );
-  $$('main section[id]').forEach((s) => spy.observe(s));
-  const menu = $('#menu');
-  // Menüknopf sagt Screenreadern, ob das Menü offen ist
-  const menuBtn = $('.menu-btn', header);
-  menu?.addEventListener('toggle', (e) => menuBtn?.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
-  $$('a', menu ?? document.createElement('div')).forEach((a) => a.addEventListener('click', () => (menu as HTMLElement & { hidePopover?: () => void }).hidePopover?.()));
-}
-
-/* Hero: Klick auf das Signet druckt es neu */
-const sig = $('[data-signet]');
-sig?.addEventListener('click', () => {
-  if (still) return;
-  sig.getAnimations({ subtree: true }).forEach((a) => { a.cancel(); a.play(); });
-});
-
-/* Datenblatt: Sechseck gleitet vom alten zum neuen Material */
+/* Datenblatt: Umschalten macht das CSS, hier folgen 3D-Teil und Kopfzeile */
 const sheet = $('[data-sheet]');
 let showVariant: ((id: string) => void) | undefined;
 if (sheet) {
-  const visibleShape = () => $$<SVGPolygonElement>('polygon.shape', sheet).find((p) => p.getClientRects().length > 0);
-  const vals = (p?: SVGPolygonElement) => (p?.dataset.vals ?? '0,0,0,0,0,0').split(',').map(Number);
-  const pts = (v: number[]) =>
-    v.map((n, i) => {
-      const a = -Math.PI / 2 + (i * Math.PI) / 3;
-      return `${(Math.cos(a) * n * 20).toFixed(1)},${(Math.sin(a) * n * 20).toFixed(1)}`;
-    }).join(' ');
-  let prev = vals(visibleShape());
-  let raf = 0;
-  sheet.addEventListener('change', () => {
-    sheet.classList.add('changed');
-    const shape = visibleShape();
-    if (!shape) return;
-    const to = vals(shape);
-    const from = prev;
-    prev = to;
-    if (still) return;
-    cancelAnimationFrame(raf);
-    const t0 = performance.now();
-    const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / 300);
-      const e = 1 - Math.pow(1 - k, 4);
-      shape.setAttribute('points', pts(from.map((f, i) => f + (to[i] - f) * e)));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    shape.setAttribute('points', pts(from));
-    raf = requestAnimationFrame(step);
-  });
+  const melde = () => {
+    const v = $$('article[data-v]', sheet).find((a) => a.getClientRects().length);
+    if (!v) return;
+    sheet.dataset.ton = v.dataset.ton!;
+    sheet.dispatchEvent(new CustomEvent('zeig:farbe', { detail: v }));
+    dispatchEvent(new Event('zw:ton'));
+  };
+  sheet.addEventListener('change', () => { sheet.classList.add('changed'); melde(); });
+  // Sobald das 3D-Teil geladen ist, bekommt es Glanz und Fasern des ersten Materials
+  new MutationObserver((_, o) => { if (sheet.dataset.ready !== undefined) { o.disconnect(); melde(); } }).observe(sheet, { attributeFilter: ['data-ready'] });
   showVariant = (id) => {
     const v = alleVarianten.find((x) => x.id === id);
     if (!v) return;
-    const fam = $<HTMLInputElement>(`#fam-${v.familie}`, sheet);
+    const fam = $<HTMLInputElement>(`#fam-${v.familie}`, sheet), va = $<HTMLInputElement>(`#var-${id}`, sheet);
     if (fam) fam.checked = true;
-    const vin = $<HTMLInputElement>(`input[value="${id}"]:not([name="fam"])`, sheet);
-    if (vin) vin.checked = true;
-    sheet.dispatchEvent(new Event('change', { bubbles: true }));
-    sheet.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    if (va) va.checked = true;
+    sheet.dispatchEvent(new Event('change'));
+    sheet.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
   };
 }
+
+/* Leistung angeklickt: im Formular ist die passende Auswahl schon gesetzt */
+$$('a[data-kategorie]').forEach((a) => a.addEventListener('click', () => {
+  const r = $<HTMLInputElement>(`[data-form] input[name="kategorie"][value="${a.dataset.kategorie}"]`);
+  if (r) { r.checked = true; r.dispatchEvent(new Event('input', { bubbles: true })); }
+}));
 
 /* Materialberater */
 const ber = $('[data-berater]');
@@ -124,7 +57,6 @@ if (ber) {
   const form = $<HTMLFormElement>('form', ber)!;
   const name = $('[data-b-name]', ber)!;
   const pick = name.parentElement!;
-  const res = $('.res', ber)!;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   let current = '';
   const update = () => {
@@ -135,7 +67,6 @@ if (ber) {
       name.textContent = r.v.name;
       pick.classList.remove('swap'); void pick.offsetWidth; pick.classList.add('swap');
     }
-    res.style.setProperty('--c', r.v.farbe);
     $('[data-b-kick]', ber)!.textContent = r.exakt ? 'Empfehlung' : 'Am nächsten dran';
     $('[data-b-why]', ber)!.innerHTML = r.warum.map((w) => `<li>${esc(w[0].toUpperCase() + w.slice(1))}</li>`).join('');
     const vb = $('[data-b-vb]', ber)!;

@@ -7,5 +7,32 @@
     "text": "Leistungen ansehen",
     "ziel": "leistungen"
   },
-  "animation": true
+  "animation": true,
+  "film": [
+    {
+      "marke": "Bruch",
+      "titel": "Ein Zahn bricht. Alles steht.",
+      "text": "Der Hersteller liefert nicht mehr, oder nur das ganze Paket. Wegen eines kleinen Teils steht ein ganzes Gerät still."
+    },
+    {
+      "marke": "Scan",
+      "titel": "Zuerst wird gemessen.",
+      "text": "Ein 3D-Scan erfasst die Form, dazu kommen die Maße, auf die es ankommt. Es geht um Zehntelmillimeter."
+    },
+    {
+      "marke": "CAD",
+      "titel": "Dann neu konstruiert.",
+      "text": "Im CAD entsteht ein sauberes Modell mit den richtigen Maßen. Die Stelle, die gebrochen ist, lässt sich dabei verstärken."
+    },
+    {
+      "marke": "Druck",
+      "titel": "Schicht für Schicht gedruckt.",
+      "text": "Im Material, das zum Einsatz passt, und so ausgerichtet, dass die Kräfte richtig verlaufen."
+    },
+    {
+      "marke": "Passprobe",
+      "titel": "Es passt. Es läuft.",
+      "text": "Das neue Teil muss sitzen. Tut es das nicht, bessere ich nach."
+    }
+  ]
 }
