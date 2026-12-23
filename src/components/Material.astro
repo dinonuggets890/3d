@@ -173,6 +173,7 @@ const rules = [
 
   /* Das Sechseck zeigt dieselben Werte wie die Balken. Auf dem Handy nur die Balken, sonst wird der Abschnitt doppelt so lang */
   @media (max-width: 759px) { .radar { display: none; } }
+  @media (prefers-reduced-motion: no-preference) { .radar svg { cursor: pointer; } }
   .radar svg { width: 100%; max-width: 440px; margin-inline: auto; overflow: visible; }
   .ring { fill: none; stroke: var(--line); stroke-width: 1; }
   .ring.outer { stroke: var(--line-2); }

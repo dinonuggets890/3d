@@ -2,7 +2,7 @@
 /**
  * Leistungen als Kacheln, jede mit einer kleinen 2D-Animation.
  * Grundzustand jeder Grafik ist das fertige Bild; die Keyframes spielen den Ablauf davor.
- * Jede Grafik läuft einmal, sobald sie zu sehen ist. Bei Mauskontakt spult sie weich zurück und läuft noch einmal (main.ts).
+ * Jede Grafik läuft einmal, sobald sie zu sehen ist. Bei Mauskontakt oder Klick blendet sie aus und läuft noch einmal (main.ts).
  */
 import Title from './Title.astro';
 import { site } from '../config/site';
@@ -365,7 +365,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Vermessung -->
       {L.scan && (
-      <article data-rein class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} data-weich aria-labelledby="s-scan">
+      <article data-rein class:list={cls('scan')} style={platz.scan} data-rest={REST.scan} aria-labelledby="s-scan">
         <div class="txt">
           <h3 id="s-scan">{L.scan.titel}</h3>
           <p set:html={L.scan.text} />
@@ -456,7 +456,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Prototypen -->
       {L.prototypen && (
-      <article data-rein class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} data-weich aria-labelledby="s-prototypen">
+      <article data-rein class:list={cls('prototypen')} style={platz.prototypen} data-rest={REST.prototypen} aria-labelledby="s-prototypen">
         <div class="txt">
           <h3 id="s-prototypen">{L.prototypen.titel}</h3>
           <p set:html={L.prototypen.text} />
@@ -479,7 +479,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Formenbau und Guss -->
       {L.guss && (
-      <article data-rein class:list={cls('guss')} style={platz.guss} data-rest={REST.guss} data-weich aria-labelledby="s-guss">
+      <article data-rein class:list={cls('guss')} style={platz.guss} data-rest={REST.guss} aria-labelledby="s-guss">
         <div class="txt">
           <h3 id="s-guss">{L.guss.titel}</h3>
           <p set:html={L.guss.text} />
@@ -516,7 +516,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
 
       <!-- Druckraum -->
       {raum && (
-      <article data-rein class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} data-weich aria-labelledby="s-vol">
+      <article data-rein class:list={cls('vol')} style={platz.vol} data-rest={REST.vol} aria-labelledby="s-vol">
         <div class="txt">
           {/* Überschrift ist das Wort, die Zahl steht groß darunter */}
           <h3 id="s-vol" class="nr">{plain(raum?.label?.trim() || 'Druckraum')}</h3>
@@ -580,6 +580,7 @@ const cls = (id: Id) => ['tile', 'svc', 'loop', `m${m[id]}`, `l${l[id]}`, id ===
   h3 { font-size: var(--fs-h3); letter-spacing: -0.03em; line-height: 1.1; }
   .txt p:last-child { color: var(--ink-2); max-width: 30em; }
   .art { position: relative; flex: 1; display: grid; place-items: center; padding: 16px 20px 24px; }
+  @media (prefers-reduced-motion: no-preference) { .art { cursor: pointer; } }
   .art svg { width: 100%; height: auto; max-height: 260px; overflow: visible; }
   @media (min-width: 1080px) {
     .l2, .l3 { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }

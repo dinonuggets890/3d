@@ -4,6 +4,7 @@
  * bleicht aus oder bricht, je nach Material. Darunter wandern alle Materialien in ihre Reihe.
  */
 import { urteilen, type Antworten, type Urteil, type V } from './berater';
+import { neuStart } from './blende';
 
 type Finder = <T extends Element = HTMLElement>(s: string, r?: ParentNode) => T | null;
 const $: Finder = (s, r = document) => r.querySelector(s);
@@ -94,7 +95,9 @@ function pruefstand(svg: SVGSVGElement) {
   };
   let bruchZeit = 0, vorher = '';
 
-  return (a: Antworten, u: Urteil) => {
+  let zuletzt: [Antworten, Urteil] | undefined;
+  const zeige = (a: Antworten, u: Urteil) => {
+    zuletzt = [a, u];
     const schaden = u.befunde.find((b) => b.hart)?.was ?? '';
     const w = u.v.werte;
     ziel.g = LAST[a.last].g;
@@ -125,6 +128,15 @@ function pruefstand(svg: SVGSVGElement) {
     z.dv += 70 + 90 * LAST[a.last].f; // kleiner Ruck, damit man sieht, dass etwas dranhängt
     start();
   };
+  // Klick: noch einmal belasten
+  if (!still) svg.addEventListener('click', () => neuStart(svg, () => {
+    if (!zuletzt) return;
+    Object.assign(z, { d: 0, dv: 0, fall: 0, fv: 0, g: 0.85 });
+    ziel.bricht = false;
+    vorher = '';
+    zeige(...zuletzt);
+  }));
+  return zeige;
   function start() { if (!raf) { vor = performance.now(); raf = requestAnimationFrame(schritt); } }
 }
 

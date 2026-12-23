@@ -4,6 +4,7 @@
  * Alles ist optional: ohne JavaScript bleiben Inhalte, Datenblatt, FAQ und Formular nutzbar.
  */
 import { adapter, adapterBei } from '../lib/adapter';
+import { neuStart } from './blende';
 import { berater } from './pruefstand';
 import { alleVarianten } from '../data/materialien';
 
@@ -39,25 +40,11 @@ if (!still) {
   }
 }
 
-/* Weich zurückspulen: Der Ablauf fährt von der aktuellen Stelle rückwärts an den Anfang, dann erst geht es neu los. */
 const cssAblauf = (el: Element) =>
   el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.timeline === document.timeline);
-const spule = (anims: Animation[], von: number, dann: () => void) => {
-  const dauer = Math.min(900, 350 + von * 0.09);
-  const t0 = performance.now();
-  anims.forEach((a) => a.pause());
-  const schritt = (t: number) => {
-    const p = Math.min(1, Math.max(0, (t - t0) / dauer));
-    const e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
-    anims.forEach((a) => { a.currentTime = von * (1 - e); });
-    if (p < 1) requestAnimationFrame(schritt);
-    else dann();
-  };
-  requestAnimationFrame(schritt);
-};
 
 /* Leistungs-Grafiken: warten am Anfang, laufen einmal, sobald sie ins Bild kommen, und bleiben dann auf dem
-   fertigen Bild stehen (data-rest, Sekunden). Mit der Maus darauf spulen sie zurück (data-weich: blenden aus und ein) und laufen noch einmal. */
+   fertigen Bild stehen (data-rest, Sekunden). Mit der Maus darauf laufen sie noch einmal, ein Klick setzt sie jederzeit zurück. */
 if (!still) {
   // Grafiken, deren Form sich mit den Maßen ändert, werden je Bild neu gezeichnet
   const zeichne: Record<string, (card: HTMLElement, sek: number) => void> = {
@@ -67,37 +54,25 @@ if (!still) {
       $$('[data-t]', card).forEach((x) => { const n = t[x.dataset.t as keyof typeof t]; if (x.textContent !== n) x.textContent = n; });
     },
   };
-  const laeuft = new WeakSet<HTMLElement>();
+  const laeuft = new Map<HTMLElement, number>(); // Kachel und ihr Zeitgeber fürs Ende
   const start = (card: HTMLElement) => {
-    if (laeuft.has(card)) return;
-    laeuft.add(card);
     const rest = Number(card.dataset.rest) * 1000;
     const anims = cssAblauf(card);
     const male = zeichne[card.dataset.zeichne ?? ''];
-    if (male) {
-      const bild = () => { male(card, Number(anims[0]?.currentTime ?? 0) / 1000); if (laeuft.has(card)) requestAnimationFrame(bild); };
-      requestAnimationFrame(bild);
-    }
-    const los = () => {
-      anims.forEach((a) => { a.currentTime = 0; a.play(); });
-      setTimeout(() => {
-        anims.forEach((a) => { a.pause(); a.currentTime = rest; });
-        laeuft.delete(card);
-      }, rest);
-    };
-    const stand = Number(anims[0]?.currentTime ?? 0);
-    const bild = 'weich' in card.dataset && stand > 0 ? $('.art', card) : null;
-    if (bild) {
-      // Grafiken mit Bildwechsel würden rückwärts flackern: ausblenden, an den Anfang, einblenden
-      const aus = bild.animate({ opacity: [1, 0] }, { duration: 260, easing: 'ease-in-out', fill: 'forwards' });
-      aus.onfinish = () => {
-        los();
-        bild.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out' });
-        aus.cancel();
-      };
-    } else if (stand > 0) spule(anims, stand, los);
-    else los();
+    const lief = laeuft.has(card);
+    clearTimeout(laeuft.get(card));
+    anims.forEach((a) => { a.currentTime = 0; a.play(); });
+    laeuft.set(card, window.setTimeout(() => {
+      anims.forEach((a) => { a.pause(); a.currentTime = rest; });
+      laeuft.delete(card);
+    }, rest));
+    if (!male) return;
+    male(card, 0);
+    if (lief) return;
+    const bild = () => { male(card, Number(anims[0]?.currentTime ?? 0) / 1000); if (laeuft.has(card)) requestAnimationFrame(bild); };
+    requestAnimationFrame(bild);
   };
+  const nochmal = (card: HTMLElement) => neuStart($('.art', card)!, () => start(card));
   const once = new IntersectionObserver(
     (es) => es.forEach((e) => { if (e.isIntersecting) { once.unobserve(e.target); start(e.target as HTMLElement); } }),
     { threshold: 0.35 },
@@ -106,10 +81,11 @@ if (!still) {
     cssAblauf(card).forEach((a) => { a.pause(); a.currentTime = 0; });
     zeichne[card.dataset.zeichne ?? '']?.(card, 0);
     once.observe(card);
-    // Kurz warten, damit beim Scrollen unter dem Mauszeiger nicht jede Kachel zurückspult
+    // Kurz warten, damit beim Scrollen unter dem Mauszeiger nicht jede Kachel neu anläuft
     let gleich = 0;
-    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') gleich = window.setTimeout(() => start(card), 120); });
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') gleich = window.setTimeout(() => { if (!laeuft.has(card)) nochmal(card); }, 120); });
     card.addEventListener('pointerleave', () => clearTimeout(gleich));
+    $('.art', card)?.addEventListener('click', () => { clearTimeout(gleich); once.unobserve(card); nochmal(card); });
   });
   // Gedruckt wird immer das fertige Bild
   addEventListener('beforeprint', () => {
@@ -145,20 +121,34 @@ if (header) {
   $$('a', menu ?? document.createElement('div')).forEach((a) => a.addEventListener('click', () => (menu as HTMLElement & { hidePopover?: () => void }).hidePopover?.()));
 }
 
-/* Hero: Klick auf das Logo spult zurück und spielt Vermessen und Drucken noch einmal ab */
+/* Hero: Klick auf das Logo spielt Vermessen und Drucken noch einmal ab */
 const sig = $('[data-signet]');
-let spult = false;
-sig?.addEventListener('click', () => {
-  if (still || spult) return;
-  spult = true;
-  const anims = cssAblauf(sig);
-  const ende = Math.max(...anims.map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
-  const jetzt = Math.max(...anims.map((a) => Number(a.currentTime ?? 0)));
-  spule(anims, Math.min(ende, jetzt), () => {
-    anims.forEach((a) => { a.currentTime = 0; a.play(); });
-    spult = false;
+if (sig && !still) sig.addEventListener('click', () => neuStart($('svg', sig)!, () => cssAblauf(sig).forEach((a) => { a.currentTime = 0; a.play(); })));
+
+/* Ablauf: hängt am Scrollen. Ein Klick spielt ihn nach Zeit ab, bis zu der Stelle, an der man gerade ist. */
+const schritte = $('.schritte[data-scroll]');
+if (schritte && !still) {
+  const spur = $('.spur', schritte)!, li = $$('li:not(.spur)', schritte);
+  let laufend: Animation[] = [];
+  schritte.addEventListener('click', () => {
+    if (getSelection()?.toString()) return; // Text markiert
+    const blass = li.map((x) => x.animate({ opacity: 0.3 }, { duration: 200, easing: 'ease', fill: 'forwards' }));
+    neuStart(spur, () => {
+      laufend.forEach((a) => a.cancel());
+      const achse = matchMedia('(min-width: 900px)').matches ? 'X' : 'Y';
+      const zug = { duration: 2400, easing: 'cubic-bezier(.45,0,.55,1)' };
+      laufend = [
+        $('.bahn', spur)!.animate([{ transform: `scale${achse}(0)`, offset: 0 }], zug),
+        $('.kopf', spur)!.animate([{ transform: `translate${achse}(0)`, offset: 0 }], zug),
+        ...li.map((x, i) => {
+          const p = i / li.length; // Weg bis zu diesem Schritt, umgerechnet in Zeit
+          return x.animate([{ opacity: 0.3, offset: 0 }], { duration: 300, delay: 2400 * (p < 0.5 ? Math.sqrt(p / 2) : 1 - Math.sqrt((1 - p) / 2)), easing: 'ease', fill: 'backwards' });
+        }),
+      ];
+    });
+    setTimeout(() => blass.forEach((a) => a.cancel()), 260);
   });
-});
+}
 
 /* Datenblatt: Sechseck gleitet vom alten zum neuen Material */
 const sheet = $('[data-sheet]');
@@ -173,25 +163,31 @@ if (sheet) {
     }).join(' ');
   let prev = vals(visibleShape());
   let raf = 0;
-  sheet.addEventListener('change', () => {
-    sheet.classList.add('changed');
-    const shape = visibleShape();
-    if (!shape) return;
-    const to = vals(shape);
-    const from = prev;
-    prev = to;
-    if (still) return;
+  const gleite = (shape: SVGPolygonElement, from: number[], to: number[], dauer: number) => {
     cancelAnimationFrame(raf);
     const t0 = performance.now();
     const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / 300);
+      const k = Math.min(1, Math.max(0, (t - t0) / dauer));
       const e = 1 - Math.pow(1 - k, 4);
       shape.setAttribute('points', pts(from.map((f, i) => f + (to[i] - f) * e)));
       if (k < 1) raf = requestAnimationFrame(step);
     };
     shape.setAttribute('points', pts(from));
     raf = requestAnimationFrame(step);
+  };
+  sheet.addEventListener('change', () => {
+    sheet.classList.add('changed');
+    const shape = visibleShape();
+    if (!shape) return;
+    const from = prev;
+    prev = vals(shape);
+    if (!still) gleite(shape, from, prev, 300);
   });
+  // Klick auf das Sechseck: es wächst noch einmal aus der Mitte
+  if (!still) $$('.radar svg', sheet).forEach((svg) => svg.addEventListener('click', () => neuStart(svg, () => {
+    const shape = visibleShape();
+    if (shape) gleite(shape, [0, 0, 0, 0, 0, 0], vals(shape), 700);
+  })));
   showVariant = (id) => {
     const v = alleVarianten.find((x) => x.id === id);
     if (!v) return;
