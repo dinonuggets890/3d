@@ -87,10 +87,12 @@ function warum(v: V, a: Antworten) {
 
 /** Alle Materialien, das beste zuerst. */
 export function urteilen(a: Antworten): Urteil[] {
-  // Starr oder flexibel ist nicht verhandelbar, deshalb zählt das dreifach
-  const schwere = (b: Befund[]) => b.reduce((n, x) => n + (x.hart ? (x.was === 'biegt' || x.was === 'starr' ? 30 : 10) : 1), 0);
+  // Starr oder flexibel ist nicht verhandelbar, deshalb zählt das am meisten.
+  // Bei Hitze zählt, wie viel fehlt: Hält nichts stand, steht vorn, was am meisten aushält.
+  const hart = (v: V, x: Befund) => (x.was === 'biegt' || x.was === 'starr' ? 60 : x.was === 'hitze' ? 10 + (a.waerme - v.temp) / 10 : 10);
+  const schwere = (v: V, b: Befund[]) => b.reduce((n, x) => n + (x.hart ? hart(v, x) : 1), 0);
   return alleVarianten
     .map((v) => ({ v, b: befunde(v, a), s: punkte(v, a) }))
-    .sort((x, y) => schwere(x.b) - schwere(y.b) || y.s - x.s)
+    .sort((x, y) => schwere(x.v, x.b) - schwere(y.v, y.b) || y.s - x.s)
     .map(({ v, b }) => ({ v, befunde: b, warum: warum(v, a), klasse: b.some((x) => x.hart) ? 'raus' : b.length ? 'abstriche' : 'passt' }));
 }

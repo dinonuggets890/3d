@@ -30,7 +30,8 @@ const fragen = FEST.map((f, i) => {
 const kopf = plain(B.titel?.trim() || 'Welches Material passt?');
 const blatt = aktiv('material');
 const anfragen = aktiv('anfrage');
-const MIN = 20, MAX = Math.max(160, ...alleVarianten.map((v) => v.temp)) + 10;
+// Der Regler endet beim hitzebeständigsten Material: Darüber gäbe es nichts zu empfehlen
+const MIN = 20, MAX = Math.max(160, ...alleVarianten.map((v) => v.temp));
 const lage = (t: number) => ((t - MIN) / (MAX - MIN)).toFixed(4);
 const grenzen = [...new Set(alleVarianten.map((v) => v.temp))].filter((t) => t > MIN).sort((a, b) => a - b);
 const REIHEN = [['passt', 'Passt'], ['abstriche', 'Mit Abstrichen'], ['raus', 'Fällt raus']];

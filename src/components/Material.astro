@@ -39,7 +39,7 @@ const rules = [
     </div>
 
     <div class="sheet tile" data-sheet data-rein>
-      <div class="fams" role="radiogroup" aria-label="Material wählen" style={`--n:${familien.length}`}>
+      <div class="fams" role="radiogroup" aria-label="Material wählen">
         {familien.map((f, i) => (
           <label class="fam">
             <input type="radio" name="fam" id={`fam-${f.id}`} value={f.id} checked={i === standardFamilie} />
@@ -144,11 +144,8 @@ const rules = [
   .fam input:focus-visible + span, .vt input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
   /* Handy: gleich breite Segmente. Muss nach den Grundregeln stehen, sonst gewinnt deren Innenabstand */
   @media (max-width: 560px) {
-    .fams { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); width: 100%; gap: 2px; }
+    .fams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 2px; border-radius: 24px; }
     .fam span { padding: 9px 0; text-align: center; font-size: 0.875rem; }
-  }
-  @media (max-width: 359px) {
-    .fams { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px; }
   }
 
   .fp { grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }

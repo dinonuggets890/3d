@@ -2,7 +2,7 @@
   "eyebrow": "",
   "titel": "Materialien im Vergleich",
   "rest": "",
-  "text": "Sieben Grundmaterialien, vom einfachen PLA bis zu PPS für große Hitze. **CF** steht für Kohlefaser, **GF** für Glasfaser: Sie machen ein Material steifer und maßhaltiger. Bei TPU steht die Zahl für die Härte.",
+  "text": "Acht Grundmaterialien, vom einfachen PLA bis zu PPS für große Hitze. **CF** steht für Kohlefaser, **GF** für Glasfaser: Sie machen ein Material steifer und maßhaltiger. Bei TPU steht die Zahl für die Härte.",
   "standard": "PETG",
   "fussnote": "Richtwerte im Vergleich untereinander. Je nach Hersteller und Sorte weichen sie ab.",
   "laufband": "Gedruckt in",
@@ -466,6 +466,37 @@
           "farbe": "#ee8a5f",
           "chemie": 4,
           "feuchte": 4
+        }
+      ]
+    },
+    {
+      "name": "PEBA",
+      "varianten": [
+        {
+          "name": "PEBA",
+          "lang": "Polyether-Block-Amid",
+          "kurz": "Federt besonders stark zurück, ist leichter als TPU und bleibt auch bei Kälte elastisch.",
+          "werte": {
+            "steif": 2,
+            "zaeh": 5,
+            "waerme": 2,
+            "wetter": 2,
+            "flex": 4,
+            "mass": 2
+          },
+          "temp": 60,
+          "chemie": 4,
+          "feuchte": 3,
+          "preis": 3,
+          "aufwand": 3,
+          "optik": 1,
+          "gutFuer": [
+            "Sohlen und Polster",
+            "Dämpfer und Federelemente",
+            "Elastische Teile bei Kälte"
+          ],
+          "beachten": "Verträgt auf Dauer keine Sonne und ist aufwendiger im Druck als TPU.",
+          "farbe": "#8b6fc4"
         }
       ]
     }
